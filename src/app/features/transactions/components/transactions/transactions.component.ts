@@ -1,15 +1,15 @@
 import { Component, computed, inject } from '@angular/core';
 import { Transaction } from '../../interfaces/transaction.interface';
 import { TransactionsService } from '../../services/transactions.service';
-import { Form } from '../form/form.component';
+import { TransactionsUploaderComponent } from '../transactions-uploader/transactions-uploader.component';
 import { CurrencyPipe } from '@angular/common';
 
 @Component({
   selector: 'app-transactions',
-  imports: [Form, CurrencyPipe],
+  imports: [CurrencyPipe, TransactionsUploaderComponent],
   template: `
     <div class="flex flex-col gap-4 p-6 bg-white rounded-2xl shadow-2xl">
-      <app-form />
+      <app-transactions-uploader />
       <div class="overflow-x-auto border border-gray-200 rounded-lg">
         <table class="min-w-full divide-y divide-gray-200 text-left text-sm">
           <thead class="bg-gray-100 text-gray-700 uppercase tracking-wider">
@@ -31,7 +31,10 @@ import { CurrencyPipe } from '@angular/common';
                 <td class="px-6 py-4 whitespace-nowrap text-right text-red-600 font-medium">
                   {{ t.debit | currency }}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right text-gray-400 font-medium" [class.text-green-600]="t.credit > 0">
+                <td
+                  class="px-6 py-4 whitespace-nowrap text-right text-gray-400 font-medium"
+                  [class.text-green-600]="t.credit > 0"
+                >
                   {{ t.credit | currency }}
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap text-right font-semibold text-gray-600">

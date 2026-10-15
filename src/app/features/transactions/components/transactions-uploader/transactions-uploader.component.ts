@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { TransactionsService } from '../../services/transactions.service';
 
 @Component({
-  selector: 'app-form',
+  selector: 'app-transactions-uploader',
   imports: [],
   template: `
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -17,7 +17,7 @@ import { TransactionsService } from '../../services/transactions.service';
   `,
   styles: ``,
 })
-export class Form {
+export class TransactionsUploaderComponent {
   private readonly transactionsService = inject(TransactionsService);
 
   uploadFile(event: any): void {

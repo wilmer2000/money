@@ -1,8 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Transaction } from '../interfaces/transaction.interface';
 import { Observable, tap } from 'rxjs';
-import { CsvService } from './csv.service';
-import { StorageService } from './storage.service';
+import { CsvService } from '../../../core/services/csv.service';
+import { StorageService } from '../../../core/services/storage.service';
 
 const STORAGE_KEY = 'DATA_TRANSACTION_KEY';
 

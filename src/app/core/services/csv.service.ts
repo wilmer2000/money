@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as Papa from 'papaparse';
-import { Transaction } from '../interfaces/transaction.interface';
+import { Transaction } from '../../features/transactions/interfaces/transaction.interface';
 import { Observable } from 'rxjs';
 
 @Injectable({
