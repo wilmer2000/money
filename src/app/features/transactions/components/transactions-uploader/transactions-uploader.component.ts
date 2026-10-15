@@ -26,6 +26,6 @@ export class TransactionsUploaderComponent {
       return;
     }
 
-    this.transactionsService.setTransactions(file).subscribe();
+    this.transactionsService.upload(file).subscribe();
   }
 }

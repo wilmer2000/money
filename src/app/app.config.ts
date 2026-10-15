@@ -7,14 +7,14 @@ import {
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import { SqliteService } from './core/services/sql.service';
+import { SqlService } from './core/services/sql.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideAppInitializer(() => {
-      const sqlite = inject(SqliteService);
+      const sqlite = inject(SqlService);
       return sqlite.initDatabase();
     }),
   ],

@@ -1,11 +1,20 @@
 import { Injectable, isDevMode, signal } from '@angular/core';
 import initSqlJs, { Database, SqlJsStatic } from 'sql.js';
 
+
+const DB_NAME = 'MoneyAppDB';
+const STORE_NAME = 'sqlite_store';
+const FILE_KEY = 'sqlite_binary';
+
 @Injectable({ providedIn: 'root' })
-export class SqliteService {
+export class SqlService {
   private db: Database | null = null;
 
-  public isReady = signal<boolean>(false);
+  isReady = signal<boolean>(false);
+
+  get database(): Database | null {
+    return this.db;
+  }
 
   async initDatabase(): Promise<void> {
     if (this.isReady()) return;
