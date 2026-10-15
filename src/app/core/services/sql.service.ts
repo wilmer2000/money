@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, isDevMode, signal } from '@angular/core';
 import initSqlJs, { Database, SqlJsStatic } from 'sql.js';
 
 @Injectable({ providedIn: 'root' })
@@ -12,7 +12,8 @@ export class SqliteService {
 
     try {
       const SQL: SqlJsStatic = await initSqlJs({
-        locateFile: (file: string) => `assets/${file}`,
+        locateFile: (file: string) =>
+          !isDevMode() ? `dist/money/browser/db/${file}` : `db/${file}`,
       });
 
       this.db = new SQL.Database();
