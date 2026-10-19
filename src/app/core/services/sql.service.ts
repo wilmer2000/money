@@ -1,6 +1,5 @@
-import { Injectable, isDevMode, signal } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import initSqlJs, { Database, SqlJsStatic } from 'sql.js';
-
 
 const DB_NAME = 'MoneyAppDB';
 const STORE_NAME = 'sqlite_store';
@@ -21,34 +20,97 @@ export class SqlService {
 
     try {
       const SQL: SqlJsStatic = await initSqlJs({
-        locateFile: (file: string) =>
-          !isDevMode() ? `dist/money/browser/db/${file}` : `db/${file}`,
+        locateFile: (file: string) => `db/${file}`,
       });
 
-      this.db = new SQL.Database();
+      const savedBuffer = await this.getBufferFromIndexedDB();
 
-      this.db.run(`
-        CREATE TABLE IF NOT EXISTS transactions (
-          id TEXT PRIMARY KEY,
-          date TEXT NOT NULL,
-          reference TEXT NOT NULL,
-          concept TEXT NOT NULL,
-          description TEXT,
-          debit REAL NOT NULL DEFAULT 0.0,
-          credit REAL NOT NULL DEFAULT 0.0,
-          balance REAL NOT NULL DEFAULT 0.0
-        );
-      `);
+      if (savedBuffer) {
+
+        try {
+          this.db = new SQL.Database(savedBuffer);
+
+          const tables = this.db.exec(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='transactions';",
+          );
+
+          if (tables.length === 0 && tables[0].values.length === 0) {
+            this.createTables();
+          }
+        } catch (dbError) {
+          this.db = new SQL.Database();
+          this.createTables();
+        }
+      } else {
+        this.db = new SQL.Database();
+        this.createTables();
+      }
+
+      await this.saveToDisk();
 
       this.isReady.set(true);
     } catch (error) {
-      console.error('Error al inicializar sql.js WASM:', error);
+      console.error('Error al inicializar SQLite:', error);
+      throw error;
     }
+  }
+
+  private saveQueue: Promise<void> = Promise.resolve();
+
+  async saveToDisk(): Promise<void> {
+    if (!this.db) return;
+
+    try {
+      await this.setBufferInIndexedDB(this.db.export());
+    } catch (error) {
+      console.error('Error persistendo el binario en IndexedDB:', error);
+    }
+  }
+
+  persist(): Promise<void> {
+    this.saveQueue = this.saveQueue.then(() => this.saveToDisk());
+    return this.saveQueue;
   }
 
   run(sql: string, params: any[] = []): void {
     if (!this.db) throw new Error('Base de datos no inicializada');
+
     this.db.run(sql, params);
+
+    void this.persist();
+  }
+
+  query<T = any>(sql: string, params: any[] = []): T[] {
+    if (!this.db) {
+      throw new Error('Base de datos no inicializada');
+    }
+
+    const cleanSql = sql.trim().toUpperCase();
+    const isSelect =
+      cleanSql.startsWith('SELECT') ||
+      cleanSql.startsWith('PRAGMA') ||
+      cleanSql.startsWith('EXPLAIN') ||
+      cleanSql.startsWith('WITH');
+
+    if (isSelect) {
+      const stmt = this.db.prepare(sql);
+      stmt.bind(params);
+
+      const results: T[] = [];
+      while (stmt.step()) {
+        results.push(stmt.getAsObject() as T);
+      }
+      stmt.free();
+      return results;
+    } else {
+      // Para escrituras (INSERT, UPDATE, DELETE, ALTER, etc.)
+      this.db.run(sql, params);
+
+      // Persistir el cambio binario en IndexedDB de inmediato
+      void this.persist();
+
+      return [];
+    }
   }
 
   select<T = any>(sql: string, params: any[] = []): T[] {
@@ -65,8 +127,75 @@ export class SqlService {
     return results;
   }
 
-  exportDatabase(): Uint8Array {
-    if (!this.db) throw new Error('Base de datos no inicializada');
-    return this.db.export();
+  private createTables(): void {
+    if (!this.db) return;
+
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS transactions (
+        id TEXT PRIMARY KEY,
+        date TEXT NOT NULL,
+        reference TEXT NOT NULL,
+        concept TEXT NOT NULL,
+        description TEXT,
+        debit REAL NOT NULL DEFAULT 0.0,
+        credit REAL NOT NULL DEFAULT 0.0,
+        balance REAL NOT NULL DEFAULT 0.0
+      );
+    `);
+  }
+
+  private openIDB(): Promise<IDBDatabase> {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(STORE_NAME);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  private async getBufferFromIndexedDB(): Promise<Uint8Array | null> {
+    try {
+      const idb = await this.openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(STORE_NAME, 'readonly');
+        const store = tx.objectStore(STORE_NAME);
+        const request = store.get(FILE_KEY);
+
+        request.onsuccess = () => {
+          const result = request.result;
+          if (!result) {
+            resolve(null);
+            return;
+          }
+          // Asegurar que cualquier formato de binario se convierta en Uint8Array
+          if (result instanceof Uint8Array) {
+            resolve(result);
+          } else if (result instanceof ArrayBuffer) {
+            resolve(new Uint8Array(result));
+          } else {
+            // Por si se guardó como un objeto plano con índices numéricos
+            resolve(new Uint8Array(Object.values(result)));
+          }
+        };
+        request.onerror = () => reject(request.error);
+      });
+    } catch (error) {
+      console.error('Error leyendo IndexedDB:', error);
+      return null;
+    }
+  }
+
+  private async setBufferInIndexedDB(buffer: Uint8Array): Promise<void> {
+    const idb = await this.openIDB();
+    return new Promise((resolve, reject) => {
+      const tx = idb.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.put(buffer, FILE_KEY);
+
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
+    });
   }
 }

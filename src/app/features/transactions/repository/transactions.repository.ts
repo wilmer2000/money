@@ -8,8 +8,10 @@ import { SqlService } from '../../../core/services/sql.service';
 export class TransactionsRepository {
   private readonly sqliteService = inject(SqlService);
 
-  insetBulk(transactions: Transaction[]): void {
-    if (!this.sqliteService.database || transactions.length === 0) return;
+  async insetBulk(transactions: Transaction[]): Promise<Transaction[]> {
+    if (!this.sqliteService.database || transactions.length === 0) {
+      return [];
+    }
 
     const sql = `
       INSERT OR REPLACE INTO transactions 
@@ -37,10 +39,37 @@ export class TransactionsRepository {
 
       stmt.free();
       this.sqliteService.database.run('COMMIT;');
+
+      // This writes directly to the sql.js Database, bypassing SqlService's write
+      // path, so persistence has to be requested explicitly here.
+      await this.sqliteService.persist();
+
+      return this.findAll();
     } catch (error) {
       this.sqliteService.database.run('ROLLBACK;');
+      await this.sqliteService.persist();
       console.error('Error insertando transacciones en SQLite:', error);
       throw error;
     }
+  }
+
+  findAll(): Transaction[] {
+    const query = `
+      SELECT * 
+      FROM transactions 
+      ORDER BY date DESC;
+    `;
+    const rows = this.sqliteService.query<Transaction>(query);
+
+    return rows.map((row) => ({
+      id: row.id,
+      date: row.date,
+      reference: row.reference,
+      concept: row.concept,
+      description: row.description ?? '',
+      debit: Number(row.debit) || 0,
+      credit: Number(row.credit) || 0,
+      balance: Number(row.balance) || 0,
+    }));
   }
 }

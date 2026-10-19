@@ -8,13 +8,15 @@ export const routes: Routes = [
       {
         path: 'transactions',
         loadComponent: () =>
-          import('./features/transactions/components/transactions/transactions.component').then((m) => m.Transactions),
+          import('./features/transactions/components/transactions/transactions.component').then(
+            (m) => m.Transactions,
+          ),
       },
       {
         path: '**',
         redirectTo: 'transactions',
         pathMatch: 'full',
-      }
+      },
     ],
   },
 ];

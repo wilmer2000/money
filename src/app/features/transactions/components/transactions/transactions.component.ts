@@ -1,8 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { Transaction } from '../../interfaces/transaction.interface';
-import { TransactionsService } from '../../services/transactions.service';
 import { TransactionsUploaderComponent } from '../transactions-uploader/transactions-uploader.component';
 import { CurrencyPipe } from '@angular/common';
+import { TransactionsService } from '../../services/transactions.service';
 
 @Component({
   selector: 'app-transactions',
@@ -52,5 +52,5 @@ import { CurrencyPipe } from '@angular/common';
 export class Transactions {
   private readonly transactionsService = inject(TransactionsService);
 
-  transactions = computed<Transaction[]>(() => this.transactionsService.transactions());
+  transactions = this.transactionsService.transactions;
 }

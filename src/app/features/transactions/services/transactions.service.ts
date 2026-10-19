@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { Transaction } from '../interfaces/transaction.interface';
-import { Observable, tap } from 'rxjs';
+import { Observable, switchMap, tap } from 'rxjs';
 import { CsvService } from '../../../core/services/csv.service';
 import { TransactionsRepository } from '../repository/transactions.repository';
 
@@ -10,15 +10,20 @@ import { TransactionsRepository } from '../repository/transactions.repository';
 export class TransactionsService {
   private readonly repository = inject(TransactionsRepository);
   private readonly csvService = inject(CsvService);
-  private readonly _transactions = signal<Transaction[]>([]);
+  private _transactions = signal<Transaction[]>([]);
 
   transactions = this._transactions.asReadonly();
 
+  initLoadData(): void {
+    this._transactions.set(this.repository.findAll());
+  }
+
   upload(file: File): Observable<Transaction[]> {
     return this.csvService.parseCsvFile(file).pipe(
-      tap((transactions) => {
-        this.repository.insetBulk(transactions);
+      switchMap((transactions) => {
+        return this.repository.insetBulk(transactions);
       }),
+      tap(() => this._transactions.set(this.repository.findAll())),
     );
   }
 }
