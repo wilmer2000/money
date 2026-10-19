@@ -21,7 +21,7 @@ export class TransactionsService {
   upload(file: File): Observable<Transaction[]> {
     return this.csvService.parseCsvFile(file).pipe(
       switchMap((transactions) => {
-        return this.repository.insetBulk(transactions);
+        return this.repository.save(transactions);
       }),
       tap(() => this._transactions.set(this.repository.findAll())),
     );

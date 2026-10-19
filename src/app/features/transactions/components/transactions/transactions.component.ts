@@ -1,12 +1,11 @@
-import { Component, inject, signal } from '@angular/core';
-import { Transaction } from '../../interfaces/transaction.interface';
+import { Component, inject } from '@angular/core';
 import { TransactionsUploaderComponent } from '../transactions-uploader/transactions-uploader.component';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { TransactionsService } from '../../services/transactions.service';
 
 @Component({
   selector: 'app-transactions',
-  imports: [CurrencyPipe, TransactionsUploaderComponent],
+  imports: [CurrencyPipe, TransactionsUploaderComponent, DatePipe],
   template: `
     <div class="flex flex-col gap-4 p-6 bg-white rounded-2xl shadow-2xl">
       <app-transactions-uploader />

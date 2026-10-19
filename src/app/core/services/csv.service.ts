@@ -16,13 +16,7 @@ export class CsvService {
         complete: (results) => {
           const transactions: Transaction[] = results.data.map((row: any) => ({
             id: crypto.randomUUID(),
-            date: row['date'] ?? '',
-            reference: row['reference'] ?? '',
-            concept: row['concept'] ?? '',
-            description: row['description'] ?? '',
-            debit: row['debit'] ?? 0,
-            credit: row['credit'] ?? 0,
-            balance: row['balance'] ?? 0,
+            ...row,
           }));
 
           observer.next(transactions);
