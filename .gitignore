@@ -47,3 +47,5 @@ Thumbs.db
 # DB files
 src/app/db
 src/app/db/*
+
+.opencode/skills/
