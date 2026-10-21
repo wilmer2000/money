@@ -7,4 +7,6 @@ export interface Transaction {
   debit: number;
   credit: number;
   balance: number;
+  category: string;
+  type: string;
 }
