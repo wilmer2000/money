@@ -1,19 +1,13 @@
-<!--
-  Base layout of the app:
-  - Header at the top (app-header)
-  - Lateral menu on the left (app-menu)
-  - router-outlet where every screen will be rendered
--->
 <div class="flex min-h-screen flex-col bg-gray-100 text-gray-950">
-  <!-- Header -->
-  <app-header class="flex flex-row gap-4 shrink-0 items-center bg-white py-3 px-4 border-b border-gray-200" />
+  <app-header
+    class="flex flex-row gap-4 shrink-0 items-center bg-white py-3 px-4 border-b border-gray-200"
+  />
 
-  <!-- Lateral menu (left) + contents of the screens -->
   <div class="flex flex-1">
-    <!-- Menu -->
-    <app-menu class="flex flex-col justify-center shrink-0 w-56 space-y-4 py-8 bg-gray-950 text-gray-400" />
+    <app-menu
+      class="flex flex-col justify-center shrink-0 w-56 space-y-4 py-8 bg-gray-950 text-gray-400"
+    />
 
-    <!-- All the screens are rendered here -->
     <main class="flex flex-1 justify-center space-y-4 p-6">
       <router-outlet />
     </main>

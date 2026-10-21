@@ -7,7 +7,12 @@ import { Component, computed, input, output } from '@angular/core';
     <nav class="flex flex-row gap-1 items-center justify-center">
       <button
         type="button"
-        [class]="navClass(current() === 0)"
+        class="flex h-9 mr-1 justify-center items-center px-2 rounded-md text-sm font-medium"
+        [class]="
+          current() === 0
+            ? 'text-gray-300 cursor-not-allowed'
+            : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
+        "
         [disabled]="current() === 0"
         (click)="go(current() - 1)"
       >
@@ -15,14 +20,28 @@ import { Component, computed, input, output } from '@angular/core';
       </button>
 
       @for (page of visiblePages(); track page) {
-        <button type="button" [class]="pageClass(page === current())" (click)="go(page)">
+        <button
+          type="button"
+          class="flex w-9 h-9 justify-center items-center rounded-md text-sm font-medium"
+          [class]="
+            page === current()
+              ? 'bg-blue-600 text-white'
+              : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
+          "
+          (click)="go(page)"
+        >
           {{ page + 1 }}
         </button>
       }
 
       <button
         type="button"
-        [class]="navClass(current() === pages() - 1)"
+        class="flex h-9 mr-1 justify-center items-center px-2 rounded-md text-sm font-medium"
+        [class]="
+          current() === pages() - 1
+            ? 'text-gray-300 cursor-not-allowed'
+            : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
+        "
         [disabled]="current() === pages() - 1"
         (click)="go(current() + 1)"
       >
@@ -50,13 +69,12 @@ export class Pager {
   total = input.required<number>();
   size = input(10);
   sizes = input<number[]>([5, 10, 25, 50, 100]);
+
   pageChange = output<number>();
   sizeChange = output<number>();
 
   protected pages = computed(() => Math.max(1, Math.ceil(this.total() / Math.max(1, this.size()))));
-
   protected current = computed(() => Math.min(Math.max(0, this.page()), this.pages() - 1));
-
   protected visiblePages = computed(() => {
     const windowSize = 5;
     const pages = this.pages();
@@ -80,17 +98,5 @@ export class Pager {
     if (size > 0 && size !== this.size()) {
       this.sizeChange.emit(size);
     }
-  }
-
-  protected pageClass(active: boolean): string {
-    return active
-      ? 'flex w-9 h-9 justify-center items-center rounded-md bg-blue-600 text-white text-sm font-medium'
-      : 'flex w-9 h-9 justify-center items-center rounded-md text-sm font-medium text-gray-500 cursor-pointer hover:bg-gray-100 transition';
-  }
-
-  protected navClass(disabled: boolean): string {
-    return `flex h-9 mr-1 justify-center items-center px-2 rounded-md text-sm font-medium ${
-      disabled ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 cursor-pointer hover:bg-gray-100'
-    } transition`;
   }
 }

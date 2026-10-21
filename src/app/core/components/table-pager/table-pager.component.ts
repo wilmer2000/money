@@ -36,14 +36,10 @@ export class TablePager {
 
   protected page = signal(0);
   protected pageSize = linkedSignal(() => this.size());
-
   protected pages = computed(() => Math.max(1, Math.ceil(this.rows().length / Math.max(1, this.pageSize()))));
-
   protected current = computed(() => Math.min(this.page(), this.pages() - 1));
-
   protected pagedRows = computed(() => {
     const start = this.current() * this.pageSize();
-
     return this.rows().slice(start, start + this.pageSize());
   });
 

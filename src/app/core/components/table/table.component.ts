@@ -110,14 +110,10 @@ export class Table {
   selectionChange = output<unknown[]>();
 
   protected readonly selected = signal<ReadonlySet<unknown>>(new Set());
-
-  // View models are derived once per input change, so the template only reads
-  // signals and never calls formatting helpers.
-  protected readonly headers = computed<HeaderView[]>(() =>
+  protected headers = computed<HeaderView[]>(() =>
     this.columns().map((column) => ({ column, class: this.headClass(column) })),
   );
-
-  protected readonly view = computed<RowView[]>(() => {
+  protected view = computed<RowView[]>(() => {
     const columns = this.columns();
     const selected = this.selected();
 
@@ -131,14 +127,11 @@ export class Table {
       };
     });
   });
-
-  protected readonly selectedCount = computed(() => this.selected().size);
-
-  protected readonly allPageSelected = computed(
+  protected selectedCount = computed(() => this.selected().size);
+  protected allPageSelected = computed(
     () => this.view().length > 0 && this.view().every((row) => this.selected().has(row.key)),
   );
-
-  protected readonly somePageSelected = computed(
+  protected somePageSelected = computed(
     () => !this.allPageSelected() && this.view().some((row) => this.selected().has(row.key)),
   );
 
@@ -194,7 +187,8 @@ export class Table {
     const value = (row as Record<string, unknown>)[column.key];
     const empty = value === null || value === undefined || value === '';
     const numeric = Number(value);
-    const amount = column.format === 'currency' && !empty && Number.isFinite(numeric) ? numeric : null;
+    const amount =
+      column.format === 'currency' && !empty && Number.isFinite(numeric) ? numeric : null;
     const date = column.format === 'date' && !empty ? this.parseDate(value) : null;
 
     return {
