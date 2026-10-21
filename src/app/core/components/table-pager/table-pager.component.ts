@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { Table, TableColumn } from '../table/table.component';
 import { Pager } from '../pager/pager.component';
 
@@ -7,7 +7,13 @@ import { Pager } from '../pager/pager.component';
   imports: [Table, Pager],
   template: `
     <div class="flex flex-col gap-4 w-full">
-      <app-table [columns]="columns()" [rows]="pagedRows()" />
+      <app-table
+        [columns]="columns()"
+        [rows]="pagedRows()"
+        [selectable]="selectable()"
+        [rowKey]="rowKey()"
+        (selectionChange)="selectionChange.emit($event)"
+      />
       <app-pager
         [page]="current()"
         [total]="rows().length"
@@ -23,6 +29,10 @@ export class TablePager {
   columns = input.required<TableColumn[]>();
   rows = input<readonly unknown[]>([]);
   size = input(10);
+  selectable = input(false);
+  rowKey = input('');
+
+  selectionChange = output<unknown[]>();
 
   protected page = signal(0);
   protected pageSize = linkedSignal(() => this.size());

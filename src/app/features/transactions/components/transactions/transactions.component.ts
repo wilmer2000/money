@@ -10,7 +10,13 @@ import { TablePager } from '../../../../core/components/table-pager/table-pager.
   template: `
     <div class="flex flex-col gap-4 p-6 bg-white rounded-2xl shadow-2xl">
       <app-transactions-uploader />
-      <app-table-pager [columns]="columns" [rows]="transactions()" [size]="10" />
+      <app-table-pager
+        [columns]="columns"
+        [rows]="transactions()"
+        [size]="10"
+        [selectable]="true"
+        rowKey="id"
+      />
     </div>
   `,
   styles: ``,
