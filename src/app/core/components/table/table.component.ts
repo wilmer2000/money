@@ -7,9 +7,8 @@ export interface TableColumn {
   key: string;
   label: string;
   format?: CellFormat;
-  align?: 'left' | 'right';
+  headClass?: string;
   class?: string;
-  positiveClass?: string;
 }
 
 interface CellView {
@@ -188,24 +187,21 @@ export class Table {
   }
 
   private headClass(column: TableColumn): string {
-    return `px-6 py-3 font-medium ${column.align === 'right' ? 'text-right' : 'text-left'}`;
+    return `px-6 py-3 font-medium ${column.headClass ?? ''}`;
   }
 
   private cell(row: unknown, column: TableColumn): CellView {
     const value = (row as Record<string, unknown>)[column.key];
     const empty = value === null || value === undefined || value === '';
-    const positive = !empty && Number(value) > 0;
-    const tone = column.positiveClass && positive ? column.positiveClass : '';
-    const align = column.align === 'right' ? 'text-right' : 'text-left';
-    const amount =
-      column.format === 'currency' && Number.isFinite(Number(value)) ? Number(value) : null;
+    const numeric = Number(value);
+    const amount = column.format === 'currency' && !empty && Number.isFinite(numeric) ? numeric : null;
     const date = column.format === 'date' && !empty ? this.parseDate(value) : null;
 
     return {
       column,
-      class: `px-6 py-4 whitespace-nowrap ${align} ${column.class ?? ''} ${tone}`,
+      class: `px-6 py-4 ${column.class ?? ''}`,
       text: empty ? '' : String(value),
-      amount: empty ? null : amount,
+      amount,
       date,
     };
   }

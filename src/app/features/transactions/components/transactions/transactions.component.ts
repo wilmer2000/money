@@ -27,7 +27,7 @@ export class Transactions {
   transactions = this.transactionsService.transactions;
 
   readonly columns: TableColumn[] = [
-    { key: 'date', label: 'Fecha', format: 'date' },
+    { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     { key: 'reference', label: 'Referencia' },
     { key: 'concept', label: 'Concepto' },
     { key: 'category', label: 'Categoría' },
@@ -36,23 +36,22 @@ export class Transactions {
       key: 'debit',
       label: 'Débito',
       format: 'currency',
-      align: 'right',
-      class: 'text-red-600 font-medium',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-red-600 font-medium',
     },
     {
       key: 'credit',
       label: 'Crédito',
       format: 'currency',
-      align: 'right',
-      class: 'text-gray-400 font-medium',
-      positiveClass: 'text-green-600 font-medium',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-gray-400 font-medium',
     },
     {
       key: 'balance',
       label: 'Saldos',
       format: 'currency',
-      align: 'right',
-      class: 'text-gray-600 font-semibold',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-gray-600 font-semibold',
     },
   ];
 }
