@@ -18,6 +18,11 @@ export class TransactionsService {
     this._transactions.set(this.repository.findAll());
   }
 
+  editSelected(ids: string[], patch: Partial<Transaction>): void {
+    this.repository.updateFields(ids, patch);
+    this._transactions.set(this.repository.findAll());
+  }
+
   upload(file: File): Observable<Transaction[]> {
     return this.csvService.parseCsvFile(file).pipe(
       switchMap((transactions) => {

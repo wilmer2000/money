@@ -52,7 +52,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
       </a>
     </nav>
   `,
-  styles: `:host { display: block; width: 100%; }`,
+  styles: `:host { display: block; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Menu {}

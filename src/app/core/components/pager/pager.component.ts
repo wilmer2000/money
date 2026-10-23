@@ -3,66 +3,13 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 @Component({
   selector: 'app-pager',
   imports: [],
-  template: `
-    <nav class="flex flex-row gap-1 items-center justify-center">
-      <button
-        type="button"
-        class="flex h-9 mr-1 justify-center items-center px-2 rounded-md text-sm font-medium"
-        [class]="
-          current() === 0
-            ? 'text-gray-300 cursor-not-allowed'
-            : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
-        "
-        [disabled]="current() === 0"
-        (click)="go(current() - 1)"
-      >
-        <span class="mr-1">&larr;</span> Previous
-      </button>
-
-      @for (page of visiblePages(); track page) {
-        <button
-          type="button"
-          class="flex w-9 h-9 justify-center items-center rounded-md text-sm font-medium"
-          [class]="
-            page === current()
-              ? 'bg-blue-600 text-white'
-              : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
-          "
-          (click)="go(page)"
-        >
-          {{ page + 1 }}
-        </button>
-      }
-
-      <button
-        type="button"
-        class="flex h-9 mr-1 justify-center items-center px-2 rounded-md text-sm font-medium"
-        [class]="
-          current() === pages() - 1
-            ? 'text-gray-300 cursor-not-allowed'
-            : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
-        "
-        [disabled]="current() === pages() - 1"
-        (click)="go(current() + 1)"
-      >
-        Next <span class="ml-1">&rarr;</span>
-      </button>
-
-      <label class="flex flex-row gap-2 items-center ml-2 text-sm text-gray-500">
-        <span>Filas</span>
-        <select
-          class="h-9 px-2 rounded-md border border-gray-200 bg-white text-sm text-gray-600 cursor-pointer hover:bg-gray-100 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-          [value]="size()"
-          (change)="changeSize($event)"
-        >
-          @for (option of sizes(); track option) {
-            <option [value]="option">{{ option }}</option>
-          }
-        </select>
-      </label>
-    </nav>
+  templateUrl: './pager.component.html',
+  styles: `
+    :host {
+      display: block;
+      width: 100%;
+    }
   `,
-  styles: `:host { display: block; width: 100%; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Pager {

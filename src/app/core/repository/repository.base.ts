@@ -27,7 +27,9 @@ export abstract class RepositoryBase<T> {
   }
 
   private where(criteria: Partial<T>) {
-    const entries = Object.entries(criteria).filter(([, value]) => value !== undefined && value !== null);
+    const entries = Object.entries(criteria).filter(
+      ([, value]) => value !== undefined && value !== null,
+    );
 
     if (entries.length === 0) {
       return { clause: '', params: [] as any[] };
@@ -82,7 +84,10 @@ export abstract class RepositoryBase<T> {
   findOne(criteria: Partial<T> = {}): T | null {
     const { clause, params } = this.where(criteria);
 
-    return this.selectEntities(`SELECT * FROM ${this.table}${this.filter(clause)} LIMIT 1`, params)[0] ?? null;
+    return (
+      this.selectEntities(`SELECT * FROM ${this.table}${this.filter(clause)} LIMIT 1`, params)[0] ??
+      null
+    );
   }
 
   exists(id: string): boolean {
@@ -91,7 +96,10 @@ export abstract class RepositoryBase<T> {
 
   count(criteria: Partial<T> = {}): number {
     const { clause, params } = this.where(criteria);
-    const [row] = this.sqlite.select(`SELECT COUNT(*) AS total FROM ${this.table}${this.filter(clause)}`, params);
+    const [row] = this.sqlite.select(
+      `SELECT COUNT(*) AS total FROM ${this.table}${this.filter(clause)}`,
+      params,
+    );
 
     return Number(row?.total ?? 0);
   }
@@ -115,6 +123,25 @@ export abstract class RepositoryBase<T> {
     return entity;
   }
 
+  updateFields(ids: string[], patch: Partial<T>): T[] {
+    const keys = Object.keys(patch).filter((key) => key !== this.idColumn);
+
+    if (ids.length === 0 || keys.length === 0) {
+      return [];
+    }
+
+    const sql = `UPDATE ${this.table} SET ${keys.map((key) => `${this.column(key)} = ?`).join(', ')}
+      WHERE ${this.column(this.idColumn)} IN (${ids.map(() => '?').join(', ')});`;
+    const params = [
+      ...keys.map((key) => this.param(patch[key as keyof T])),
+      ...ids.map((id) => this.param(id)),
+    ];
+
+    this.sqlite.run(sql, params);
+
+    return this.findAll();
+  }
+
   remove(id: string): T | null {
     const entity = this.findById(id);
 
@@ -131,7 +158,10 @@ export abstract class RepositoryBase<T> {
     const existing = ids.filter((id) => this.exists(id));
     const placeholders = ids.map(() => '?').join(', ');
 
-    this.sqlite.run(`DELETE FROM ${this.table} WHERE ${this.column(this.idColumn)} IN (${placeholders});`, ids);
+    this.sqlite.run(
+      `DELETE FROM ${this.table} WHERE ${this.column(this.idColumn)} IN (${placeholders});`,
+      ids,
+    );
 
     return existing.length;
   }

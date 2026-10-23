@@ -3,6 +3,8 @@ import { TransactionsUploaderComponent } from '../transactions-uploader/transact
 import { TransactionsService } from '../../services/transactions.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
+import { ModalService } from '../../../../core/services/modal.service';
+import { BatchEdit } from '../batch-edit/batch-edit.component';
 
 @Component({
   selector: 'app-transactions',
@@ -16,16 +18,34 @@ import { TablePager } from '../../../../core/components/table-pager/table-pager.
         [size]="10"
         [selectable]="true"
         rowKey="id"
+        (editFields)="openEdit($event)"
       />
     </div>
   `,
-  styles: `:host { display: block; width: 100%; }`,
+  styles: `
+    :host {
+      display: block;
+      width: 100%;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Transactions {
   private readonly transactionsService = inject(TransactionsService);
+  private readonly modal = inject(ModalService);
 
   transactions = this.transactionsService.transactions;
+
+  openEdit({ ids }: { ids: string[] }): void {
+    this.modal.open({
+      title: 'Editar transacciones',
+      subtitle: `${ids.length} transacciones seleccionadas`,
+      type: 'info',
+      buttons: { okButton: true, closeButton: true },
+      component: BatchEdit,
+      data: { ids },
+    });
+  }
 
   readonly columns: TableColumn[] = [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
