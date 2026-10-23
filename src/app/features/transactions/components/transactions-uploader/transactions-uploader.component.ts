@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TransactionsService } from '../../services/transactions.service';
 
 @Component({
@@ -15,7 +15,8 @@ import { TransactionsService } from '../../services/transactions.service';
       </label>
     </div>
   `,
-  styles: ``,
+  styles: `:host { display: block; width: 100%; }`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransactionsUploaderComponent {
   private readonly transactionsService = inject(TransactionsService);

@@ -1,4 +1,4 @@
-import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { Table, TableColumn } from '../table/table.component';
 import { Pager } from '../pager/pager.component';
 
@@ -23,7 +23,8 @@ import { Pager } from '../pager/pager.component';
       />
     </div>
   `,
-  styles: ``,
+  styles: `:host { display: block; width: 100%; }`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablePager {
   columns = input.required<TableColumn[]>();

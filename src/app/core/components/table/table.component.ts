@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 
 export type CellFormat = 'text' | 'date' | 'currency';
 
@@ -99,7 +99,8 @@ interface RowView {
       }
     </div>
   `,
-  styles: ``,
+  styles: `:host { display: block; width: 100%; }`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Table {
   columns = input.required<TableColumn[]>();

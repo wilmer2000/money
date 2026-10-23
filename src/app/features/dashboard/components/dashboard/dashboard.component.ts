@@ -1,12 +1,12 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { DashboardService } from '../../services/dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
   imports: [CurrencyPipe],
   template: `
-    <div class="flex flex-col gap-4 p-6 bg-white rounded-2xl shadow-2xl">
+    <div class="flex flex-col gap-4 p-6 bg-white rounded-2xl shadow-2xl w-full">
       <header class="flex flex-col gap-1">
         <h1 class="text-xl font-semibold text-gray-950">Dashboard</h1>
         <p class="text-sm text-gray-500">Resumen general</p>
@@ -27,7 +27,8 @@ import { DashboardService } from '../../services/dashboard.service';
       </section>
     </div>
   `,
-  styles: ``,
+  styles: `:host { display: block; width: 100%; }`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dashboard {
   private readonly dashboardService = inject(DashboardService);

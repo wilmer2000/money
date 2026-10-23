@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
   selector: 'app-header',
   imports: [],
   template: ` <p>header works!</p> `,
-  styles: ``,
+  styles: `:host { display: block; width: 100%; }`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {}

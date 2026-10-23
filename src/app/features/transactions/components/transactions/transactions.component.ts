@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TransactionsUploaderComponent } from '../transactions-uploader/transactions-uploader.component';
 import { TransactionsService } from '../../services/transactions.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
@@ -19,7 +19,8 @@ import { TablePager } from '../../../../core/components/table-pager/table-pager.
       />
     </div>
   `,
-  styles: ``,
+  styles: `:host { display: block; width: 100%; }`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Transactions {
   private readonly transactionsService = inject(TransactionsService);

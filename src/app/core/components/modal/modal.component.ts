@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, output, ViewContainerRef, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  output,
+  ViewContainerRef,
+  viewChild,
+} from '@angular/core';
 import { ModalAction, ModalEvent, ModalService, ModalType } from '../../services/modal.service';
 
 const TONES: Record<ModalType, { icon: string; title: string; iconClass: string }> = {
@@ -77,7 +86,8 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
       </div>
     }
   `,
-  styles: ``,
+  styles: `:host { display: block; width: 100%; }`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Modal {
   protected readonly service = inject(ModalService);
