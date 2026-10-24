@@ -26,25 +26,16 @@ export class SqlService {
       const savedBuffer = await this.getBufferFromIndexedDB();
 
       if (savedBuffer) {
-
         try {
           this.db = new SQL.Database(savedBuffer);
-
-          const tables = this.db.exec(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='transactions';",
-          );
-
-          if (tables.length === 0 && tables[0].values.length === 0) {
-            this.createTables();
-          }
         } catch (dbError) {
           this.db = new SQL.Database();
-          this.createTables();
         }
       } else {
         this.db = new SQL.Database();
-        this.createTables();
       }
+
+      this.createTables();
 
       await this.saveToDisk();
 
@@ -139,9 +130,33 @@ export class SqlService {
         description TEXT,
         debit REAL NOT NULL DEFAULT 0.0,
         credit REAL NOT NULL DEFAULT 0.0,
-        balance REAL NOT NULL DEFAULT 0.0
+        balance REAL NOT NULL DEFAULT 0.0,
+        category TEXT NOT NULL DEFAULT '',
+        type TEXT NOT NULL DEFAULT ''
       );
     `);
+
+    this.migrateTransactions();
+  }
+
+  // Databases created before the category/type columns existed get them added
+  // in place; CREATE TABLE IF NOT EXISTS alone would leave them behind.
+  private migrateTransactions(): void {
+    if (!this.db) return;
+
+    const columns = new Set(
+      this.select<{ name: string }>('PRAGMA table_info(transactions);').map((row) => row.name),
+    );
+    const additions: Record<string, string> = {
+      category: "TEXT NOT NULL DEFAULT ''",
+      type: "TEXT NOT NULL DEFAULT ''",
+    };
+
+    for (const [name, definition] of Object.entries(additions)) {
+      if (!columns.has(name)) {
+        this.db.run(`ALTER TABLE transactions ADD COLUMN \`${name}\` ${definition};`);
+      }
+    }
   }
 
   private openIDB(): Promise<IDBDatabase> {

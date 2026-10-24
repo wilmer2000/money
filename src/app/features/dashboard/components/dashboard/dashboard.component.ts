@@ -8,7 +8,7 @@ import { DashboardService } from '../../services/dashboard.service';
   template: `
     <div class="flex flex-col gap-4 p-6 bg-white rounded-2xl shadow-2xl w-full">
       <header class="flex flex-col gap-1">
-        <h1 class="text-xl font-semibold text-gray-950">Dashboard</h1>
+        <h1 class="text-xl font-semibold text-gray-950">Panel</h1>
         <p class="text-sm text-gray-500">Resumen general</p>
       </header>
 

@@ -38,6 +38,10 @@
                   {{ cell.amount | currency }}
                 } @else if (cell.date !== null) {
                   {{ cell.date | date: 'dd/MM/yyyy' }}
+                } @else if (cell.column.format === 'category') {
+                  {{ cell.text | categoryLabel }}
+                } @else if (cell.column.format === 'type') {
+                  {{ cell.text | typeLabel }}
                 } @else {
                   {{ cell.text }}
                 }
@@ -59,6 +63,6 @@
   </div>
 
   @if (selectable()) {
-    <p class="px-1 text-sm text-gray-500">{{ selectedCount() }} selected</p>
+    <p class="px-1 text-sm text-gray-500">{{ selectedCount() }} seleccionadas</p>
   }
 </div>

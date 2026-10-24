@@ -1,0 +1,28 @@
+export enum Category {
+  // Expense
+  Housing = 'HOUSING',
+  Utilities = 'UTILITIES',
+  Groceries = 'GROCERIES',
+  DiningOut = 'DINING_OUT',
+  Transport = 'TRANSPORT',
+  Health = 'HEALTH',
+  Education = 'EDUCATION',
+  Subscriptions = 'SUBSCRIPTIONS',
+  Shopping = 'SHOPPING',
+  Leisure = 'LEISURE',
+  PersonalCare = 'PERSONAL_CARE',
+  TaxesAndInsurance = 'TAXES_AND_INSURANCE',
+  BankFees = 'BANK_FEES',
+  Debt = 'DEBT',
+  CashNoDetail = 'CASH_NO_DETAIL',
+  Uncategorized = 'UNCATEGORIZED',
+  // Income
+  Salary = 'SALARY',
+  Freelance = 'FREELANCE',
+  RentCollected = 'RENT_COLLECTED',
+  InterestDividends = 'INTEREST_DIVIDENDS',
+  Refunds = 'REFUNDS',
+  Sales = 'SALES',
+  ThirdPartyTransfers = 'THIRD_PARTY_TRANSFERS',
+  OtherIncome = 'OTHER_INCOME',
+}

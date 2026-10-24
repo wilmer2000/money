@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 @Component({
   selector: 'app-header',
   imports: [],
-  template: ` <p>header works!</p> `,
+  template: ` <p class="text-lg font-semibold text-gray-800">Money</p> `,
   styles: `:host { display: block; width: 100%; }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

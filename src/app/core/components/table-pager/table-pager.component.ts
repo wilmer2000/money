@@ -15,8 +15,9 @@ import { Pager } from '../pager/pager.component';
   imports: [Table, Pager],
   template: `
     <div class="flex flex-col gap-4 w-full">
-      @if (selectable()) {
-        <div class="flex flex-row justify-end gap-2">
+      <div class="flex flex-row items-center justify-end gap-2">
+        <ng-content />
+        @if (selectable()) {
           <button
             type="button"
             [disabled]="!canEdit()"
@@ -26,8 +27,8 @@ import { Pager } from '../pager/pager.component';
           >
             Editar {{ selectedKeys().length }}
           </button>
-        </div>
-      }
+        }
+      </div>
       <app-table
         [columns]="columns()"
         [rows]="pagedRows()"
@@ -62,32 +63,32 @@ export class TablePager {
   selectionChange = output<unknown[]>();
   editFields = output<{ ids: string[] }>();
 
-  protected selectedKeys = signal<string[]>([]);
-  protected canEdit = computed(() => this.selectedKeys().length > 0);
+  selectedKeys = signal<string[]>([]);
+  canEdit = computed(() => this.selectedKeys().length > 0);
 
-  protected page = signal(0);
-  protected pageSize = linkedSignal(() => this.size());
-  protected pages = computed(() =>
+  page = signal(0);
+  pageSize = linkedSignal(() => this.size());
+  pages = computed(() =>
     Math.max(1, Math.ceil(this.rows().length / Math.max(1, this.pageSize()))),
   );
-  protected current = computed(() => Math.min(this.page(), this.pages() - 1));
-  protected pagedRows = computed(() => {
+  current = computed(() => Math.min(this.page(), this.pages() - 1));
+  pagedRows = computed(() => {
     const start = this.current() * this.pageSize();
     return this.rows().slice(start, start + this.pageSize());
   });
 
-  protected onSelectionChange(keys: unknown[]): void {
+  onSelectionChange(keys: unknown[]): void {
     this.selectedKeys.set(keys.map((key) => String(key)));
     this.selectionChange.emit(keys);
   }
 
-  protected openEdit(): void {
+  openEdit(): void {
     if (this.canEdit()) {
       this.editFields.emit({ ids: this.selectedKeys() });
     }
   }
 
-  protected changeSize(size: number): void {
+  changeSize(size: number): void {
     this.pageSize.set(size);
     this.page.set(0);
   }

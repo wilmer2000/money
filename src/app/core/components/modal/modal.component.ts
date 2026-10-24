@@ -90,15 +90,15 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Modal {
-  protected readonly service = inject(ModalService);
-  protected readonly modal = this.service.modal;
+  readonly service = inject(ModalService);
+  readonly modal = this.service.modal;
 
   readonly closed = output<number>();
   readonly action = output<ModalEvent>();
 
   private readonly host = viewChild('host', { read: ViewContainerRef });
 
-  protected readonly tone = computed(() => TONES[this.modal()?.type ?? 'info']);
+  readonly tone = computed(() => TONES[this.modal()?.type ?? 'info']);
 
   constructor() {
     effect(() => {
@@ -121,7 +121,7 @@ export class Modal {
     });
   }
 
-  protected trigger(action: ModalAction): void {
+  trigger(action: ModalAction): void {
     const state = this.modal();
 
     if (!state) {
@@ -133,7 +133,7 @@ export class Modal {
     this.closed.emit(state.id);
   }
 
-  protected onEscape(): void {
+  onEscape(): void {
     if (this.modal()) {
       this.trigger('close');
     }

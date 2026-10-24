@@ -1,7 +1,10 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { parseDate } from '../../utils/date.util';
+import { CategoryLabelPipe } from '../../../shared/pipes/category-label.pipe';
+import { TypeLabelPipe } from '../../../shared/pipes/type-label.pipe';
 
-export type CellFormat = 'text' | 'date' | 'currency';
+export type CellFormat = 'text' | 'date' | 'currency' | 'category' | 'type';
 
 export interface TableColumn {
   key: string;
@@ -32,7 +35,7 @@ interface RowView {
 
 @Component({
   selector: 'app-table',
-  imports: [CurrencyPipe, DatePipe],
+  imports: [CurrencyPipe, DatePipe, CategoryLabelPipe, TypeLabelPipe],
   templateUrl: './table.component.html',
   styles: `
     :host {
@@ -130,7 +133,7 @@ export class Table {
     const numeric = Number(value);
     const amount =
       column.format === 'currency' && !empty && Number.isFinite(numeric) ? numeric : null;
-    const date = column.format === 'date' && !empty ? this.parseDate(value) : null;
+    const date = column.format === 'date' && !empty ? parseDate(value) : null;
 
     return {
       column,
@@ -139,11 +142,5 @@ export class Table {
       amount,
       date,
     };
-  }
-
-  private parseDate(value: unknown): Date | null {
-    const date = value instanceof Date ? value : new Date(String(value));
-
-    return Number.isNaN(date.getTime()) ? null : date;
   }
 }

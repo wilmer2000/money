@@ -10,7 +10,7 @@
     [disabled]="current() === 0"
     (click)="go(current() - 1)"
   >
-    <span class="mr-1">&larr;</span> Previous
+    <span class="mr-1">&larr;</span> Anterior
   </button>
 
   @for (page of visiblePages(); track page) {
@@ -39,7 +39,7 @@
     [disabled]="current() === pages() - 1"
     (click)="go(current() + 1)"
   >
-    Next <span class="ml-1">&rarr;</span>
+    Siguiente <span class="ml-1">&rarr;</span>
   </button>
 
   <label class="flex flex-row gap-2 items-center ml-2 text-sm text-gray-500">
