@@ -9,6 +9,8 @@ import { dateTime } from '../../../../core/utils/date.util';
 import { Transaction } from '../../interfaces/transaction.interface';
 import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
+import { CategoryLabelPipe } from '../../../../shared/pipes/category-label.pipe';
+import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 
 type SearchColumn = 'reference' | 'concept' | 'description' | 'category' | 'type';
 
@@ -19,16 +21,12 @@ const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.labe
   selector: 'app-transactions',
   imports: [TransactionsUploaderComponent, TablePager],
   template: `
-    <div class="flex flex-col gap-4 p-6 bg-white rounded-2xl shadow-2xl">
+    <div class="card flex flex-col gap-4 p-6">
       <app-transactions-uploader />
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-        <label class="flex items-center gap-2 text-sm font-medium text-gray-700">
+        <label class="label mb-0 flex items-center gap-2 text-text-secondary">
           Buscar en
-          <select
-            [value]="searchColumn()"
-            (change)="setSearchColumn($event)"
-            class="h-10 px-3 rounded-md border border-gray-300 text-sm font-normal text-gray-900 focus:border-blue-500 focus:outline-none"
-          >
+          <select [value]="searchColumn()" (change)="setSearchColumn($event)" class="select w-auto">
             @for (column of searchColumns; track column.key) {
               <option [value]="column.key">{{ column.label }}</option>
             }
@@ -39,9 +37,9 @@ const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.labe
           [value]="searchText()"
           (input)="setSearchText($event)"
           placeholder="Texto a buscar..."
-          class="h-10 px-3 rounded-md border border-gray-300 text-sm font-normal text-gray-900 focus:border-blue-500 focus:outline-none sm:flex-1"
+          class="input sm:flex-1"
         />
-        <p class="text-sm text-gray-500 whitespace-nowrap">
+        <p class="text-sm text-text-muted whitespace-nowrap">
           {{ filtered().length }} de {{ transactions().length }} coincidencias
         </p>
       </div>
@@ -55,7 +53,7 @@ const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.labe
       >
         <button
           type="button"
-          class="h-9 px-4 rounded-md border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition whitespace-nowrap"
+          class="btn btn-secondary whitespace-nowrap"
           (click)="toggleDateOrder()"
         >
           Fecha {{ dateOrder() === 'desc' ? '↓' : '↑' }}
@@ -128,8 +126,8 @@ export class Transactions {
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     { key: 'reference', label: 'Referencia' },
     { key: 'concept', label: 'Concepto' },
-    { key: 'category', label: 'Categoría', format: 'category' },
-    { key: 'type', label: 'Tipo', format: 'type' },
+    { key: 'category', label: 'Categoría', pipe: new CategoryLabelPipe() },
+    { key: 'type', label: 'Tipo', pipe: new TypeLabelPipe() },
     {
       key: 'debit',
       label: 'Débito',
@@ -142,7 +140,7 @@ export class Transactions {
       label: 'Crédito',
       format: 'currency',
       headClass: 'text-right',
-      class: 'whitespace-nowrap text-right text-gray-400 font-medium',
+      class: 'whitespace-nowrap text-right text-text-muted font-medium',
     },
     {
       key: 'balance',

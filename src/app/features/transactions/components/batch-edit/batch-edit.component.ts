@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
 import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
+import { groupOptions } from '../../../../shared/utils/group-options';
 import { Transaction } from '../../interfaces/transaction.interface';
 import { TransactionsService } from '../../services/transactions.service';
 
@@ -18,47 +19,37 @@ export interface BatchEditData {
   imports: [ReactiveFormsModule],
   template: `
     <form class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="form">
-      <label class="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Concepto
-        <input
-          type="text"
-          formControlName="concept"
-          class="h-10 px-3 rounded-md border border-gray-300 text-sm font-normal text-gray-900 focus:border-blue-500 focus:outline-none"
-        />
+      <label class="block">
+        <span class="label">Concepto</span>
+        <input type="text" formControlName="concept" class="input" />
       </label>
-      <label class="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Categoría
-        <select
-          formControlName="category"
-          class="h-10 px-3 rounded-md border border-gray-300 text-sm font-normal text-gray-900 focus:border-blue-500 focus:outline-none"
-        >
+      <label class="block">
+        <span class="label">Categoría</span>
+        <select formControlName="category" class="select">
           <option value="">Conservar</option>
-          @for (category of categories; track category.id) {
-            <option [value]="category.id">{{ category.label }}</option>
+          @for (group of categoryGroups; track group.label) {
+            <optgroup [label]="group.label">
+              @for (category of group.options; track category.id) {
+                <option [value]="category.id">{{ category.label }}</option>
+              }
+            </optgroup>
           }
         </select>
       </label>
-      <label class="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Tipo
-        <select
-          formControlName="type"
-          class="h-10 px-3 rounded-md border border-gray-300 text-sm font-normal text-gray-900 focus:border-blue-500 focus:outline-none"
-        >
+      <label class="block">
+        <span class="label">Tipo</span>
+        <select formControlName="type" class="select">
           <option value="">Conservar</option>
           @for (type of types; track type.id) {
             <option [value]="type.id">{{ type.label }}</option>
           }
         </select>
       </label>
-      <label class="flex flex-col gap-1 text-sm font-medium text-gray-700">
-        Descripción
-        <input
-          type="text"
-          formControlName="description"
-          class="h-10 px-3 rounded-md border border-gray-300 text-sm font-normal text-gray-900 focus:border-blue-500 focus:outline-none"
-        />
+      <label class="block">
+        <span class="label">Descripción</span>
+        <input type="text" formControlName="description" class="input" />
       </label>
-      <p class="sm:col-span-2 text-sm text-gray-500">
+      <p class="sm:col-span-2 text-sm text-text-muted">
         Los campos vacíos conservan el valor actual.
       </p>
     </form>
@@ -81,7 +72,7 @@ export class BatchEdit {
   data = input<BatchEditData>();
 
   readonly types = TYPE_OPTIONS;
-  readonly categories = CATEGORY_OPTIONS;
+  readonly categoryGroups = groupOptions(CATEGORY_OPTIONS);
 
   readonly form = this.formBuilder.nonNullable.group({
     concept: [''],

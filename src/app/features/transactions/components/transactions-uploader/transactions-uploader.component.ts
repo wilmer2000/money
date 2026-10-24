@@ -6,16 +6,19 @@ import { TransactionsService } from '../../services/transactions.service';
   imports: [],
   template: `
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-      <h1 class="text-xl font-semibold text-gray-800">Transacciones</h1>
-      <label
-        class="cursor-pointer bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 rounded-md shadow transition"
-      >
+      <h1 class="text-xl font-semibold text-text-primary">Transacciones</h1>
+      <label class="btn btn-primary cursor-pointer">
         <span>Subir CSV</span>
         <input type="file" (change)="uploadFile($event)" accept=".csv" class="hidden" />
       </label>
     </div>
   `,
-  styles: `:host { display: block; width: 100%; }`,
+  styles: `
+    :host {
+      display: block;
+      width: 100%;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransactionsUploaderComponent {

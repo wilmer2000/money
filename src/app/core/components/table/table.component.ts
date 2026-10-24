@@ -1,15 +1,23 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  output,
+  PipeTransform,
+  signal,
+} from '@angular/core';
 import { parseDate } from '../../utils/date.util';
-import { CategoryLabelPipe } from '../../../shared/pipes/category-label.pipe';
-import { TypeLabelPipe } from '../../../shared/pipes/type-label.pipe';
+import { DynamicPipe } from '../../pipes/dynamic.pipe';
 
-export type CellFormat = 'text' | 'date' | 'currency' | 'category' | 'type';
+export type CellFormat = 'text' | 'date' | 'currency';
 
 export interface TableColumn {
   key: string;
   label: string;
   format?: CellFormat;
+  pipe?: PipeTransform | PipeTransform[];
   headClass?: string;
   class?: string;
 }
@@ -17,6 +25,7 @@ export interface TableColumn {
 interface CellView {
   column: TableColumn;
   class: string;
+  value: unknown;
   text: string;
   amount: number | null;
   date: Date | null;
@@ -35,7 +44,7 @@ interface RowView {
 
 @Component({
   selector: 'app-table',
-  imports: [CurrencyPipe, DatePipe, CategoryLabelPipe, TypeLabelPipe],
+  imports: [CurrencyPipe, DatePipe, DynamicPipe],
   templateUrl: './table.component.html',
   styles: `
     :host {
@@ -138,6 +147,7 @@ export class Table {
     return {
       column,
       class: `px-6 py-4 ${column.class ?? ''}`,
+      value: empty ? '' : value,
       text: empty ? '' : String(value),
       amount,
       date,

@@ -14,7 +14,7 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
   error: { icon: '✕', title: 'text-red-600', iconClass: 'bg-red-100 text-red-600' },
   warning: { icon: '!', title: 'text-amber-600', iconClass: 'bg-amber-100 text-amber-600' },
   success: { icon: '✓', title: 'text-green-600', iconClass: 'bg-green-100 text-green-600' },
-  info: { icon: 'i', title: 'text-blue-600', iconClass: 'bg-blue-100 text-blue-600' },
+  info: { icon: 'i', title: 'text-primary-600', iconClass: 'bg-primary-100 text-primary-600' },
 };
 
 @Component({
@@ -30,7 +30,7 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
         (click)="trigger('close')"
       >
         <div
-          class="flex flex-col gap-4 w-full max-w-lg p-6 bg-white rounded-2xl shadow-2xl"
+          class="flex flex-col gap-4 w-full max-w-lg p-6 bg-surface rounded-2xl shadow-2xl"
           (click)="$event.stopPropagation()"
         >
           <header class="flex flex-row gap-3 items-start">
@@ -43,7 +43,7 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
             <div class="flex flex-col gap-1">
               <h2 class="text-lg font-semibold" [class]="tone().title">{{ state.title }}</h2>
               @if (state.subtitle) {
-                <p class="text-sm text-gray-500">{{ state.subtitle }}</p>
+                <p class="text-sm text-text-muted">{{ state.subtitle }}</p>
               }
             </div>
           </header>
@@ -57,7 +57,7 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
             @if (state.buttons.backButton) {
               <button
                 type="button"
-                class="h-9 px-4 rounded-md text-sm font-medium cursor-pointer bg-gray-100 text-gray-600 hover:bg-gray-200 transition"
+                class="btn btn-secondary cursor-pointer"
                 (click)="trigger('back')"
               >
                 Volver
@@ -66,18 +66,14 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
             @if (state.buttons.closeButton) {
               <button
                 type="button"
-                class="h-9 px-4 rounded-md text-sm font-medium cursor-pointer bg-gray-100 text-gray-600 hover:bg-gray-200 transition"
+                class="btn btn-secondary cursor-pointer"
                 (click)="trigger('close')"
               >
                 Cerrar
               </button>
             }
             @if (state.buttons.okButton) {
-              <button
-                type="button"
-                class="h-9 px-4 rounded-md text-sm font-medium cursor-pointer bg-blue-600 text-white hover:bg-blue-700 transition"
-                (click)="trigger('ok')"
-              >
+              <button type="button" class="btn btn-primary cursor-pointer" (click)="trigger('ok')">
                 Aceptar
               </button>
             }
@@ -86,7 +82,12 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
       </div>
     }
   `,
-  styles: `:host { display: block; width: 100%; }`,
+  styles: `
+    :host {
+      display: block;
+      width: 100%;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Modal {

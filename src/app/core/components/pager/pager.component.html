@@ -1,12 +1,8 @@
 <nav class="flex flex-row gap-1 items-center justify-center">
   <button
     type="button"
-    class="flex h-9 mr-1 justify-center items-center px-2 rounded-md text-sm font-medium"
-    [class]="
-      current() === 0
-        ? 'text-gray-300 cursor-not-allowed'
-        : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
-    "
+    class="btn btn-ghost btn-sm mr-1 px-2"
+    [class]="current() === 0 ? 'text-gray-300 cursor-not-allowed' : 'cursor-pointer'"
     [disabled]="current() === 0"
     (click)="go(current() - 1)"
   >
@@ -16,11 +12,11 @@
   @for (page of visiblePages(); track page) {
     <button
       type="button"
-      class="flex w-9 h-9 justify-center items-center rounded-md text-sm font-medium"
+      class="btn btn-ghost btn-sm w-9 px-0"
       [class]="
         page === current()
-          ? 'bg-blue-600 text-white'
-          : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
+          ? 'bg-primary-600 text-white hover:bg-primary-700 hover:text-white'
+          : 'cursor-pointer'
       "
       (click)="go(page)"
     >
@@ -30,25 +26,17 @@
 
   <button
     type="button"
-    class="flex h-9 mr-1 justify-center items-center px-2 rounded-md text-sm font-medium"
-    [class]="
-      current() === pages() - 1
-        ? 'text-gray-300 cursor-not-allowed'
-        : 'text-gray-500 cursor-pointer hover:bg-gray-100 transition'
-    "
+    class="btn btn-ghost btn-sm mr-1 px-2"
+    [class]="current() === pages() - 1 ? 'text-gray-300 cursor-not-allowed' : 'cursor-pointer'"
     [disabled]="current() === pages() - 1"
     (click)="go(current() + 1)"
   >
     Siguiente <span class="ml-1">&rarr;</span>
   </button>
 
-  <label class="flex flex-row gap-2 items-center ml-2 text-sm text-gray-500">
+  <label class="label mb-0 flex flex-row items-center gap-2 text-text-secondary">
     <span>Filas</span>
-    <select
-      class="h-9 px-2 rounded-md border border-gray-200 bg-white text-sm text-gray-600 cursor-pointer hover:bg-gray-100 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
-      [value]="size()"
-      (change)="changeSize($event)"
-    >
+    <select class="select h-9 w-auto cursor-pointer" [value]="size()" (change)="changeSize($event)">
       @for (option of sizes(); track option) {
         <option [value]="option">{{ option }}</option>
       }

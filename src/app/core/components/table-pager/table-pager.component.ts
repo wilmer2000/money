@@ -22,7 +22,7 @@ import { Pager } from '../pager/pager.component';
             type="button"
             [disabled]="!canEdit()"
             [attr.aria-disabled]="!canEdit()"
-            class="h-9 px-4 rounded-md text-sm font-medium cursor-pointer bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            class="btn btn-primary cursor-pointer"
             (click)="openEdit()"
           >
             Editar {{ selectedKeys().length }}
@@ -68,9 +68,7 @@ export class TablePager {
 
   page = signal(0);
   pageSize = linkedSignal(() => this.size());
-  pages = computed(() =>
-    Math.max(1, Math.ceil(this.rows().length / Math.max(1, this.pageSize()))),
-  );
+  pages = computed(() => Math.max(1, Math.ceil(this.rows().length / Math.max(1, this.pageSize()))));
   current = computed(() => Math.min(this.page(), this.pages() - 1));
   pagedRows = computed(() => {
     const start = this.current() * this.pageSize();

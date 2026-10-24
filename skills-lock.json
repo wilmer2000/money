@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "tailwind-patterns": {
+      "source": "davila7/claude-code-templates",
+      "sourceType": "github",
+      "skillPath": "cli-tool/components/skills/creative-design/tailwind-patterns/SKILL.md",
+      "computedHash": "f1d8fc8850ee31be541fa04fb7b9ac9f7214fe8239306664f2d5a319d4da9677"
+    }
+  }
+}

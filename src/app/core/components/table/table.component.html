@@ -1,7 +1,7 @@
 <div class="flex flex-col gap-2 w-full">
-  <div class="overflow-x-auto border border-gray-200 rounded-lg shadow-sm">
-    <table class="min-w-full w-full divide-y divide-gray-200 text-left text-sm">
-      <thead class="bg-gray-100 text-gray-700 uppercase tracking-wider">
+  <div class="card overflow-x-auto">
+    <table class="min-w-full w-full divide-y divide-border text-left text-sm">
+      <thead class="bg-surface-muted text-text-secondary uppercase tracking-wider">
         <tr>
           @if (selectable()) {
             <th class="w-10 px-4 py-3">
@@ -19,9 +19,9 @@
           }
         </tr>
       </thead>
-      <tbody class="divide-y divide-gray-200 bg-white text-gray-600">
+      <tbody class="divide-y divide-border bg-surface text-text-secondary">
         @for (row of view(); track row.key) {
-          <tr class="hover:bg-gray-50 transition">
+          <tr class="hover:bg-surface-muted transition">
             @if (selectable()) {
               <td class="w-10 px-4 py-4">
                 <input
@@ -38,10 +38,8 @@
                   {{ cell.amount | currency }}
                 } @else if (cell.date !== null) {
                   {{ cell.date | date: 'dd/MM/yyyy' }}
-                } @else if (cell.column.format === 'category') {
-                  {{ cell.text | categoryLabel }}
-                } @else if (cell.column.format === 'type') {
-                  {{ cell.text | typeLabel }}
+                } @else if (cell.column.pipe) {
+                  {{ cell.value | dynamic: cell.column.pipe }}
                 } @else {
                   {{ cell.text }}
                 }
@@ -52,7 +50,7 @@
           <tr>
             <td
               [attr.colspan]="columns().length + (selectable() ? 1 : 0)"
-              class="px-6 py-4 text-center text-gray-400"
+              class="px-6 py-4 text-center text-text-muted"
             >
               Sin datos
             </td>
@@ -63,6 +61,6 @@
   </div>
 
   @if (selectable()) {
-    <p class="px-1 text-sm text-gray-500">{{ selectedCount() }} seleccionadas</p>
+    <p class="px-1 text-sm text-text-muted">{{ selectedCount() }} seleccionadas</p>
   }
 </div>
