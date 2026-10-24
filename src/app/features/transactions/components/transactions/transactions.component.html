@@ -1,0 +1,62 @@
+<div class="card flex flex-col gap-4 p-6">
+  <app-transactions-uploader />
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    <div class="flex flex-row gap-2">
+      <button
+        type="button"
+        class="btn btn-sm cursor-pointer"
+        [class.btn-primary]="view() === 'all'"
+        [class.btn-secondary]="view() !== 'all'"
+        (click)="setView('all')"
+      >
+        Todas
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm cursor-pointer"
+        [class.btn-primary]="view() === 'duplicates'"
+        [class.btn-secondary]="view() !== 'duplicates'"
+        (click)="setView('duplicates')"
+      >
+        Duplicados ({{ duplicateRows() }})
+      </button>
+    </div>
+    @if (view() === 'duplicates') {
+      <p class="text-sm text-text-muted">Misma fecha, referencia, débito, crédito y saldo.</p>
+    }
+  </div>
+  <app-range-date (rangeChange)="setDateRange($event)" />
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    <label class="label mb-0 flex items-center gap-2 text-text-secondary">
+      Buscar en
+      <select [value]="searchColumn()" (change)="setSearchColumn($event)" class="select w-auto">
+        @for (column of searchColumns; track column.key) {
+          <option [value]="column.key">{{ column.label }}</option>
+        }
+      </select>
+    </label>
+    <input
+      type="search"
+      [value]="searchText()"
+      (input)="setSearchText($event)"
+      placeholder="Texto a buscar..."
+      class="input sm:flex-1"
+    />
+    <p class="text-sm text-text-muted whitespace-nowrap">
+      {{ rows().length }} de {{ transactions().length }} coincidencias
+    </p>
+  </div>
+  <app-table-pager
+    [columns]="columns()"
+    [rows]="rows()"
+    [size]="10"
+    [selectable]="true"
+    [removable]="view() === 'duplicates'"
+    rowKey="id"
+    [sortKey]="sortKey()"
+    [sortDirection]="sortDirection()"
+    (sortChange)="setSort($event)"
+    (editFields)="openEdit($event)"
+    (remove)="openRemove($event)"
+  />
+</div>

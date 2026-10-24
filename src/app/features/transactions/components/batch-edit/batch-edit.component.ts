@@ -7,12 +7,8 @@ import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constant
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { groupOptions } from '../../../../shared/utils/group-options';
 import { Transaction } from '../../interfaces/transaction.interface';
+import { BatchEditData } from '../../interfaces/batch-edit-data.interface';
 import { TransactionsService } from '../../services/transactions.service';
-
-export interface BatchEditData {
-  ids: string[];
-  fields?: Partial<Transaction>;
-}
 
 @Component({
   selector: 'app-batch-edit',

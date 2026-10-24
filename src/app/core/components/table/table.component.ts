@@ -59,10 +59,13 @@ export class Table {
   rows = input<readonly unknown[]>([]);
   selectable = input(false);
   rowKey = input('');
+  sortKey = input('');
+  sortDirection = input<'asc' | 'desc'>('asc');
 
   selectionChange = output<unknown[]>();
+  sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();
 
-  readonly selected = signal<ReadonlySet<unknown>>(new Set());
+  selected = signal<ReadonlySet<unknown>>(new Set());
   headers = computed<HeaderView[]>(() =>
     this.columns().map((column) => ({ column, class: this.headClass(column) })),
   );
@@ -88,6 +91,10 @@ export class Table {
     () => !this.allPageSelected() && this.view().some((row) => this.selected().has(row.key)),
   );
 
+  clearSelection(): void {
+    this.selected.set(new Set());
+  }
+
   toggle(key: unknown): void {
     this.selected.update((current) => {
       const next = new Set(current);
@@ -101,6 +108,21 @@ export class Table {
       return next;
     });
     this.emitSelection();
+  }
+
+  toggleSort(column: TableColumn): void {
+    const direction: 'asc' | 'desc' =
+      this.sortKey() === column.key && this.sortDirection() === 'asc' ? 'desc' : 'asc';
+
+    this.sortChange.emit({ key: column.key, direction });
+  }
+
+  ariaSort(column: TableColumn): 'ascending' | 'descending' | 'none' {
+    if (this.sortKey() !== column.key) {
+      return 'none';
+    }
+
+    return this.sortDirection() === 'asc' ? 'ascending' : 'descending';
   }
 
   togglePage(event: Event): void {
@@ -133,7 +155,7 @@ export class Table {
   }
 
   private headClass(column: TableColumn): string {
-    return `px-6 py-3 font-medium ${column.headClass ?? ''}`;
+    return `sticky top-0 z-10 border-b border-border bg-surface-muted px-6 py-3 font-medium ${column.headClass ?? ''}`;
   }
 
   private cell(row: unknown, column: TableColumn): CellView {

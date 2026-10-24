@@ -1,10 +1,10 @@
 <div class="flex flex-col gap-2 w-full">
-  <div class="card overflow-x-auto">
+  <div class="card max-h-[70vh] overflow-y-auto">
     <table class="min-w-full w-full divide-y divide-border text-left text-sm">
       <thead class="bg-surface-muted text-text-secondary uppercase tracking-wider">
         <tr>
           @if (selectable()) {
-            <th class="w-10 px-4 py-3">
+            <th class="sticky top-0 z-10 w-10 border-b border-border bg-surface-muted px-4 py-3">
               <input
                 type="checkbox"
                 class="cursor-pointer"
@@ -15,7 +15,18 @@
             </th>
           }
           @for (header of headers(); track header.column.key) {
-            <th [class]="header.class">{{ header.column.label }}</th>
+            <th [class]="header.class" [attr.aria-sort]="ariaSort(header.column)">
+              <button
+                type="button"
+                class="inline-flex items-center gap-1 cursor-pointer hover:text-text-primary"
+                (click)="toggleSort(header.column)"
+              >
+                {{ header.column.label }}
+                @if (sortKey() === header.column.key) {
+                  <span aria-hidden="true">{{ sortDirection() === 'asc' ? '↑' : '↓' }}</span>
+                }
+              </button>
+            </th>
           }
         </tr>
       </thead>

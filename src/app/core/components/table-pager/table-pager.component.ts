@@ -6,6 +6,7 @@ import {
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { Table, TableColumn } from '../table/table.component';
 import { Pager } from '../pager/pager.component';
@@ -28,12 +29,26 @@ import { Pager } from '../pager/pager.component';
             Editar {{ selectedKeys().length }}
           </button>
         }
+        @if (removable()) {
+          <button
+            type="button"
+            [disabled]="!canEdit()"
+            [attr.aria-disabled]="!canEdit()"
+            class="btn btn-secondary text-red-600 cursor-pointer"
+            (click)="openRemove()"
+          >
+            Eliminar {{ selectedKeys().length }}
+          </button>
+        }
       </div>
       <app-table
         [columns]="columns()"
         [rows]="pagedRows()"
         [selectable]="selectable()"
         [rowKey]="rowKey()"
+        [sortKey]="sortKey()"
+        [sortDirection]="sortDirection()"
+        (sortChange)="sortChange.emit($event)"
         (selectionChange)="onSelectionChange($event)"
       />
       <app-pager
@@ -58,13 +73,20 @@ export class TablePager {
   rows = input<readonly unknown[]>([]);
   size = input(10);
   selectable = input(false);
+  removable = input(false);
   rowKey = input('');
+  sortKey = input('');
+  sortDirection = input<'asc' | 'desc'>('asc');
 
   selectionChange = output<unknown[]>();
+  sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();
   editFields = output<{ ids: string[] }>();
+  remove = output<{ ids: string[] }>();
 
   selectedKeys = signal<string[]>([]);
   canEdit = computed(() => this.selectedKeys().length > 0);
+
+  private readonly table = viewChild(Table);
 
   page = signal(0);
   pageSize = linkedSignal(() => this.size());
@@ -75,6 +97,11 @@ export class TablePager {
     return this.rows().slice(start, start + this.pageSize());
   });
 
+  clearSelection(): void {
+    this.selectedKeys.set([]);
+    this.table()?.clearSelection();
+  }
+
   onSelectionChange(keys: unknown[]): void {
     this.selectedKeys.set(keys.map((key) => String(key)));
     this.selectionChange.emit(keys);
@@ -83,6 +110,12 @@ export class TablePager {
   openEdit(): void {
     if (this.canEdit()) {
       this.editFields.emit({ ids: this.selectedKeys() });
+    }
+  }
+
+  openRemove(): void {
+    if (this.canEdit()) {
+      this.remove.emit({ ids: this.selectedKeys() });
     }
   }
 

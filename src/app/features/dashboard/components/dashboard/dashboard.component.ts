@@ -38,7 +38,7 @@ import { DashboardService } from '../../services/dashboard.service';
 export class Dashboard {
   private readonly dashboardService = inject(DashboardService);
 
-  readonly cards = computed(() => [
+  cards = computed(() => [
     {
       title: 'Ingresos',
       value: this.dashboardService.income(),

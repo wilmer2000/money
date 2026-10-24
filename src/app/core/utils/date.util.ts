@@ -40,3 +40,17 @@ export function parseDate(value: unknown): Date | null {
 export function dateTime(value: unknown): number {
   return parseDate(value)?.getTime() ?? 0;
 }
+
+// Local calendar day as yyyy-mm-dd, comparable with native date inputs.
+export function dateOnly(value: unknown): string {
+  const date = parseDate(value);
+
+  if (!date) {
+    return '';
+  }
+
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${date.getFullYear()}-${month}-${day}`;
+}

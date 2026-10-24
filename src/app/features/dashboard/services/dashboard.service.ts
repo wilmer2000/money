@@ -8,13 +8,13 @@ import { TransactionsService } from '../../transactions/services/transactions.se
 export class DashboardService {
   private readonly transactions: Signal<Transaction[]> = inject(TransactionsService).transactions;
 
-  readonly income = computed(() =>
+  income = computed(() =>
     this.transactions().reduce((total, transaction) => total + (transaction.credit ?? 0), 0),
   );
 
-  readonly expenses = computed(() =>
+  expenses = computed(() =>
     this.transactions().reduce((total, transaction) => total + (transaction.debit ?? 0), 0),
   );
 
-  readonly balance = computed(() => this.income() - this.expenses());
+  balance = computed(() => this.income() - this.expenses());
 }

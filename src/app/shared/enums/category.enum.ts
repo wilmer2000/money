@@ -2,6 +2,7 @@ export enum Category {
   // Expense
   Housing = 'HOUSING',
   Utilities = 'UTILITIES',
+  Internet = 'INTERNET',
   Groceries = 'GROCERIES',
   DiningOut = 'DINING_OUT',
   Transport = 'TRANSPORT',
@@ -11,9 +12,11 @@ export enum Category {
   Shopping = 'SHOPPING',
   Leisure = 'LEISURE',
   PersonalCare = 'PERSONAL_CARE',
+  Pets = 'PETS',
   TaxesAndInsurance = 'TAXES_AND_INSURANCE',
   BankFees = 'BANK_FEES',
   Debt = 'DEBT',
+  CreditCards = 'CREDIT_CARDS',
   CashNoDetail = 'CASH_NO_DETAIL',
   Uncategorized = 'UNCATEGORIZED',
   // Income

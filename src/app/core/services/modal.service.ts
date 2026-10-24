@@ -45,7 +45,7 @@ const DEFAULT_BUTTONS: Required<ModalButtons> = {
   providedIn: 'root',
 })
 export class ModalService {
-  private readonly stack = signal<ModalState[]>([]);
+  private stack = signal<ModalState[]>([]);
   private readonly actionSubject = new Subject<ModalEvent>();
   private readonly closedSubject = new Subject<number>();
   private sequence = 0;

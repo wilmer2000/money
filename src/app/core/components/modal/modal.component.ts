@@ -99,7 +99,7 @@ export class Modal {
 
   private readonly host = viewChild('host', { read: ViewContainerRef });
 
-  readonly tone = computed(() => TONES[this.modal()?.type ?? 'info']);
+  tone = computed(() => TONES[this.modal()?.type ?? 'info']);
 
   constructor() {
     effect(() => {
