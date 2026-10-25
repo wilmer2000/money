@@ -17,7 +17,7 @@ interface ChartData {
 @Component({
   selector: 'app-chart',
   template: `
-    <canvas #canvas aria-label="{{ title() }}" class="w-full max-w-128 h-64 sm:h-72"></canvas>
+    <canvas #canvas aria-label="{{ title() }}" class="w-full max-w-lg h-64 sm:h-72"></canvas>
   `,
   styles: `
     :host {
