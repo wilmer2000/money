@@ -135,3 +135,31 @@ openEdit({ ids }: { ids: string[] }): void {
   `disabled:cursor-not-allowed` y `justify-end`.
 - Prueba manual: sin selección el botón está deshabilitado; con 1+ filas se habilita; aplicar el
   patch actualiza solo los registros seleccionados y refresca la tabla.
+
+## La plan de los reportes
+
+### New files
+
+- **`src/app/features/reports/services/reports.service.ts`** — `ReportsService` (`provideIn: 'root'`)
+  - Injects `TransactionsService`. Exposes one `computed` aggregating its `transactions()`.
+  - Aggregations needed:
+    - `monthlySeries`: last N months (bucket per month) → income and egress.
+    - `categoryTotals`: `Map<category, amount>`, debit+credit.
+    - `typeDistribution`: `Map<type, count>`.
+  - Use the `date.util` helpers and amount util as needed.
+
+### Modified files
+
+- **`src/app/app.routes.ts`** — add `{ path: 'reports', loadComponent: () => Reports }` before the `**` wildcard redirect.
+- **`src/app/app.config.ts`** — no change if the service is `providedIn: 'root'` (verify decorator).
+- **`package.json`** — add `chart.js` (`^4`) plus `@types/chart.js`.
+- **Menu** (`src/app/core/components/menu/menu.component.ts`) — add `<a ... routerLink="/reports">Reports</a>` in the `<nav>` template and `reports` in the `MenuEntry` union.
+
+### New component
+
+- **`src/app/features/reports/components/reports/reports.component.ts`** — `Reports` (selector: `app-reports`, `templateUrl: './reports.component.html'`).
+- **`src/app/features/reports/components/reports/reports.component.html`** — markup: `<canvas id=...>` per graph, in `card` cards in a responsive grid (`grid-cols-1 sm:grid-cols-2` or `lg:grid-cols-3`).
+- **Chart.js**: `import { Chart } from 'chart.js';` — `new Chart(canvas, { type: 'line' | 'bar' | 'doughnut', ... })`.
+  - **Important**: canvases don't exist until Angular renders the DOM. Initialize the charts in `afterRenderEffect`/`ngAfterRender` (`OnPush` component) — otherwise `getElementById`/`querySelector` finds nothing and canvases stay empty.
+  - On each render, `set()` the aggregated data in `computed()` → chart updates. To update, keep the instance and mutate its `data` labels (not recreating; `destroy()` first if recreating, to avoid leaks).
+- **Colors**: import `src/app/shared/constants` and use the Tailwind palette `--color-primary-*`.

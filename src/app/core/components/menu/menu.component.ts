@@ -50,9 +50,35 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         </svg>
         Transacciones
       </a>
+
+      <a
+        routerLink="/reports"
+        routerLinkActive="bg-gray-800 text-white"
+        class="flex flex-row gap-3 items-center px-3 py-2 rounded-md text-sm font-medium text-gray-400 hover:bg-gray-800 hover:text-white transition"
+      >
+        <svg
+          class="w-5 h-5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M7.5 3.75h10.5v16.5h-10.5v-16.5M10.5 9.75h5.25M10.5 13.125h5.25M10.5 16.5h5.25"
+          />
+        </svg>
+        Reportes
+      </a>
     </nav>
   `,
-  styles: `:host { display: block; }`,
+  styles: `
+    :host {
+      display: block;
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Menu {}

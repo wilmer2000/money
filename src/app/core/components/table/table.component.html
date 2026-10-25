@@ -32,7 +32,7 @@
       </thead>
       <tbody class="divide-y divide-border bg-surface text-text-secondary">
         @for (row of view(); track row.key) {
-          <tr class="hover:bg-surface-muted transition">
+          <tr [class]="row.class">
             @if (selectable()) {
               <td class="w-10 px-4 py-4">
                 <input

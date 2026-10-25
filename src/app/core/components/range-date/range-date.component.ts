@@ -48,7 +48,6 @@ export interface DateRange {
   styles: `
     :host {
       display: block;
-      width: 100%;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

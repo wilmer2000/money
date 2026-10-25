@@ -13,6 +13,9 @@ import { DynamicPipe } from '../../pipes/dynamic.pipe';
 
 export type CellFormat = 'text' | 'date' | 'currency';
 
+const ROW_DEFAULT = 'hover:bg-surface-muted transition';
+const ROW_SELECTED = 'bg-accent-100 text-text-primary transition';
+
 export interface TableColumn {
   key: string;
   label: string;
@@ -39,6 +42,7 @@ interface HeaderView {
 interface RowView {
   key: unknown;
   selected: boolean;
+  class: string;
   cells: CellView[];
 }
 
@@ -75,10 +79,12 @@ export class Table {
 
     return this.rows().map((row) => {
       const key = this.keyOf(row);
+      const isSelected = selected.has(key);
 
       return {
         key,
-        selected: selected.has(key),
+        selected: isSelected,
+        class: isSelected ? ROW_SELECTED : ROW_DEFAULT,
         cells: columns.map((column) => this.cell(row, column)),
       };
     });

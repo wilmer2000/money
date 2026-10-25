@@ -8,7 +8,6 @@ import { UploadDuplicates } from '../upload-duplicates/upload-duplicates.compone
   imports: [],
   template: `
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-      <h1 class="text-xl font-semibold text-text-primary">Transacciones</h1>
       <label class="btn btn-primary cursor-pointer">
         <span>Subir CSV</span>
         <input type="file" (change)="uploadFile($event)" accept=".csv" class="hidden" />
@@ -18,7 +17,6 @@ import { UploadDuplicates } from '../upload-duplicates/upload-duplicates.compone
   styles: `
     :host {
       display: block;
-      width: 100%;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

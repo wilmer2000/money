@@ -16,7 +16,9 @@
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
+    "chart.js": "^4.6.1",
     "papaparse": "^5.7.0",
+    "puppeteer": "^25.16.0",
     "rxjs": "~7.8.0",
     "sql.js": "^1.15.0",
     "tslib": "^2.3.0"

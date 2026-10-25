@@ -20,6 +20,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'reports',
+        loadComponent: () =>
+          import('./features/reports/components/reports/reports.component').then((m) => m.Reports),
+      },
+      {
         path: '**',
         redirectTo: '',
         pathMatch: 'full',
