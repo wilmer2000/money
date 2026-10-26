@@ -1,7 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ModalService } from '../../../../core/services/modal.service';
 import { TransactionsService } from '../../services/transactions.service';
-import { UploadDuplicates } from '../upload-duplicates/upload-duplicates.component';
 
 @Component({
   selector: 'app-transactions-uploader',
@@ -23,7 +21,6 @@ import { UploadDuplicates } from '../upload-duplicates/upload-duplicates.compone
 })
 export class TransactionsUploaderComponent {
   private readonly transactionsService = inject(TransactionsService);
-  private readonly modal = inject(ModalService);
 
   uploadFile(event: any): void {
     const input = event.target as HTMLInputElement;
@@ -35,19 +32,6 @@ export class TransactionsUploaderComponent {
 
     input.value = '';
 
-    this.transactionsService.upload(file).subscribe(({ saved, duplicates }) => {
-      if (duplicates.length === 0) {
-        return;
-      }
-
-      this.modal.open({
-        title: 'Duplicados omitidos',
-        subtitle: `${saved} transacciones importadas y ${duplicates.length} omitidas por coincidir con la base de datos o con el propio CSV.`,
-        type: 'warning',
-        buttons: { okButton: false, closeButton: true },
-        component: UploadDuplicates,
-        data: { duplicates },
-      });
-    });
+    this.transactionsService.upload(file).subscribe();
   }
 }
