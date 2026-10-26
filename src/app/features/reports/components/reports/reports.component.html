@@ -1,9 +1,116 @@
 <section class="flex flex-col h-full gap-4">
-  <h1 class="text-xl font-semibold text-primary">Reportes</h1>
-  <div class="card flex flex-col gap-4 p-6">
-    <div class="flex flex-col gap-2">
+  <header class="flex flex-col gap-1">
+    <h1 class="text-xl font-semibold text-text-primary">Reportes</h1>
+    <p class="text-sm text-text-muted">Gasto mensual, por categoría y comparativas</p>
+  </header>
+
+  <div class="card flex flex-col gap-10 p-6">
+    <div>
       <p class="text-md font-semibold text-text-muted">Totales por periodos</p>
-      <app-chart type="bar" [data]="totals()" title="Movements" legend="hide" />
+      <app-chart type="bar" [data]="totals()" title="Totales por periodos" legend="hide" />
+    </div>
+
+    <div>
+      <p class="text-md font-semibold text-text-muted">Gasto total por mes</p>
+      <app-chart
+        type="line"
+        [data]="monthlyExpense()"
+        title="Gasto total por mes"
+        legend="hide"
+        [axis]="{ title: 'Monto', format: 'currency' }"
+      />
+    </div>
+
+    <div>
+      <p class="text-md font-semibold text-text-muted">Gasto por mes y categoría</p>
+      <app-chart
+        type="bar"
+        [data]="expenseByCategory()"
+        title="Gasto por mes y categoría"
+        legend="show"
+        [stacked]="true"
+        [axis]="{ title: 'Monto', format: 'currency' }"
+      />
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-row items-end justify-between gap-4">
+        <p class="text-md font-semibold text-text-muted">Gasto acumulado por mes</p>
+        <label class="flex flex-row items-center gap-2 text-sm text-text-muted">
+          Meses
+          <input
+            type="number"
+            min="1"
+            max="24"
+            class="input w-20"
+            [value]="cumulativeMonths()"
+            (input)="setCumulativeMonths($event)"
+            aria-label="Cantidad de meses a comparar"
+          />
+        </label>
+      </div>
+      <app-chart
+        type="line"
+        [data]="cumulative()"
+        title="Gasto acumulado por mes"
+        legend="show"
+        [stacked]="'grouped'"
+        [axis]="{ title: 'Gasto acumulado', format: 'currency' }"
+      />
+    </div>
+
+    <div>
+      <p class="text-md font-semibold text-text-muted">Gasto mensual y media móvil de 3 meses</p>
+      <app-chart
+        type="line"
+        [data]="monthlyWithAverage()"
+        title="Gasto mensual y media móvil de 3 meses"
+        legend="show"
+        [stacked]="'grouped'"
+        [axis]="{ title: 'Monto', format: 'currency' }"
+      />
+      <p class="mt-2 text-xs text-text-muted">
+        La media móvil usa el mes actual y los dos anteriores; los dos primeros meses no tienen
+        valor.
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <div class="flex flex-row items-end justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <p class="text-md font-semibold text-text-muted">Variación mensual por categoría</p>
+          @if (variation().referenceMonth) {
+            <p class="text-xs text-text-muted">
+              {{ variation().referenceMonth }} vs {{ variation().previousMonth }}
+            </p>
+          }
+        </div>
+        <label class="flex flex-row items-center gap-2 text-sm text-text-muted">
+          Mes
+          <select
+            class="select w-40"
+            (change)="setReferenceMonth($event)"
+            aria-label="Mes de referencia"
+          >
+            @for (month of months(); track month) {
+              <option [value]="month" [selected]="month === selectedMonth()">{{ month }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <app-chart
+        type="bar"
+        [data]="variation().data"
+        title="Variación mensual por categoría"
+        legend="hide"
+        [axis]="{ title: 'Variación %', format: 'percent' }"
+      />
+      @if (variation().newCategories.length > 0) {
+        <p class="text-xs text-text-muted">
+          Categorías nuevas (sin gasto el mes anterior):
+          {{ variation().newCategories.join(', ') }}
+        </p>
+      }
     </div>
   </div>
 </section>

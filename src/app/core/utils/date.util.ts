@@ -1,6 +1,7 @@
 // Accepts the date representations found in the app: Date instances, epoch
 // milliseconds (number or numeric text), ISO strings and dd/MM/yyyy text.
-const EPOCH = /^-?\d+$/;
+// SQLite TEXT columns return epoch integers as "1736089200000.0".
+const EPOCH = /^-?\d+(?:\.0+)?$/;
 const DAY_MONTH_YEAR = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/;
 
 export function parseDate(value: unknown): Date | null {
