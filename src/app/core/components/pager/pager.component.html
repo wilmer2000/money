@@ -38,7 +38,7 @@
     <span>Filas</span>
     <select class="select h-9 w-auto cursor-pointer" [value]="size()" (change)="changeSize($event)">
       @for (option of sizes(); track option) {
-        <option [value]="option">{{ option }}</option>
+        <option [value]="option" [selected]="option === size()">{{ option }}</option>
       }
     </select>
   </label>

@@ -9,7 +9,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { TransactionsUploaderComponent } from '../transactions-uploader/transactions-uploader.component';
 import { TransactionsService } from '../../services/transactions.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
@@ -19,7 +18,6 @@ import type { Filter } from '../../../../core/components/filters/filters.compone
 import { BatchEdit } from '../batch-edit/batch-edit.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Transaction } from '../../interfaces/transaction.interface';
-import { duplicateKey } from '../../utils/duplicates.util';
 import { SearchColumn } from '../../types/search-column.type';
 import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
@@ -59,7 +57,7 @@ const FILTER_CONFIG: Filter[] = [
 
 @Component({
   selector: 'app-transactions',
-  imports: [TransactionsUploaderComponent, TablePager, Filters],
+  imports: [TablePager, Filters],
   templateUrl: './transactions.component.html',
   styles: `
     :host {
@@ -74,13 +72,8 @@ export class Transactions {
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly tablePager = viewChild(TablePager);
-  private readonly duplicateGroups = this.transactionsService.duplicates;
 
   transactions = this.transactionsService.transactions;
-  view = signal<'all' | 'duplicates'>('all');
-  duplicateRows = computed(() =>
-    this.duplicateGroups().reduce((total, group) => total + group.rows.length, 0),
-  );
 
   searchColumn = signal<SearchColumn>('concept');
   searchText = signal('');
@@ -120,34 +113,7 @@ export class Transactions {
       : rows.filter((transaction) => this.searchValue(transaction, column).includes(term));
   });
 
-  // Duplicate rows keep the date range and search filters; each one carries its
-  // group position ("2/3") so the table shows which rows match each other.
-  rows = computed(() => {
-    const rows = this.filtered();
-
-    if (this.view() === 'all') {
-      return rows;
-    }
-
-    const groups = new Map(
-      this.duplicateGroups().map((group, index) => [
-        group.key,
-        `${index + 1}/${group.rows.length}`,
-      ]),
-    );
-
-    return rows
-      .filter((transaction) => groups.has(duplicateKey(transaction)))
-      .map((transaction) => ({
-        ...transaction,
-        group: groups.get(duplicateKey(transaction)) ?? '',
-      }));
-  });
-
-  setView(view: 'all' | 'duplicates'): void {
-    this.view.set(view);
-    this.tablePager()?.clearSelection();
-  }
+  rows = this.filtered;
 
   setSort(event: { key: string; direction: 'asc' | 'desc' }): void {
     this.sortKey.set(event.key);
@@ -190,33 +156,10 @@ export class Transactions {
       .subscribe(() => this.tablePager()?.clearSelection());
   }
 
-  openRemove({ ids }: { ids: string[] }): void {
-    const modalId = this.modal.open({
-      title: 'Eliminar transacciones',
-      subtitle: `${ids.length} transacciones se eliminarán de forma permanente.`,
-      type: 'warning',
-      buttons: { okButton: true, closeButton: true },
-    });
-
-    this.modal.action$
-      .pipe(
-        filter((event) => event.id === modalId && event.action === 'ok'),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        this.transactionsService.removeSelected(ids);
-        this.tablePager()?.clearSelection();
-      });
-  }
-
   columns = computed<TableColumn[]>(() => {
     const columns: TableColumn[] = [
       { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     ];
-
-    if (this.view() === 'duplicates') {
-      columns.push({ key: 'group', label: 'Grupo', class: 'whitespace-nowrap text-text-muted' });
-    }
 
     columns.push(
       { key: 'reference', label: 'Referencia' },

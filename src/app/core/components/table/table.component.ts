@@ -62,6 +62,7 @@ export class Table {
   columns = input.required<TableColumn[]>();
   rows = input<readonly unknown[]>([]);
   selectable = input(false);
+  scrollable = input(false);
   rowKey = input('');
   sortKey = input('');
   sortDirection = input<'asc' | 'desc'>('asc');

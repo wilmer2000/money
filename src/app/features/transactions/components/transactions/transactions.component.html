@@ -1,49 +1,18 @@
-<section>
-  <h1 class="text-xl font-semibold text-primary mb-4">Transacciones</h1>
+<section class="flex flex-col h-full gap-4">
+  <h1 class="text-xl font-semibold text-primary">Transacciones</h1>
 
   <div class="card flex flex-col gap-4 p-6">
-    <div class="flex gap-4 items-end justify-between">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-        <div class="flex flex-row gap-2">
-          <button
-            type="button"
-            class="btn btn-sm cursor-pointer"
-            [class.btn-primary]="view() === 'all'"
-            [class.btn-secondary]="view() !== 'all'"
-            (click)="setView('all')"
-          >
-            Todas
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm cursor-pointer"
-            [class.btn-primary]="view() === 'duplicates'"
-            [class.btn-secondary]="view() !== 'duplicates'"
-            (click)="setView('duplicates')"
-          >
-            Duplicados ({{ duplicateRows() }})
-          </button>
-        </div>
-        @if (view() === 'duplicates') {
-          <p class="text-sm text-text-muted">Misma fecha, referencia, débito, crédito y saldo.</p>
-        }
-      </div>
-      <app-transactions-uploader />
-    </div>
     <app-filters [filters]="filtersConfig()" (selectionChange)="setSelection($event)" />
     <app-table-pager
       [columns]="columns()"
       [rows]="rows()"
       [size]="10"
       [selectable]="true"
-      [removable]="view() === 'duplicates'"
       rowKey="id"
       [sortKey]="sortKey()"
-      [total]="transactions().length"
       [sortDirection]="sortDirection()"
       (sortChange)="setSort($event)"
       (editFields)="openEdit($event)"
-      (remove)="openRemove($event)"
     />
   </div>
 </section>

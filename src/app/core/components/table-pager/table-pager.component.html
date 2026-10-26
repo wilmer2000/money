@@ -27,7 +27,8 @@
   <app-table
     [columns]="columns()"
     [rows]="pagedRows()"
-    [total]="total()"
+    [scrollable]="scrollable()"
+    [total]="rows().length"
     [selectable]="selectable()"
     [rowKey]="rowKey()"
     [sortKey]="sortKey()"

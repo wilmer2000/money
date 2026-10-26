@@ -72,6 +72,28 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         </svg>
         Reportes
       </a>
+
+      <a
+        routerLink="/upload"
+        routerLinkActive="bg-gray-800 text-white"
+        class="flex flex-row gap-3 items-center px-3 py-2 rounded-md text-sm font-medium text-gray-400 hover:bg-gray-800 hover:text-white transition"
+      >
+        <svg
+          class="w-5 h-5 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 15V4.5L8.25 8.25M12 4.5L15.75 8.25M4.5 18.75V20.25H19.5V18.75"
+          />
+        </svg>
+        Importar
+      </a>
     </nav>
   `,
   styles: `

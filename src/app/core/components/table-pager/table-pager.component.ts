@@ -28,11 +28,11 @@ export class TablePager {
   rows = input<readonly unknown[]>([]);
   size = input(10);
   selectable = input(false);
+  scrollable = input(false);
   removable = input(false);
   rowKey = input('');
   sortKey = input('');
   sortDirection = input<'asc' | 'desc'>('asc');
-  total = input<number>(0);
 
   selectionChange = output<unknown[]>();
   sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();

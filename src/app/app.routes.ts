@@ -25,6 +25,13 @@ export const routes: Routes = [
           import('./features/reports/components/reports/reports.component').then((m) => m.Reports),
       },
       {
+        path: 'upload',
+        loadComponent: () =>
+          import('./features/transactions/components/upload/upload.component').then(
+            (m) => m.Upload,
+          ),
+      },
+      {
         path: '**',
         redirectTo: '',
         pathMatch: 'full',
