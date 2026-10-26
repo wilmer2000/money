@@ -1,0 +1,36 @@
+<div class="flex flex-col gap-3 sm:flex-row sm:items-start">
+  <label class="block sm:w-44">
+    <span class="label">Desde</span>
+    <input
+      type="date"
+      class="input"
+      [class.input-error]="invalid()"
+      [max]="to()"
+      [value]="from()"
+      (input)="setValue('from', $event)"
+      aria-label="Fecha desde"
+    />
+  </label>
+  <label class="block sm:w-44">
+    <span class="label">Hasta</span>
+    <input
+      type="date"
+      class="input"
+      [class.input-error]="invalid()"
+      [min]="from()"
+      [value]="to()"
+      (input)="setValue('to', $event)"
+      aria-label="Fecha hasta"
+    />
+  </label>
+  @if (hasRange() && showClean()) {
+    <button type="button" class="btn btn-secondary btn-sm sm:mt-7" (click)="clear()">
+      Limpiar
+    </button>
+  }
+  @if (invalid()) {
+    <p class="text-sm text-red-600 sm:mt-8" role="alert">
+      La fecha final debe ser mayor o igual a la inicial.
+    </p>
+  }
+</div>

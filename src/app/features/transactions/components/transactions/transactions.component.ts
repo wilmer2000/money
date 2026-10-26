@@ -14,8 +14,8 @@ import { TransactionsService } from '../../services/transactions.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
 import { ModalService } from '../../../../core/services/modal.service';
-import { RangeDate } from '../../../../core/components/range-date/range-date.component';
-import type { DateRange } from '../../../../core/components/range-date/range-date.component';
+import { Filters } from '../../../../core/components/filters/filters.component';
+import type { Filter } from '../../../../core/components/filters/filters.component';
 import { BatchEdit } from '../batch-edit/batch-edit.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Transaction } from '../../interfaces/transaction.interface';
@@ -29,9 +29,37 @@ import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 const CATEGORY_LABELS = new Map(CATEGORY_OPTIONS.map((option) => [option.id, option.label]));
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
+const FILTER_CONFIG: Filter[] = [
+  {
+    id: 'category',
+    title: 'Categoria',
+    options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...CATEGORY_OPTIONS],
+    type: 'multi',
+  },
+  {
+    id: 'type',
+    title: 'Tipos',
+    options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
+    type: 'single',
+  },
+  { id: 'date', title: '', options: [], type: 'date-range' },
+  {
+    id: 'search-column',
+    options: [
+      { id: 'concept', label: 'Concepto' },
+      { id: 'reference', label: 'Referencia' },
+      { id: 'description', label: 'Descripción' },
+      { id: 'category', label: 'Categoría' },
+      { id: 'type', label: 'Tipo' },
+    ],
+    type: 'search-selection',
+  },
+  { id: 'search-text', options: [], type: 'search' },
+];
+
 @Component({
   selector: 'app-transactions',
-  imports: [TransactionsUploaderComponent, TablePager, RangeDate],
+  imports: [TransactionsUploaderComponent, TablePager, Filters],
   templateUrl: './transactions.component.html',
   styles: `
     :host {
@@ -54,16 +82,12 @@ export class Transactions {
     this.duplicateGroups().reduce((total, group) => total + group.rows.length, 0),
   );
 
-  readonly searchColumns: { key: SearchColumn; label: string }[] = [
-    { key: 'reference', label: 'Referencia' },
-    { key: 'concept', label: 'Concepto' },
-    { key: 'description', label: 'Descripción' },
-    { key: 'category', label: 'Categoría' },
-    { key: 'type', label: 'Tipo' },
-  ];
   searchColumn = signal<SearchColumn>('concept');
   searchText = signal('');
   dateRange = signal({ from: '', to: '' });
+  categories = signal<string[]>(['all']);
+  types = signal<string[]>(['all']);
+  filtersConfig = signal<Filter[]>(FILTER_CONFIG);
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
 
@@ -73,10 +97,21 @@ export class Transactions {
     const key = this.sortKey();
     const direction = this.sortDirection() === 'asc' ? 1 : -1;
     const { from, to } = this.dateRange();
+    const categories = this.categories()
+      .filter((id) => id !== 'all')
+      .map((id) => (id === 'none' ? '' : id));
+    const types = this.types()
+      .filter((id) => id !== 'all')
+      .map((id) => (id === 'none' ? '' : id));
     const rows = this.transactions()
       .filter((transaction) => {
         const day = dateOnly(transaction.date);
-        return (from === '' || day >= from) && (to === '' || day <= to);
+        return (
+          (from === '' || day >= from) &&
+          (to === '' || day <= to) &&
+          (!categories.length || categories.includes(transaction.category)) &&
+          (!types.length || types.includes(transaction.type))
+        );
       })
       .sort((a, b) => direction * this.compare(a, b, key));
 
@@ -119,19 +154,20 @@ export class Transactions {
     this.sortDirection.set(event.direction);
   }
 
-  setDateRange(range: DateRange): void {
-    this.dateRange.set(range);
-  }
+  setSelection(selections: Record<string, string[]>): void {
+    this.categories.set(selections['category'] ?? ['all']);
+    this.types.set(selections['type'] ?? ['all']);
 
-  setSearchColumn(event: Event): void {
-    this.searchColumn.set((event.target as HTMLSelectElement).value as SearchColumn);
-  }
+    const [from, to] = selections['date'] ?? [];
+    this.dateRange.set({ from: from ?? '', to: to ?? '' });
 
-  setSearchText(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.searchText.set(value);
+    const [column] = selections['search-column'] ?? [];
+    this.searchColumn.set((column ?? 'concept') as SearchColumn);
 
-    if (value === '') {
+    const [term] = selections['search-text'] ?? [];
+    this.searchText.set(term ?? '');
+
+    if ((term ?? '') === '') {
       this.tablePager()?.clearSelection();
     }
   }

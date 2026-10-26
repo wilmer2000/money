@@ -14,52 +14,7 @@ import { Pager } from '../pager/pager.component';
 @Component({
   selector: 'app-table-pager',
   imports: [Table, Pager],
-  template: `
-    <div class="flex flex-col gap-4 w-full">
-      <div class="flex flex-row items-center justify-end gap-2">
-        <ng-content />
-        @if (selectable()) {
-          <button
-            type="button"
-            [disabled]="!canEdit()"
-            [attr.aria-disabled]="!canEdit()"
-            class="btn btn-primary cursor-pointer"
-            (click)="openEdit()"
-          >
-            Editar {{ selectedKeys().length }}
-          </button>
-        }
-        @if (removable()) {
-          <button
-            type="button"
-            [disabled]="!canEdit()"
-            [attr.aria-disabled]="!canEdit()"
-            class="btn btn-secondary text-red-600 cursor-pointer"
-            (click)="openRemove()"
-          >
-            Eliminar {{ selectedKeys().length }}
-          </button>
-        }
-      </div>
-      <app-table
-        [columns]="columns()"
-        [rows]="pagedRows()"
-        [selectable]="selectable()"
-        [rowKey]="rowKey()"
-        [sortKey]="sortKey()"
-        [sortDirection]="sortDirection()"
-        (sortChange)="sortChange.emit($event)"
-        (selectionChange)="onSelectionChange($event)"
-      />
-      <app-pager
-        [page]="current()"
-        [total]="rows().length"
-        [size]="pageSize()"
-        (pageChange)="page.set($event)"
-        (sizeChange)="changeSize($event)"
-      />
-    </div>
-  `,
+  templateUrl: './table-pager.component.html',
   styles: `
     :host {
       display: block;
@@ -77,6 +32,7 @@ export class TablePager {
   rowKey = input('');
   sortKey = input('');
   sortDirection = input<'asc' | 'desc'>('asc');
+  total = input<number>(0);
 
   selectionChange = output<unknown[]>();
   sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();

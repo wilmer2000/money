@@ -70,8 +70,11 @@
       </tbody>
     </table>
   </div>
+  <div class="flex justify-between items-center">
+    @if (selectable()) {
+      <p class="px-1 text-sm text-text-muted">{{ selectedCount() }} seleccionadas</p>
+    }
+    <p class="px-1 text-sm text-text-muted">{{ rows().length }} de {{ total() }} coincidencias</p>
+  </div>
 
-  @if (selectable()) {
-    <p class="px-1 text-sm text-text-muted">{{ selectedCount() }} seleccionadas</p>
-  }
 </div>

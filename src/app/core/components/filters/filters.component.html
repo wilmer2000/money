@@ -1,0 +1,46 @@
+<div class="flex gap-4">
+  @for (filter of filters(); track filter.id) {
+    <div class="">
+      @if (label(filter)) {
+        <label [for]="filter.id" class="label">{{ label(filter) }}</label>
+      }
+
+      @if (filter.type === 'date-range') {
+        <app-range-date [showClean]="false" (rangeChange)="setRange(filter.id, $event)" />
+      } @else if (
+        filter.type === 'multi' || filter.type === 'single' || filter.type === 'search-selection'
+      ) {
+        <select
+          [id]="filter.id"
+          class="select w-auto cursor-pointer"
+          [attr.aria-label]="label(filter)"
+          [value]="optionValue(filter.id)"
+          (change)="selectOption(filter.id, $event)"
+        >
+          @for (opt of filter.options; track opt.id) {
+            <option [value]="opt.id">{{ opt.label }}</option>
+          }
+        </select>
+      } @else {
+        <input
+          [id]="filter.id"
+          class="input"
+          [attr.type]="filter.type"
+          [value]="inputValue(filter.id)"
+          (input)="setInput(filter.id, $event)"
+          [attr.aria-label]="label(filter)"
+        />
+      }
+    </div>
+  }
+
+  @if (dirty()) {
+    <button
+      type="button"
+      class="btn btn-secondary btn-sm cursor-pointer hover:bg-surface-muted transition"
+      (click)="clear()"
+    >
+      Limpiar
+    </button>
+  }
+</div>

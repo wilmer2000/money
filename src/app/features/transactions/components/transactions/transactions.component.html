@@ -30,29 +30,7 @@
       </div>
       <app-transactions-uploader />
     </div>
-    <div class="flex gap-4 items-end">
-      <app-range-date (rangeChange)="setDateRange($event)" />
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3 grow ">
-        <label class="label mb-0 flex items-center gap-2 text-text-secondary">
-          Buscar en
-          <select [value]="searchColumn()" (change)="setSearchColumn($event)" class="select w-auto">
-            @for (column of searchColumns; track column.key) {
-              <option [value]="column.key">{{ column.label }}</option>
-            }
-          </select>
-        </label>
-        <input
-          type="search"
-          [value]="searchText()"
-          (input)="setSearchText($event)"
-          placeholder="Texto a buscar..."
-          class="input sm:flex-1"
-        />
-        <p class="text-sm text-text-muted whitespace-nowrap">
-          {{ rows().length }} de {{ transactions().length }} coincidencias
-        </p>
-      </div>
-    </div>
+    <app-filters [filters]="filtersConfig()" (selectionChange)="setSelection($event)" />
     <app-table-pager
       [columns]="columns()"
       [rows]="rows()"
@@ -61,6 +39,7 @@
       [removable]="view() === 'duplicates'"
       rowKey="id"
       [sortKey]="sortKey()"
+      [total]="transactions().length"
       [sortDirection]="sortDirection()"
       (sortChange)="setSort($event)"
       (editFields)="openEdit($event)"

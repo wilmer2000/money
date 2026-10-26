@@ -65,6 +65,7 @@ export class Table {
   rowKey = input('');
   sortKey = input('');
   sortDirection = input<'asc' | 'desc'>('asc');
+  total = input<number>(0);
 
   selectionChange = output<unknown[]>();
   sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();
