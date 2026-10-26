@@ -1,0 +1,9 @@
+<section class="flex flex-col h-full gap-4">
+  <h1 class="text-xl font-semibold text-primary">Reportes</h1>
+  <div class="card flex flex-col gap-4 p-6">
+    <div class="flex flex-col gap-2">
+      <p class="text-md font-semibold text-text-muted">Totales por periodos</p>
+      <app-chart type="bar" [data]="totals()" title="Movements" legend="hide" />
+    </div>
+  </div>
+</section>

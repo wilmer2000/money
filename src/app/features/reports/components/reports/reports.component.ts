@@ -4,16 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 
 @Component({
   selector: 'app-reports',
-  template: `
-    <div class="card flex flex-col gap-4 p-6 w-full">
-      <header class="flex flex-col gap-1">
-        <h1 class="text-xl font-semibold text-text-primary">Reportes</h1>
-        <p class="text-sm text-text-muted">Totales per period</p>
-      </header>
-
-      <app-chart type="bar" [data]="totals()" title="Movements" legend="hide"></app-chart>
-    </div>
-  `,
+  templateUrl: './reports.component.html',
   styles: `
     :host {
       display: block;
