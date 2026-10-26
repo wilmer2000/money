@@ -27,8 +27,8 @@ export const routes: Routes = [
       {
         path: 'upload',
         loadComponent: () =>
-          import('./features/transactions/components/upload/upload.component').then(
-            (m) => m.Upload,
+          import('./features/uploader/components/uploader/uploader.component').then(
+            (m) => m.Uploader,
           ),
       },
       {

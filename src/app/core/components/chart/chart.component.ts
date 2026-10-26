@@ -31,9 +31,7 @@ const NUMBER = new Intl.NumberFormat('en-US');
 
 @Component({
   selector: 'app-chart',
-  template: `
-    <canvas #canvas aria-label="{{ title() }}" class="w-full max-w-lg h-64 sm:h-72"></canvas>
-  `,
+  template: ` <canvas #canvas aria-label="{{ title() }}" class="w-full h-64 sm:h-72"></canvas> `,
   styles: `
     :host {
       display: block;
@@ -57,7 +55,7 @@ export class Chart implements OnDestroy {
     format?: ValueFormat;
   }>();
   responsive = input<'responsive' | 'fixed'>();
-  maintainAspectRatio = input<'keep' | 'stretch'>();
+  maintainAspectRatio = input<'keep' | 'stretch'>('stretch');
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas');
   private instance: ChartJs | null = null;

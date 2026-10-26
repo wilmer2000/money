@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { TransactionsService } from '../../services/transactions.service';
+import { TransactionsService } from '../../../transactions/services/transactions.service';
 
 @Component({
-  selector: 'app-transactions-uploader',
+  selector: 'app-uploader-form',
   imports: [],
   template: `
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -19,7 +19,7 @@ import { TransactionsService } from '../../services/transactions.service';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TransactionsUploaderComponent {
+export class UploaderForm {
   private readonly transactionsService = inject(TransactionsService);
 
   uploadFile(event: any): void {

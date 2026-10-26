@@ -9,18 +9,18 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { TransactionsUploaderComponent } from '../transactions-uploader/transactions-uploader.component';
-import { TransactionsService } from '../../services/transactions.service';
+import { UploaderForm } from '../uploader-form/uploader-form.component';
+import { TransactionsService } from '../../../transactions/services/transactions.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
 import { ModalService } from '../../../../core/services/modal.service';
 import { Filters } from '../../../../core/components/filters/filters.component';
 import type { Filter } from '../../../../core/components/filters/filters.component';
-import { BatchEdit } from '../batch-edit/batch-edit.component';
+import { BatchEdit } from '../../../transactions/components/batch-edit/batch-edit.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
-import { Transaction } from '../../interfaces/transaction.interface';
-import { SearchColumn } from '../../types/search-column.type';
-import { duplicateKey } from '../../utils/duplicates.util';
+import { Transaction } from '../../../transactions/interfaces/transaction.interface';
+import { SearchColumn } from '../../../transactions/types/search-column.type';
+import { duplicateKey } from '../../../transactions/utils/duplicates.util';
 import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { CategoryLabelPipe } from '../../../../shared/pipes/category-label.pipe';
@@ -28,7 +28,6 @@ import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 
 const CATEGORY_LABELS = new Map(CATEGORY_OPTIONS.map((option) => [option.id, option.label]));
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
-
 const FILTER_CONFIG: Filter[] = [
   { id: 'date', title: '', options: [], type: 'date-range' },
   {
@@ -46,47 +45,18 @@ const FILTER_CONFIG: Filter[] = [
 ];
 
 @Component({
-  selector: 'app-upload',
-  template: `
-    <section class="flex flex-col h-full gap-4">
-      <h1 class="text-xl font-semibold text-primary">Upload</h1>
-
-      <div class="card flex flex-col gap-4 p-6">
-        <div class="flex gap-4 items-end justify-between">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
-            <app-filters [filters]="filtersConfig()" (selectionChange)="setSelection($event)" />
-          </div>
-          <app-transactions-uploader />
-        </div>
-        @if (duplicateRows()) {
-          <p class="text-sm text-text-muted">Misma fecha, referencia, débito, crédito y saldo.</p>
-        }
-        <app-table-pager
-          [columns]="columns()"
-          [rows]="rows()"
-          [size]="10"
-          [selectable]="true"
-          [removable]="true"
-          rowKey="id"
-          [sortKey]="sortKey()"
-          [sortDirection]="sortDirection()"
-          (sortChange)="setSort($event)"
-          (editFields)="openEdit($event)"
-          (remove)="openRemove($event)"
-        />
-      </div>
-    </section>
-  `,
+  selector: 'app-uploader',
+  templateUrl: './uploader.component.html',
   styles: `
     :host {
       display: block;
       width: 100%;
     }
   `,
-  imports: [TransactionsUploaderComponent, TablePager, Filters],
+  imports: [UploaderForm, TablePager, Filters],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Upload {
+export class Uploader {
   private readonly transactionsService = inject(TransactionsService);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
@@ -94,14 +64,12 @@ export class Upload {
   private readonly duplicateGroups = this.transactionsService.duplicates;
 
   transactions = this.transactionsService.transactions;
-
   searchColumn = signal<SearchColumn>('concept');
   searchText = signal('');
   dateRange = signal({ from: '', to: '' });
   filtersConfig = signal<Filter[]>(FILTER_CONFIG);
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
-
   filtered = computed(() => {
     const term = this.searchText().trim().toLowerCase();
     const column = this.searchColumn();
