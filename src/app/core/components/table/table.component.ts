@@ -163,7 +163,7 @@ export class Table {
   }
 
   private headClass(column: TableColumn): string {
-    return `sticky top-0 z-10 border-b border-border bg-surface-muted px-6 py-3 font-medium ${column.headClass ?? ''}`;
+    return `sticky top-0 z-10 border-b border-border bg-surface-muted px-2 py-3 md:px-6 font-medium ${column.headClass ?? ''}`;
   }
 
   private cell(row: unknown, column: TableColumn): CellView {
@@ -176,7 +176,7 @@ export class Table {
 
     return {
       column,
-      class: `px-6 py-4 ${column.class ?? ''}`,
+      class: `px-2 py-2 md:px-6 md:py-4 ${column.class ?? ''}`,
       value: empty ? '' : value,
       text: empty ? '' : String(value),
       amount,

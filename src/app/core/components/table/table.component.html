@@ -1,10 +1,15 @@
 <div class="flex flex-col gap-2 w-full">
-  <div class="card" [class]="scrollable() ? 'overflow-y-auto max-h-[70vh]' : ''">
+  <div
+    class="card overflow-x-auto md:overflow-x-visible"
+    [class]="scrollable() ? 'overflow-y-auto max-h-[70vh]' : ''"
+  >
     <table class="min-w-full w-full divide-y divide-border text-left text-sm relative">
       <thead class="bg-surface-muted text-text-secondary uppercase tracking-wider">
         <tr>
           @if (selectable()) {
-            <th class="sticky top-0 z-10 w-10 border-b border-border bg-surface-muted px-4 py-3">
+            <th
+              class="sticky top-0 z-10 w-6 border-b border-border bg-surface-muted px-2 py-3 md:w-10 md:px-4"
+            >
               <input
                 type="checkbox"
                 class="cursor-pointer"
@@ -34,7 +39,7 @@
         @for (row of view(); track row.key) {
           <tr [class]="row.class">
             @if (selectable()) {
-              <td class="w-10 px-4 py-4">
+              <td class="w-6 px-2 py-2 md:w-10 md:px-4 md:py-4">
                 <input
                   type="checkbox"
                   class="cursor-pointer"
@@ -61,7 +66,7 @@
           <tr>
             <td
               [attr.colspan]="columns().length + (selectable() ? 1 : 0)"
-              class="px-6 py-4 text-center text-text-muted"
+              class="px-2 py-2 md:px-6 md:py-4 text-center text-text-muted"
             >
               Sin datos
             </td>

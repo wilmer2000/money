@@ -156,6 +156,25 @@ export class Transactions {
       .subscribe(() => this.tablePager()?.clearSelection());
   }
 
+  openRemove({ ids }: { ids: string[] }): void {
+    const modalId = this.modal.open({
+      title: 'Eliminar transacciones',
+      subtitle: `${ids.length} transacciones se eliminarán de forma permanente.`,
+      type: 'warning',
+      buttons: { okButton: true, closeButton: true },
+    });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.transactionsService.removeSelected(ids);
+        this.tablePager()?.clearSelection();
+      });
+  }
+
   columns = computed<TableColumn[]>(() => {
     const columns: TableColumn[] = [
       { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },

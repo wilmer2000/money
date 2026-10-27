@@ -1,7 +1,7 @@
 <section class="flex flex-col h-full gap-4">
   <h1 class="text-xl font-semibold text-primary">Upload</h1>
 
-  <div class="card flex flex-col gap-4 p-6">
+  <div class="card flex flex-col gap-4 p-3 md:p-6">
     <div class="flex gap-4 items-end justify-between">
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
         <app-filters [filters]="filtersConfig()" (selectionChange)="setSelection($event)" />

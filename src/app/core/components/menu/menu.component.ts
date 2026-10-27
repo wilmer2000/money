@@ -5,7 +5,9 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   selector: 'app-menu',
   imports: [RouterLink, RouterLinkActive],
   template: `
-    <nav class="flex flex-col gap-2 w-full px-2">
+    <nav
+      class="flex flex-row flex-wrap justify-center gap-1 w-full px-2 md:flex-col md:justify-start md:gap-2"
+    >
       <a
         routerLink="/"
         routerLinkActive="bg-gray-800 text-white"

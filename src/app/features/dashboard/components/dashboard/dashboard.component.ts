@@ -6,7 +6,7 @@ import { DashboardService } from '../../services/dashboard.service';
   selector: 'app-dashboard',
   imports: [CurrencyPipe],
   template: `
-    <div class="card flex flex-col gap-4 p-6 w-full">
+    <div class="card flex flex-col gap-4 p-3 md:p-6 w-full">
       <header class="flex flex-col gap-1">
         <h1 class="text-xl font-semibold text-text-primary">Panel</h1>
         <p class="text-sm text-text-muted">Resumen general</p>
@@ -14,7 +14,7 @@ import { DashboardService } from '../../services/dashboard.service';
 
       <section class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         @for (card of cards(); track card.title) {
-          <div class="card flex flex-col gap-2 p-6 bg-surface-muted">
+          <div class="card flex flex-col gap-2 p-3 md:p-6 bg-surface-muted">
             <span class="text-sm font-medium text-text-muted uppercase tracking-wider">
               {{ card.title }}
             </span>

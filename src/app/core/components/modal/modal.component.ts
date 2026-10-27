@@ -26,11 +26,11 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
   template: `
     @if (modal(); as state) {
       <div
-        class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/50 p-4"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/50 p-2 md:p-4"
         (click)="trigger('close')"
       >
         <div
-          class="flex flex-col gap-4 w-full max-w-lg p-6 bg-surface rounded-2xl shadow-2xl"
+          class="flex flex-col gap-4 w-full max-w-lg p-4 md:p-6 bg-surface rounded-2xl shadow-2xl"
           (click)="$event.stopPropagation()"
         >
           <header class="flex flex-row gap-3 items-start">

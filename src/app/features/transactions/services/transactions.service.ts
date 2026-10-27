@@ -1,6 +1,9 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Transaction } from '../interfaces/transaction.interface';
+import { TransactionFormData } from '../interfaces/transaction-form-data.interface';
 import { Observable, switchMap, tap } from 'rxjs';
+import { parseDate } from '../../../core/utils/date.util';
+import { parseAmount } from '../../../core/utils/amount.util';
 import { CsvService } from '../../../core/services/csv.service';
 import { TransactionsRepository } from '../repository/transactions.repository';
 import { UploadResult } from '../interfaces/upload-result.interface';
@@ -23,6 +26,27 @@ export class TransactionsService {
 
   editSelected(ids: string[], patch: Partial<Transaction>): void {
     this.repository.updateFields(ids, patch);
+    this._transactions.set(this.repository.findAll());
+  }
+
+  addTransaction(data: TransactionFormData): void {
+    const debit = parseAmount(data.debit);
+    const credit = parseAmount(data.credit);
+
+    const entity: Transaction = {
+      id: crypto.randomUUID(),
+      date: parseDate(data.date) ?? new Date(),
+      reference: data.reference.trim(),
+      concept: data.concept.trim(),
+      description: data.description.trim(),
+      debit,
+      credit,
+      balance: debit - credit,
+      category: data.category,
+      type: data.type,
+    };
+
+    this.repository.create(entity);
     this._transactions.set(this.repository.findAll());
   }
 
