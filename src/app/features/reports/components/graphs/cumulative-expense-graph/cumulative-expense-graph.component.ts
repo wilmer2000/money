@@ -7,7 +7,7 @@ import { ReportsService } from '../../../services/reports.service';
   imports: [Chart],
   template: `
     <div class="flex flex-col gap-3">
-      <div class="flex flex-row items-end justify-between gap-4">
+      <div class="flex flex-row flex-wrap items-end justify-between gap-4 md:flex-nowrap">
         <p class="text-md font-semibold text-text-muted">Gasto acumulado por mes</p>
         <label class="flex flex-row items-center gap-2 text-sm text-text-muted">
           Meses

@@ -30,7 +30,7 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
         (click)="trigger('close')"
       >
         <div
-          class="flex flex-col gap-4 w-full max-w-lg p-4 md:p-6 bg-surface rounded-2xl shadow-2xl"
+          class="flex flex-col gap-4 w-full max-w-lg max-h-[calc(100dvh-2rem)] md:max-h-[calc(100dvh-4rem)] overflow-y-auto p-4 md:p-6 bg-surface rounded-2xl shadow-2xl"
           (click)="$event.stopPropagation()"
         >
           <header class="flex flex-row gap-3 items-start">

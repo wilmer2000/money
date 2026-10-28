@@ -7,7 +7,7 @@ import { ReportsService } from '../../../services/reports.service';
   imports: [Chart],
   template: `
     <div class="flex flex-col gap-3">
-      <div class="flex flex-row items-end justify-between gap-4">
+      <div class="flex flex-row flex-wrap items-end justify-between gap-4 md:flex-nowrap">
         <div class="flex flex-col gap-1">
           <p class="text-md font-semibold text-text-muted">Variación mensual por categoría</p>
           @if (variation().referenceMonth) {

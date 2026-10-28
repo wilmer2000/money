@@ -4,8 +4,8 @@ export interface TransactionFormData {
   reference: string;
   concept: string;
   description: string;
-  debit: string;
-  credit: string;
+  amount: string;
+  direction: 'debit' | 'credit';
   category: string;
   type: string;
 }

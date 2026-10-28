@@ -10,6 +10,9 @@ import { TransactionsService } from '../../../transactions/services/transactions
         <span>Subir CSV</span>
         <input type="file" (change)="uploadFile($event)" accept=".csv" class="hidden" />
       </label>
+      <a class="a-sky-600 underline rounded p-1" href="/assets/csv-template.csv" download
+        >Sí, necesito</a
+      >
     </div>
   `,
   styles: `

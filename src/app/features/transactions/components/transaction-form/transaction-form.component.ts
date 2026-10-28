@@ -73,12 +73,15 @@ function currentDate(): string {
         </select>
       </label>
       <label class="block">
-        <span class="label">Gasto</span>
-        <input type="text" formControlName="debit" placeholder="1.234,56" class="input" />
+        <span class="label">Amount</span>
+        <input type="text" formControlName="amount" placeholder="1.234,56" class="input" />
       </label>
       <label class="block">
-        <span class="label">Ingreso</span>
-        <input type="text" formControlName="credit" placeholder="1.234,56" class="input" />
+        <span class="label">Direction</span>
+        <select formControlName="direction" class="select">
+          <option value="debit">Expense</option>
+          <option value="credit">Income</option>
+        </select>
       </label>
       <p class="text-sm sm:col-span-2 text-center text-text-muted">Saldo: {{ balance() }}</p>
     </form>
@@ -113,14 +116,6 @@ export class TransactionForm {
     return parseAmount(value) > 0 ? null : ['amount'];
   };
 
-  private readonly validCredit: ValidatorFn = (control) => {
-    const value = String(control.value ?? '').trim();
-    if (value === '') {
-      return null;
-    }
-    return parseAmount(value) >= 0 && /\d/.test(value) ? null : ['amount'];
-  };
-
   readonly form = this.formBuilder.nonNullable.group({
     date: [currentDate(), this.validDate],
     reference: ['', Validators.required],
@@ -128,13 +123,14 @@ export class TransactionForm {
     description: ['', Validators.required],
     category: [this.categoryGroups[0]?.options[0]?.id ?? '', Validators.required],
     type: [TYPE_OPTIONS[0]?.id ?? '', Validators.required],
-    debit: ['', this.validAmount],
-    credit: ['', this.validCredit],
+    amount: ['', this.validAmount],
+    direction: ['debit', Validators.required],
   });
 
   balance(): number {
-    const { debit, credit } = this.form.getRawValue();
-    return parseAmount(debit) - parseAmount(credit);
+    const { amount, direction } = this.form.getRawValue();
+    const value = parseAmount(amount);
+    return direction === 'credit' ? -value : value;
   }
 
   constructor() {

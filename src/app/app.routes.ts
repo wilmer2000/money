@@ -32,6 +32,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'config',
+        loadComponent: () =>
+          import('./features/config/components/config/config.component').then((m) => m.Config),
+      },
+      {
         path: '**',
         redirectTo: '',
         pathMatch: 'full',

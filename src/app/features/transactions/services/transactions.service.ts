@@ -30,8 +30,9 @@ export class TransactionsService {
   }
 
   addTransaction(data: TransactionFormData): void {
-    const debit = parseAmount(data.debit);
-    const credit = parseAmount(data.credit);
+    const amount = parseAmount(data.amount);
+    const debit = data.direction === 'credit' ? 0 : amount;
+    const credit = data.direction === 'credit' ? amount : 0;
 
     const entity: Transaction = {
       id: crypto.randomUUID(),
