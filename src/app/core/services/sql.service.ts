@@ -104,6 +104,30 @@ export class SqlService {
     }
   }
 
+  // Raw binary of the DB in memory, for the backup download in the config UI.
+  getBinary(): Uint8Array {
+    if (!this.db) throw new Error('Base de datos no inicializada');
+    return this.db.export();
+  }
+
+  // Raw binary persisted in IndexedDB, without going through the in-memory DB:
+  // it is the exact size the database occupies in the storage.
+  async getStoredBinary(): Promise<Uint8Array | null> {
+    return await this.getBufferFromIndexedDB();
+  }
+
+  // Rebuilds the in-memory DB from a backup binary (database recovery).
+  async load(buffer: Uint8Array): Promise<void> {
+    const SQL: SqlJsStatic = await initSqlJs({
+      locateFile: (file: string) => `db/${file}`,
+    });
+
+    this.db = new SQL.Database(buffer);
+    this.createTables();
+    await this.saveToDisk();
+    this.isReady.set(true);
+  }
+
   select<T = any>(sql: string, params: any[] = []): T[] {
     if (!this.db) throw new Error('Base de datos no inicializada');
 

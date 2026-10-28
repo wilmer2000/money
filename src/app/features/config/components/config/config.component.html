@@ -3,11 +3,59 @@
 
   <div class="flex flex-col gap-4">
     <div class="card p-3 md:p-6">
-      <h3 class="text-md font-semibold text-text-primary">Base de datos</h3>
+      <h3 class="text-md font-semibold text-text-primary mb-6">Base de datos</h3>
+
+      <div class="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
+        <div
+          class="h-2 w-full overflow-hidden rounded-full bg-surface-muted md:flex-1"
+          role="progressbar"
+          aria-label="Uso de la base de datos"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          [attr.aria-valuenow]="dbUsage().percent"
+        >
+          <div class="h-2 rounded-full bg-accent-500" [style.width]="usageBar()"></div>
+        </div>
+
+        <span class="text-xs font-medium text-text-muted">
+          {{ usedBytesMessage() }}
+        </span>
+      </div>
     </div>
 
     <div class="card p-3 md:p-6">
-      <h3 class="text-md font-semibold text-text-primary">Copia de seguridad y recuperacion</h3>
+      <h3 class="text-md font-semibold text-text-primary mb-6">Copia de seguridad y recuperación</h3>
+
+      <div class="flex flex-col gap-8">
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <p class="text-sm text-text-muted md:max-w-md">
+            Crea una copia de seguridad de la base de datos y guardala en un lugar seguro.
+          </p>
+
+          <button
+            class="btn btn-primary cursor-pointer p-2 px-4 text-sm font-medium"
+            (click)="downloadBackup()"
+          >
+            Descargar copia
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <p class="text-sm text-text-muted md:max-w-md">
+            Sube una copia de seguridad de la base de datos para recuperarla.
+          </p>
+
+          <label class="btn btn-primary cursor-pointer p-2 px-4 text-sm font-medium">
+            <span>Subir copia de seguridad</span>
+            <input
+              type="file"
+              class="hidden"
+              accept=".db,.sqlite,.sqlite3"
+              (change)="importBackup($event)"
+            />
+          </label>
+        </div>
+      </div>
     </div>
   </div>
 </section>
