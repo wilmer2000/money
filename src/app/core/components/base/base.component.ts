@@ -2,11 +2,14 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ModalService } from '../../services/modal.service';
 import { TransactionForm } from '../../../features/transactions/components/transaction-form/transaction-form.component';
+import { PwaUpdate } from '../pwa-update/pwa-update.component';
 
 @Component({
   selector: 'app-base',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, PwaUpdate],
   template: `
+    <app-pwa-update />
+
     <div class="flex w-full max-w-7xl mx-auto"><router-outlet /></div>
 
     <button
