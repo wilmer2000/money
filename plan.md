@@ -140,7 +140,7 @@ openEdit({ ids }: { ids: string[] }): void {
 
 ### New files
 
-- **`src/app/features/reports/services/reports.service.ts`** — `ReportsService` (`provideIn: 'root'`)
+- **`src/app/features/reports/services/general-report.service.ts`** — `GeneralReportService` (`provideIn: 'root'`)
   - Injects `TransactionsService`. Exposes one `computed` aggregating its `transactions()`.
   - Aggregations needed:
     - `monthlySeries`: last N months (bucket per month) → income and egress.

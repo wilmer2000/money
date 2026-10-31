@@ -49,3 +49,4 @@ src/app/db
 src/app/db/*
 
 .opencode/skills/
+.agents/skills/

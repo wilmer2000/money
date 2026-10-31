@@ -7,60 +7,12 @@ import { SqlService } from '../services/sql.service';
 // resolved by Angular for the decorated repository that extends this base.
 export abstract class RepositoryBase<T> {
   protected readonly sqlite = inject(SqlService);
+  protected abstract toRow(entity: T): Record<string, unknown>;
+  protected abstract fromRow(row: Record<string, any>): T;
 
   protected table: string = '';
   protected defaultOrder: string = '';
   protected idColumn: string = 'id';
-
-  protected abstract toRow(entity: T): Record<string, unknown>;
-  protected abstract fromRow(row: Record<string, any>): T;
-
-  private column(name: string) {
-    return `\`${name}\``;
-  }
-
-  // Scalar used as SQL parameter. Dates travel as epoch milliseconds, the
-  // representation repositories store; a repository using another one overrides
-  // this hook so WHERE values keep matching the stored rows.
-  protected param(value: unknown): any {
-    return value instanceof Date ? value.getTime() : value;
-  }
-
-  private where(criteria: Partial<T>) {
-    const entries = Object.entries(criteria).filter(
-      ([, value]) => value !== undefined && value !== null,
-    );
-
-    if (entries.length === 0) {
-      return { clause: '', params: [] as any[] };
-    }
-
-    return {
-      clause: entries.map(([key]) => `${this.column(key)} = ?`).join(' AND '),
-      params: entries.map(([, value]) => this.param(value)),
-    };
-  }
-
-  private filter(clause: string) {
-    return clause ? ` WHERE ${clause}` : '';
-  }
-
-  private orderBy(order: string) {
-    return order ? ` ORDER BY ${order}` : '';
-  }
-
-  private selectEntities(sql: string, params: any[] = []) {
-    return this.sqlite.select(sql, params).map((row) => this.fromRow(row));
-  }
-
-  private insertStatement(row: Record<string, unknown>) {
-    const keys = Object.keys(row);
-
-    return {
-      sql: `INSERT OR REPLACE INTO ${this.table} (${keys.map((key) => this.column(key)).join(', ')}) VALUES (${keys.map(() => '?').join(', ')});`,
-      params: keys.map((key) => this.param(row[key])),
-    };
-  }
 
   findAll(order: string = this.defaultOrder): T[] {
     return this.selectEntities(`SELECT * FROM ${this.table}${this.orderBy(order)}`);
@@ -210,5 +162,52 @@ export abstract class RepositoryBase<T> {
 
   queryRaw(sql: string, params: any[] = []): T[] {
     return this.selectEntities(sql, params);
+  }
+
+  private column(name: string) {
+    return `\`${name}\``;
+  }
+
+  // Scalar used as SQL parameter. Dates travel as epoch milliseconds, the
+  // representation repositories store; a repository using another one overrides
+  // this hook so WHERE values keep matching the stored rows.
+  protected param(value: unknown): any {
+    return value instanceof Date ? value.getTime() : value;
+  }
+
+  private where(criteria: Partial<T>) {
+    const entries = Object.entries(criteria).filter(
+      ([, value]) => value !== undefined && value !== null,
+    );
+
+    if (entries.length === 0) {
+      return { clause: '', params: [] as any[] };
+    }
+
+    return {
+      clause: entries.map(([key]) => `${this.column(key)} = ?`).join(' AND '),
+      params: entries.map(([, value]) => this.param(value)),
+    };
+  }
+
+  private filter(clause: string) {
+    return clause ? ` WHERE ${clause}` : '';
+  }
+
+  private orderBy(order: string) {
+    return order ? ` ORDER BY ${order}` : '';
+  }
+
+  private selectEntities(sql: string, params: any[] = []) {
+    return this.sqlite.select(sql, params).map((row) => this.fromRow(row));
+  }
+
+  private insertStatement(row: Record<string, unknown>) {
+    const keys = Object.keys(row);
+
+    return {
+      sql: `INSERT OR REPLACE INTO ${this.table} (${keys.map((key) => this.column(key)).join(', ')}) VALUES (${keys.map(() => '?').join(', ')});`,
+      params: keys.map((key) => this.param(row[key])),
+    };
   }
 }
