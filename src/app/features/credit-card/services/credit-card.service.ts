@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { Observable, switchMap, tap } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { CsvService } from '../../../core/services/csv.service';
 import { CreditCard } from '../interfaces/credit-card.interface';
 import { CreditCardRepository } from '../repository/credit-card.repository';
@@ -32,12 +32,17 @@ export class CreditCardService {
     this._creditCards.set(this.repository.findAll());
   }
 
-  upload(file: File): Observable<void> {
-    return this.csvService.parseCreditCardCsvFile(file).pipe(
-      switchMap(async (rows) => {
-        await this.repository.save(freshCreditCardRows(rows, this._creditCards()));
-      }),
-      tap(() => this._creditCards.set(this.repository.findAll())),
-    );
+  // Parses and filters the file without writing it; save() persists the preview.
+  preview(file: File): Observable<CreditCard[]> {
+    const existing = this._creditCards();
+
+    return this.csvService
+      .parseCreditCardCsvFile(file)
+      .pipe(map((rows) => freshCreditCardRows(rows, existing)));
+  }
+
+  async save(rows: CreditCard[]): Promise<void> {
+    await this.repository.save(rows);
+    this._creditCards.set(this.repository.findAll());
   }
 }

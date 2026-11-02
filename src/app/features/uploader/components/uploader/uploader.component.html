@@ -1,3 +1,22 @@
+@if (step() !== 'select') {
+  <div class="mb-4 flex flex-row flex-wrap items-center justify-between gap-2">
+    <button type="button" class="btn btn-secondary" (click)="back()">Volver</button>
+    <div class="flex flex-row items-center gap-2">
+      @if (pendingRows()) {
+        <span class="text-sm text-text-muted">{{ pendingRows() }} filas</span>
+      }
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!pendingRows() || saving()"
+        (click)="save()"
+      >
+        {{ saving() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+}
+
 @switch (step()) {
   @case ('select') {
     <app-container title="Importar">
@@ -28,14 +47,13 @@
                 type="file"
                 accept=".csv"
                 class="sr-only"
-                (change)="upload($event, 'transactions')"
+                (change)="selectFile($event, 'transactions')"
               />
             </label>
-            <a class="btn btn-secondary" href="/assets/transactions-csv-template.csv" download>
+            <a class="btn btn-primary" href="/assets/transactions-csv-template.csv" download>
               Descargar template CSV
             </a>
           </div>
-
           <div class="card flex flex-col items-center justify-between gap-4 p-6 md:aspect-square">
             <label
               class="flex w-full flex-1 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg p-4 text-center focus-within:ring-2 focus-within:ring-accent-600"
@@ -61,10 +79,10 @@
                 type="file"
                 accept=".csv"
                 class="sr-only"
-                (change)="upload($event, 'credit-card')"
+                (change)="selectFile($event, 'credit-card')"
               />
             </label>
-            <a class="btn btn-secondary" href="/assets/credit-card-csv-template.csv" download>
+            <a class="btn btn-primary" href="/assets/credit-card-csv-template.csv" download>
               Descargar template CSV
             </a>
           </div>
@@ -73,19 +91,9 @@
     </app-container>
   }
   @case ('transactions') {
-    <div class="flex flex-col gap-4">
-      <button type="button" class="btn btn-secondary self-start" (click)="step.set('select')">
-        Volver
-      </button>
-      <app-transactions-wizard />
-    </div>
+    <app-transactions-wizard />
   }
   @case ('credit-card') {
-    <div class="flex flex-col gap-4">
-      <button type="button" class="btn btn-secondary self-start" (click)="step.set('select')">
-        Volver
-      </button>
-      <app-credit-card-wizard />
-    </div>
+    <app-credit-card-wizard />
   }
 }

@@ -1,12 +1,11 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Transaction } from '../interfaces/transaction.interface';
 import { TransactionFormData } from '../interfaces/transaction-form-data.interface';
-import { Observable, switchMap, tap } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { parseDate } from '../../../core/utils/date.util';
 import { parseAmount } from '../../../core/utils/amount.util';
 import { CsvService } from '../../../core/services/csv.service';
 import { TransactionsRepository } from '../repository/transactions.repository';
-import { UploadResult } from '../interfaces/upload-result.interface';
 import { findDuplicateGroups, splitUploadRows } from '../utils/duplicates.util';
 
 @Injectable({
@@ -60,18 +59,17 @@ export class TransactionsService {
     this._transactions.set(this.repository.findAll());
   }
 
-  upload(file: File): Observable<UploadResult> {
+  // Parses and filters the file without writing it; save() persists the preview.
+  preview(file: File): Observable<Transaction[]> {
     const existing = this._transactions();
 
-    return this.csvService.parseCsvFile(file).pipe(
-      switchMap(async (rows) => {
-        const { fresh, duplicates } = splitUploadRows(rows, existing);
+    return this.csvService
+      .parseCsvFile(file)
+      .pipe(map((rows) => splitUploadRows(rows, existing).fresh));
+  }
 
-        await this.repository.save(fresh);
-
-        return { saved: fresh.length, duplicates };
-      }),
-      tap(() => this._transactions.set(this.repository.findAll())),
-    );
+  async save(rows: Transaction[]): Promise<void> {
+    await this.repository.save(rows);
+    this._transactions.set(this.repository.findAll());
   }
 }
