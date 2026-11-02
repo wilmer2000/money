@@ -1,49 +1,13 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
-import { UploaderForm } from '../uploader-form/uploader-form.component';
-import { TransactionsService } from '../../../transactions/services/transactions.service';
-import { TableColumn } from '../../../../core/components/table/table.component';
-import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
-import { ModalService } from '../../../../core/services/modal.service';
-import { Filters } from '../../../../core/components/filters/filters.component';
-import type { Filter } from '../../../../core/components/filters/filters.component';
-import { BatchEdit } from '../../../transactions/components/batch-edit/batch-edit.component';
-import { dateOnly, dateTime } from '../../../../core/utils/date.util';
-import { Transaction } from '../../../transactions/interfaces/transaction.interface';
-import { SearchColumn } from '../../../transactions/types/search-column.type';
-import { duplicateKey } from '../../../transactions/utils/duplicates.util';
-import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
-import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
-import { CategoryLabelPipe } from '../../../../shared/pipes/category-label.pipe';
-import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Observable, filter, map, take } from 'rxjs';
 import { Container } from '../../../../shared/components/container/container.component';
+import { ModalService } from '../../../../core/services/modal.service';
+import { TransactionsService } from '../../../transactions/services/transactions.service';
+import { CreditCardService } from '../../../credit-card/services/credit-card.service';
+import { TransactionsWizard } from '../transactions-wizard/transactions-wizard.component';
+import { CreditCardWizard } from '../credit-card-wizard/credit-card-wizard.component';
 
-const CATEGORY_LABELS = new Map(CATEGORY_OPTIONS.map((option) => [option.id, option.label]));
-const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
-const FILTER_CONFIG: Filter[] = [
-  { id: 'date', title: '', options: [], type: 'date-range' },
-  {
-    id: 'search-column',
-    options: [
-      { id: 'concept', label: 'Concepto' },
-      { id: 'reference', label: 'Referencia' },
-      { id: 'description', label: 'Descripción' },
-      { id: 'category', label: 'Categoría' },
-      { id: 'type', label: 'Tipo' },
-    ],
-    type: 'search-selection',
-  },
-  { id: 'search-text', options: [], type: 'search' },
-];
+type UploadStep = 'select' | 'transactions' | 'credit-card';
 
 @Component({
   selector: 'app-uploader',
@@ -54,194 +18,62 @@ const FILTER_CONFIG: Filter[] = [
       width: 100%;
     }
   `,
-  imports: [UploaderForm, TablePager, Filters, Container],
+  imports: [Container, TransactionsWizard, CreditCardWizard],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Uploader {
   private readonly transactionsService = inject(TransactionsService);
+  private readonly creditCardService = inject(CreditCardService);
   private readonly modal = inject(ModalService);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly tablePager = viewChild(TablePager);
-  private readonly duplicateGroups = this.transactionsService.duplicates;
 
-  transactions = this.transactionsService.transactions;
-  searchColumn = signal<SearchColumn>('concept');
-  searchText = signal('');
-  dateRange = signal({ from: '', to: '' });
-  filtersConfig = signal<Filter[]>(FILTER_CONFIG);
-  sortKey = signal('date');
-  sortDirection = signal<'asc' | 'desc'>('desc');
-  filtered = computed(() => {
-    const term = this.searchText().trim().toLowerCase();
-    const column = this.searchColumn();
-    const key = this.sortKey();
-    const direction = this.sortDirection() === 'asc' ? 1 : -1;
-    const { from, to } = this.dateRange();
-    const rows = this.transactions()
-      .filter((transaction) => {
-        const day = dateOnly(transaction.date);
+  step = signal<UploadStep>('select');
 
-        return (from === '' || day >= from) && (to === '' || day <= to);
-      })
-      .sort((a, b) => direction * this.compare(a, b, key));
-
-    return term === ''
-      ? rows
-      : rows.filter((transaction) => this.searchValue(transaction, column).includes(term));
-  });
-
-  // Every duplicate row carries its group position ("2/3") so the table shows
-  // which rows match each other.
-  rows = computed(() => {
-    const groups = new Map(
-      this.duplicateGroups().map((group, index) => [
-        group.key,
-        `${index + 1}/${group.rows.length}`,
-      ]),
-    );
-
-    return this.filtered()
-      .filter((transaction) => groups.has(duplicateKey(transaction)))
-      .map((transaction) => ({
-        ...transaction,
-        group: groups.get(duplicateKey(transaction)) ?? '',
-      }));
-  });
-
-  duplicateRows = computed(() =>
-    this.duplicateGroups().reduce((total, group) => total + group.rows.length, 0),
-  );
-
-  setSelection(selections: Record<string, string[]>): void {
-    const [column] = selections['search-column'] ?? [];
-    this.searchColumn.set((column ?? 'concept') as SearchColumn);
-
-    const [term] = selections['search-text'] ?? [];
-    this.searchText.set(term ?? '');
-
-    const [from, to] = selections['date'] ?? [];
-    this.dateRange.set({ from: from ?? '', to: to ?? '' });
-
-    if ((term ?? '') === '') {
-      this.tablePager()?.clearSelection();
+  duplicates = computed(() => {
+    switch (this.step()) {
+      case 'transactions':
+        return this.transactionsService.duplicates().length;
+      case 'credit-card':
+        return this.creditCardService.duplicates().length;
+      default:
+        return 0;
     }
+  });
+
+  upload(event: Event, step: Exclude<UploadStep, 'select'>): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    input.value = '';
+
+    if (step === 'transactions') {
+      this.transactionsService.upload(file).subscribe(() => this.step.set(step));
+      return;
+    }
+
+    this.creditCardService.upload(file).subscribe(() => this.step.set(step));
   }
 
-  setSort(event: { key: string; direction: 'asc' | 'desc' }): void {
-    this.sortKey.set(event.key);
-    this.sortDirection.set(event.direction);
-  }
+  // Leaving the step 2 result with duplicates pending asks for confirmation.
+  canDeactivate(): boolean | Observable<boolean> {
+    if (this.duplicates() === 0) {
+      return true;
+    }
 
-  openEdit({ ids }: { ids: string[] }): void {
     const modalId = this.modal.open({
-      title: 'Editar transacciones',
-      subtitle: `${ids.length} transacciones seleccionadas`,
-      type: 'info',
-      buttons: { okButton: true, closeButton: true },
-      component: BatchEdit,
-      data: { ids },
-    });
-
-    this.modal.action$
-      .pipe(
-        filter((event) => event.id === modalId && event.action === 'ok'),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => this.tablePager()?.clearSelection());
-  }
-
-  openRemove({ ids }: { ids: string[] }): void {
-    const modalId = this.modal.open({
-      title: 'Eliminar transacciones',
-      subtitle: `${ids.length} transacciones se eliminarán de forma permanente.`,
+      title: 'Salir con duplicados sin revisar',
+      subtitle: `Hay ${this.duplicates()} filas duplicadas pendientes de revisar.`,
       type: 'warning',
       buttons: { okButton: true, closeButton: true },
     });
 
-    this.modal.action$
-      .pipe(
-        filter((event) => event.id === modalId && event.action === 'ok'),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        this.transactionsService.removeSelected(ids);
-        this.tablePager()?.clearSelection();
-      });
-  }
-
-  columns = computed<TableColumn[]>(() => {
-    return [
-      { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-      { key: 'group', label: 'Grupo', class: 'whitespace-nowrap text-text-muted' },
-      { key: 'reference', label: 'Referencia' },
-      { key: 'concept', label: 'Concepto' },
-      { key: 'category', label: 'Categoría', pipe: new CategoryLabelPipe() },
-      { key: 'type', label: 'Tipo', pipe: new TypeLabelPipe() },
-      {
-        key: 'debit',
-        label: 'Débito',
-        format: 'currency',
-        headClass: 'text-right',
-        class: 'whitespace-nowrap text-right text-red-600 font-medium',
-      },
-      {
-        key: 'credit',
-        label: 'Crédito',
-        format: 'currency',
-        headClass: 'text-right',
-        class: 'whitespace-nowrap text-right text-text-muted font-medium',
-      },
-      {
-        key: 'balance',
-        label: 'Saldos',
-        format: 'currency',
-        headClass: 'text-right',
-        class: 'whitespace-nowrap text-right text-gray-600 font-semibold',
-      },
-    ];
-  });
-
-  private compare(a: Transaction, b: Transaction, key: string): number {
-    const left = this.sortValue(a, key);
-    const right = this.sortValue(b, key);
-
-    if (typeof left === 'number' && typeof right === 'number') {
-      return left - right;
-    }
-
-    return String(left).localeCompare(String(right), 'es', { numeric: true });
-  }
-
-  private sortValue(transaction: Transaction, key: string): string | number {
-    switch (key) {
-      case 'date':
-        return dateTime(transaction.date);
-      case 'category':
-        return CATEGORY_LABELS.get(transaction.category) ?? transaction.category;
-      case 'type':
-        return TYPE_LABELS.get(transaction.type) ?? transaction.type;
-      case 'debit':
-        return transaction.debit;
-      case 'credit':
-        return transaction.credit;
-      case 'balance':
-        return transaction.balance;
-      default:
-        return String(transaction[key as keyof Transaction] ?? '');
-    }
-  }
-
-  private searchValue(transaction: Transaction, column: SearchColumn): string {
-    const value = String(transaction[column] ?? '').toLowerCase();
-
-    if (column === 'category') {
-      return `${CATEGORY_LABELS.get(transaction.category) ?? ''} ${value}`;
-    }
-
-    if (column === 'type') {
-      return `${TYPE_LABELS.get(transaction.type) ?? ''} ${value}`;
-    }
-
-    return value;
+    return this.modal.action$.pipe(
+      filter((event) => event.id === modalId),
+      take(1),
+      map((event) => event.action === 'ok'),
+    );
   }
 }

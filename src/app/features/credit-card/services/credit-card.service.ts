@@ -1,15 +1,23 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { Observable, switchMap, tap } from 'rxjs';
+import { CsvService } from '../../../core/services/csv.service';
 import { CreditCard } from '../interfaces/credit-card.interface';
 import { CreditCardRepository } from '../repository/credit-card.repository';
+import {
+  findCreditCardDuplicateGroups,
+  freshCreditCardRows,
+} from '../utils/credit-card-duplicates.util';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CreditCardService {
   private readonly repository = inject(CreditCardRepository);
+  private readonly csvService = inject(CsvService);
   private _creditCards = signal<CreditCard[]>([]);
 
   creditCards = this._creditCards.asReadonly();
+  duplicates = computed(() => findCreditCardDuplicateGroups(this._creditCards()));
 
   initLoadData(): void {
     this._creditCards.set(this.repository.findAll());
@@ -22,5 +30,14 @@ export class CreditCardService {
 
     this.repository.removeAll(ids);
     this._creditCards.set(this.repository.findAll());
+  }
+
+  upload(file: File): Observable<void> {
+    return this.csvService.parseCreditCardCsvFile(file).pipe(
+      switchMap(async (rows) => {
+        await this.repository.save(freshCreditCardRows(rows, this._creditCards()));
+      }),
+      tap(() => this._creditCards.set(this.repository.findAll())),
+    );
   }
 }

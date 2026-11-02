@@ -1,4 +1,8 @@
+import type { CanDeactivateFn } from '@angular/router';
 import { Routes } from '@angular/router';
+import type { Uploader } from './features/uploader/components/uploader/uploader.component';
+
+const canLeaveUpload: CanDeactivateFn<Uploader> = (component) => component.canDeactivate();
 
 export const routes: Routes = [
   {
@@ -37,6 +41,7 @@ export const routes: Routes = [
           import('./features/uploader/components/uploader/uploader.component').then(
             (m) => m.Uploader,
           ),
+        canDeactivate: [canLeaveUpload],
       },
       {
         path: 'config',
