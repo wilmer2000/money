@@ -160,6 +160,19 @@ export class SqlService {
       );
     `);
 
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS credit_card (
+        id TEXT PRIMARY KEY,
+        date INTEGER NOT NULL,
+        card_number TEXT NOT NULL,
+        authorization_number TEXT,
+        description TEXT,
+        original_amount REAL NOT NULL DEFAULT 0.0,
+        amount_uyu REAL NOT NULL DEFAULT 0.0,
+        amount_usd REAL NOT NULL DEFAULT 0.0
+      );
+    `);
+
     this.migrateTransactions();
   }
 
