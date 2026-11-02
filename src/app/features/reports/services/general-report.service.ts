@@ -41,6 +41,5 @@ export class GeneralReportService {
           value: Math.round(Math.abs(row.amount) * 100) / 100,
         })),
     );
-    console.log('data', this._data());
   }
 }

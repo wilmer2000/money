@@ -6,10 +6,12 @@ import {
   BarElement,
   CategoryScale,
   Chart,
+  Legend,
   LinearScale,
   LineController,
   LineElement,
   PointElement,
+  Tooltip,
 } from 'chart.js';
 
 // Chart registres
@@ -21,6 +23,8 @@ Chart.register(
   LineController,
   LineElement,
   PointElement,
+  Tooltip,
+  Legend,
 );
 
 bootstrapApplication(App, appConfig).catch((err) => console.error(err));

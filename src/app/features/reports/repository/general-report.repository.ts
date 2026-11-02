@@ -16,7 +16,6 @@ export class GeneralReportRepository {
   private readonly sqlite = inject(SqlService);
 
   totals(groupBy: GroupBy, field: AmountField): ReportTotals[] {
-    // --- 1. Rango temporal ---------------------------------------------------
     const now = new Date();
     let start = now;
     let where = '';

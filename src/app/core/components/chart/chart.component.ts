@@ -211,7 +211,7 @@ export class Chart implements OnDestroy {
 
                 return datasets.length > 1 && context.dataset.label
                   ? `${context.dataset.label}: ${text}`
-                  : `${context.label}: ${text}`;
+                  : text;
               },
               ...(isStacked
                 ? {
