@@ -1,9 +1,7 @@
 import { inject, Injectable, signal, Signal } from '@angular/core';
 import { ChartData } from '../../../core/components/chart/chart-data.interface';
 import { GeneralReportRepository } from '../repository/general-report.repository';
-import type { AmountField, GroupBy } from '../repository/general-report.repository';
-
-export type { AmountField, GroupBy } from '../repository/general-report.repository';
+import { AmountField, GroupBy } from '../../../shared/types/common.type';
 
 const MONTH = new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric' });
 const COLORS: Record<AmountField, string> = {
@@ -40,8 +38,9 @@ export class GeneralReportService {
         .map((row) => ({
           label: labelFor(row.period, groupBy),
           color: COLORS[field],
-          value: Math.round(row.amount * 100) / 100,
+          value: Math.round(Math.abs(row.amount) * 100) / 100,
         })),
     );
+    console.log('data', this._data());
   }
 }
