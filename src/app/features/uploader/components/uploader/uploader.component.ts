@@ -4,6 +4,8 @@ import { Container } from '../../../../shared/components/container/container.com
 import { ModalService } from '../../../../core/services/modal.service';
 import { TransactionsService } from '../../../transactions/services/transactions.service';
 import { CreditCardService } from '../../../credit-card/services/credit-card.service';
+import type { Transaction } from '../../../transactions/interfaces/transaction.interface';
+import type { CreditCard } from '../../../credit-card/interfaces/credit-card.interface';
 import { TransactionsWizard } from '../transactions-wizard/transactions-wizard.component';
 import { CreditCardWizard } from '../credit-card-wizard/credit-card-wizard.component';
 
@@ -26,7 +28,12 @@ export class Uploader {
   private readonly creditCardService = inject(CreditCardService);
   private readonly modal = inject(ModalService);
 
+  private pendingTransactions: Transaction[] = [];
+  private pendingCreditCards: CreditCard[] = [];
+
   step = signal<UploadStep>('select');
+  pendingRows = signal(0);
+  saving = signal(false);
 
   duplicates = computed(() => {
     switch (this.step()) {
@@ -39,7 +46,8 @@ export class Uploader {
     }
   });
 
-  upload(event: Event, step: Exclude<UploadStep, 'select'>): void {
+  // Parses the file and shows its rows as a preview; nothing is stored yet.
+  selectFile(event: Event, step: Exclude<UploadStep, 'select'>): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
 
@@ -50,22 +58,67 @@ export class Uploader {
     input.value = '';
 
     if (step === 'transactions') {
-      this.transactionsService.upload(file).subscribe(() => this.step.set(step));
+      this.transactionsService.preview(file).subscribe((rows) => {
+        this.pendingTransactions = rows;
+        this.pendingCreditCards = [];
+        this.pendingRows.set(rows.length);
+        this.step.set('transactions');
+      });
       return;
     }
 
-    this.creditCardService.upload(file).subscribe(() => this.step.set(step));
+    this.creditCardService.preview(file).subscribe((rows) => {
+      this.pendingCreditCards = rows;
+      this.pendingTransactions = [];
+      this.pendingRows.set(rows.length);
+      this.step.set('credit-card');
+    });
   }
 
-  // Leaving the step 2 result with duplicates pending asks for confirmation.
+  async save(): Promise<void> {
+    if (this.pendingRows() === 0 || this.saving()) {
+      return;
+    }
+
+    this.saving.set(true);
+
+    try {
+      if (this.step() === 'transactions') {
+        await this.transactionsService.save(this.pendingTransactions);
+        this.pendingTransactions = [];
+      } else if (this.step() === 'credit-card') {
+        await this.creditCardService.save(this.pendingCreditCards);
+        this.pendingCreditCards = [];
+      }
+
+      this.pendingRows.set(0);
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
+  back(): void {
+    this.pendingTransactions = [];
+    this.pendingCreditCards = [];
+    this.pendingRows.set(0);
+    this.step.set('select');
+  }
+
+  // Leaving the preview with rows to save or duplicates to review asks first.
   canDeactivate(): boolean | Observable<boolean> {
-    if (this.duplicates() === 0) {
+    const pending = this.pendingRows();
+    const duplicates = this.duplicates();
+
+    if (pending === 0 && duplicates === 0) {
       return true;
     }
 
     const modalId = this.modal.open({
-      title: 'Salir con duplicados sin revisar',
-      subtitle: `Hay ${this.duplicates()} filas duplicadas pendientes de revisar.`,
+      title: pending > 0 ? 'Salir sin guardar' : 'Salir con duplicados sin revisar',
+      subtitle:
+        pending > 0
+          ? `Hay ${pending} filas pendientes de guardar.`
+          : `Hay ${duplicates} filas duplicadas pendientes de revisar.`,
       type: 'warning',
       buttons: { okButton: true, closeButton: true },
     });
