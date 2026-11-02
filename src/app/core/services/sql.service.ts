@@ -128,6 +128,18 @@ export class SqlService {
     this.isReady.set(true);
   }
 
+  // Drops every table and recreates them empty. Used by "Eliminar cuenta".
+  async resetDatabase(): Promise<void> {
+    if (!this.db) throw new Error('Base de datos no inicializada');
+
+    this.db.run('DROP TABLE IF EXISTS transactions;');
+    this.db.run('DROP TABLE IF EXISTS credit_card;');
+    this.createTables();
+
+    // Goes through the queue so a pending persist() does not overwrite the reset.
+    await this.persist();
+  }
+
   select<T = any>(sql: string, params: any[] = []): T[] {
     if (!this.db) throw new Error('Base de datos no inicializada');
 

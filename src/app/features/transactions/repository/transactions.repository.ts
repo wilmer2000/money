@@ -13,9 +13,9 @@ export class TransactionsRepository extends RepositoryBase<Transaction> {
     return {
       id: entity.id,
       date: entity.date,
-      reference: entity.reference,
-      concept: entity.concept,
-      description: entity.description || null,
+      reference: entity.reference ?? '',
+      concept: entity.concept ?? '',
+      description: entity.description ?? '',
       debit: entity.debit ?? 0,
       credit: entity.credit ?? 0,
       balance: entity.balance ?? 0,

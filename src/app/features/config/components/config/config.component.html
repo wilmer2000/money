@@ -22,9 +22,7 @@
     </div>
 
     <div class="card p-3 md:p-6">
-      <h3 class="text-md font-semibold text-primary mb-6">
-        Copia de seguridad y recuperación
-      </h3>
+      <h3 class="text-md font-semibold text-primary mb-6">Copia de seguridad y recuperación</h3>
 
       <div class="flex flex-col gap-8">
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -55,6 +53,24 @@
             />
           </label>
         </div>
+      </div>
+    </div>
+    <div class="card p-3 md:p-6">
+      <h3 class="text-md font-semibold text-primary mb-6">Eliminar cuenta</h3>
+
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <p class="text-sm text-text-muted md:max-w-md">
+          Se eliminarán todas las transacciones y consumos de tarjeta de crédito. Esta acción es
+          permanente y no hay forma de recuperar la información. Descargá una copia de seguridad
+          antes de continuar para evitar la pérdida total de los datos.
+        </p>
+
+        <button
+          class="btn btn-secondary text-red-600 cursor-pointer p-2 px-4 text-sm font-medium"
+          (click)="confirmDelete()"
+        >
+          Eliminar cuenta
+        </button>
       </div>
     </div>
   </div>

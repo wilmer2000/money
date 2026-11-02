@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { ConfigService } from '../../services/config.service';
 import { Container } from '../../../../shared/components/container/container.component';
+import { ModalService } from '../../../../core/services/modal.service';
+import { SqlService } from '../../../../core/services/sql.service';
 
 @Component({
   selector: 'app-config',
@@ -16,6 +20,9 @@ import { Container } from '../../../../shared/components/container/container.com
 })
 export class Config {
   private readonly config = inject(ConfigService);
+  private readonly modal = inject(ModalService);
+  private readonly sqlite = inject(SqlService);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
     void this.config.refreshUsage();
@@ -46,6 +53,30 @@ export class Config {
 
     return `${toMb(usage.used)} de ${toMb(usage.total)}`;
   });
+
+  confirmDelete(): void {
+    const modalId = this.modal.open({
+      title: 'Eliminar cuenta',
+      subtitle: 'Se eliminará toda la información de forma permanente y no se podrá recuperar.',
+      type: 'error',
+      buttons: { okButton: true, closeButton: true },
+    });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.sqlite.resetDatabase().then(
+          // initLoadData() only runs at startup, so reload to drop stale signals.
+          () => location.reload(),
+          (error: unknown) => {
+            console.error(`Eliminar cuenta failed: ${String(error)}`);
+          },
+        );
+      });
+  }
 
   downloadBackup(): void {
     this.config.createBackupUrl().then(
