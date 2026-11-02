@@ -20,6 +20,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'credit-card',
+        loadComponent: () =>
+          import('./features/credit-card/components/credit-card/credit-card.component').then(
+            (m) => m.CreditCards,
+          ),
+      },
+      {
         path: 'reports',
         loadComponent: () =>
           import('./features/reports/components/reports/reports.component').then((m) => m.Reports),
