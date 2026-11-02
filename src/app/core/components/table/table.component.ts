@@ -14,7 +14,7 @@ import { DynamicPipe } from '../../pipes/dynamic.pipe';
 export type CellFormat = 'text' | 'date' | 'currency';
 
 const ROW_DEFAULT = 'hover:bg-surface-muted transition';
-const ROW_SELECTED = 'bg-accent-100 text-text-primary transition';
+const ROW_SELECTED = 'bg-accent-100 text-primary transition';
 
 export interface TableColumn {
   key: string;

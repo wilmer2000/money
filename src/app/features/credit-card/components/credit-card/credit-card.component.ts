@@ -4,21 +4,15 @@ import {
   computed,
   DestroyRef,
   inject,
-  signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { CreditCardService } from '../../services/credit-card.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
-import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
+import { RecordsTable } from '../../../../shared/components/records-table/records-table.component';
 import { ModalService } from '../../../../core/services/modal.service';
-import { Filters } from '../../../../core/components/filters/filters.component';
 import type { Filter } from '../../../../core/components/filters/filters.component';
-import { dateOnly, dateTime } from '../../../../core/utils/date.util';
-import { CreditCard } from '../../interfaces/credit-card.interface';
-
-type SearchColumn = 'cardNumber' | 'authorizationNumber' | 'description';
 
 const FILTER_CONFIG: Filter[] = [
   { id: 'date', title: '', options: [], type: 'date-range' },
@@ -36,7 +30,7 @@ const FILTER_CONFIG: Filter[] = [
 
 @Component({
   selector: 'app-credit-card',
-  imports: [TablePager, Filters],
+  imports: [RecordsTable],
   templateUrl: './credit-card.component.html',
   styles: `
     :host {
@@ -50,60 +44,10 @@ export class CreditCards {
   private readonly creditCardService = inject(CreditCardService);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly tablePager = viewChild(TablePager);
+  private readonly records = viewChild(RecordsTable);
 
   creditCards = this.creditCardService.creditCards;
-
-  searchColumn = signal<SearchColumn>('cardNumber');
-  searchText = signal('');
-  dateRange = signal({ from: '', to: '' });
-  filtersConfig = signal<Filter[]>(FILTER_CONFIG);
-  sortKey = signal('date');
-  sortDirection = signal<'asc' | 'desc'>('desc');
-
-  filtered = computed(() => {
-    const term = this.searchText().trim().toLowerCase();
-    const column = this.searchColumn();
-    const key = this.sortKey();
-    const direction = this.sortDirection() === 'asc' ? 1 : -1;
-    const { from, to } = this.dateRange();
-    const rows = this.creditCards()
-      .filter((card) => {
-        const day = dateOnly(card.date);
-        return (from === '' || day >= from) && (to === '' || day <= to);
-      })
-      .sort((a, b) => direction * this.compare(a, b, key));
-
-    return term === ''
-      ? rows
-      : rows.filter((card) =>
-          String(card[column] ?? '')
-            .toLowerCase()
-            .includes(term),
-        );
-  });
-
-  rows = this.filtered;
-
-  setSort(event: { key: string; direction: 'asc' | 'desc' }): void {
-    this.sortKey.set(event.key);
-    this.sortDirection.set(event.direction);
-  }
-
-  setSelection(selections: Record<string, string[]>): void {
-    const [from, to] = selections['date'] ?? [];
-    this.dateRange.set({ from: from ?? '', to: to ?? '' });
-
-    const [column] = selections['search-column'] ?? [];
-    this.searchColumn.set((column ?? 'cardNumber') as SearchColumn);
-
-    const [term] = selections['search-text'] ?? [];
-    this.searchText.set(term ?? '');
-
-    if ((term ?? '') === '') {
-      this.tablePager()?.clearSelection();
-    }
-  }
+  filtersConfig = FILTER_CONFIG;
 
   openRemove({ ids }: { ids: string[] }): void {
     const modalId = this.modal.open({
@@ -120,7 +64,7 @@ export class CreditCards {
       )
       .subscribe(() => {
         this.creditCardService.removeSelected(ids);
-        this.tablePager()?.clearSelection();
+        this.records()?.clearSelection();
       });
   }
 
@@ -151,30 +95,4 @@ export class CreditCards {
       class: 'whitespace-nowrap text-right text-text-muted font-medium',
     },
   ]);
-
-  private compare(a: CreditCard, b: CreditCard, key: string): number {
-    const left = this.sortValue(a, key);
-    const right = this.sortValue(b, key);
-
-    if (typeof left === 'number' && typeof right === 'number') {
-      return left - right;
-    }
-
-    return String(left).localeCompare(String(right), 'es', { numeric: true });
-  }
-
-  private sortValue(card: CreditCard, key: string): string | number {
-    switch (key) {
-      case 'date':
-        return dateTime(card.date);
-      case 'originalAmount':
-        return card.originalAmount;
-      case 'amountUyu':
-        return card.amountUyu;
-      case 'amountUsd':
-        return card.amountUsd;
-      default:
-        return String(card[key as keyof CreditCard] ?? '');
-    }
-  }
 }

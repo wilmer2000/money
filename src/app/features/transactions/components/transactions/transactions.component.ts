@@ -4,21 +4,17 @@ import {
   computed,
   DestroyRef,
   inject,
-  signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { TransactionsService } from '../../services/transactions.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
-import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
+import { RecordsTable } from '../../../../shared/components/records-table/records-table.component';
 import { ModalService } from '../../../../core/services/modal.service';
-import { Filters } from '../../../../core/components/filters/filters.component';
 import type { Filter } from '../../../../core/components/filters/filters.component';
 import { BatchEdit } from '../batch-edit/batch-edit.component';
-import { dateOnly, dateTime } from '../../../../core/utils/date.util';
-import { Transaction } from '../../interfaces/transaction.interface';
-import { SearchColumn } from '../../types/search-column.type';
+import { dateTime } from '../../../../core/utils/date.util';
 import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { CategoryLabelPipe } from '../../../../shared/pipes/category-label.pipe';
@@ -57,7 +53,7 @@ const FILTER_CONFIG: Filter[] = [
 
 @Component({
   selector: 'app-transactions',
-  imports: [TablePager, Filters],
+  imports: [RecordsTable],
   templateUrl: './transactions.component.html',
   styles: `
     :host {
@@ -71,72 +67,39 @@ export class Transactions {
   private readonly transactionsService = inject(TransactionsService);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly tablePager = viewChild(TablePager);
+  private readonly records = viewChild(RecordsTable);
 
   transactions = this.transactionsService.transactions;
+  filtersConfig = FILTER_CONFIG;
 
-  searchColumn = signal<SearchColumn>('concept');
-  searchText = signal('');
-  dateRange = signal({ from: '', to: '' });
-  categories = signal<string[]>(['all']);
-  types = signal<string[]>(['all']);
-  filtersConfig = signal<Filter[]>(FILTER_CONFIG);
-  sortKey = signal('date');
-  sortDirection = signal<'asc' | 'desc'>('desc');
+  searchValue = (transaction: Record<string, any>, column: string): string => {
+    const value = String(transaction[column] ?? '');
 
-  filtered = computed(() => {
-    const term = this.searchText().trim().toLowerCase();
-    const column = this.searchColumn();
-    const key = this.sortKey();
-    const direction = this.sortDirection() === 'asc' ? 1 : -1;
-    const { from, to } = this.dateRange();
-    const categories = this.categories()
-      .filter((id) => id !== 'all')
-      .map((id) => (id === 'none' ? '' : id));
-    const types = this.types()
-      .filter((id) => id !== 'all')
-      .map((id) => (id === 'none' ? '' : id));
-    const rows = this.transactions()
-      .filter((transaction) => {
-        const day = dateOnly(transaction.date);
-        return (
-          (from === '' || day >= from) &&
-          (to === '' || day <= to) &&
-          (!categories.length || categories.includes(transaction.category)) &&
-          (!types.length || types.includes(transaction.type))
-        );
-      })
-      .sort((a, b) => direction * this.compare(a, b, key));
-
-    return term === ''
-      ? rows
-      : rows.filter((transaction) => this.searchValue(transaction, column).includes(term));
-  });
-
-  rows = this.filtered;
-
-  setSort(event: { key: string; direction: 'asc' | 'desc' }): void {
-    this.sortKey.set(event.key);
-    this.sortDirection.set(event.direction);
-  }
-
-  setSelection(selections: Record<string, string[]>): void {
-    this.categories.set(selections['category'] ?? ['all']);
-    this.types.set(selections['type'] ?? ['all']);
-
-    const [from, to] = selections['date'] ?? [];
-    this.dateRange.set({ from: from ?? '', to: to ?? '' });
-
-    const [column] = selections['search-column'] ?? [];
-    this.searchColumn.set((column ?? 'concept') as SearchColumn);
-
-    const [term] = selections['search-text'] ?? [];
-    this.searchText.set(term ?? '');
-
-    if ((term ?? '') === '') {
-      this.tablePager()?.clearSelection();
+    if (column === 'category') {
+      return `${CATEGORY_LABELS.get(transaction['category']) ?? ''} ${value}`;
     }
-  }
+
+    if (column === 'type') {
+      return `${TYPE_LABELS.get(transaction['type']) ?? ''} ${value}`;
+    }
+
+    return value;
+  };
+
+  sortValue = (transaction: Record<string, any>, key: string): string | number => {
+    switch (key) {
+      case 'date':
+        return dateTime(transaction['date']);
+      case 'category':
+        return CATEGORY_LABELS.get(transaction['category']) ?? '';
+      case 'type':
+        return TYPE_LABELS.get(transaction['type']) ?? '';
+      default:
+        return typeof transaction[key] === 'number'
+          ? transaction[key]
+          : String(transaction[key] ?? '');
+    }
+  };
 
   openEdit({ ids }: { ids: string[] }): void {
     const modalId = this.modal.open({
@@ -153,7 +116,7 @@ export class Transactions {
         filter((event) => event.id === modalId && event.action === 'ok'),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => this.tablePager()?.clearSelection());
+      .subscribe(() => this.records()?.clearSelection());
   }
 
   openRemove({ ids }: { ids: string[] }): void {
@@ -171,87 +134,36 @@ export class Transactions {
       )
       .subscribe(() => {
         this.transactionsService.removeSelected(ids);
-        this.tablePager()?.clearSelection();
+        this.records()?.clearSelection();
       });
   }
 
-  columns = computed<TableColumn[]>(() => {
-    const columns: TableColumn[] = [
-      { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-    ];
-
-    columns.push(
-      { key: 'reference', label: 'Referencia' },
-      { key: 'concept', label: 'Concepto' },
-      { key: 'category', label: 'Categoría', pipe: new CategoryLabelPipe() },
-      { key: 'type', label: 'Tipo', pipe: new TypeLabelPipe() },
-      {
-        key: 'debit',
-        label: 'Débito',
-        format: 'currency',
-        headClass: 'text-right',
-        class: 'whitespace-nowrap text-right text-red-600 font-medium',
-      },
-      {
-        key: 'credit',
-        label: 'Crédito',
-        format: 'currency',
-        headClass: 'text-right',
-        class: 'whitespace-nowrap text-right text-text-muted font-medium',
-      },
-      {
-        key: 'balance',
-        label: 'Saldos',
-        format: 'currency',
-        headClass: 'text-right',
-        class: 'whitespace-nowrap text-right text-gray-600 font-semibold',
-      },
-    );
-
-    return columns;
-  });
-
-  private compare(a: Transaction, b: Transaction, key: string): number {
-    const left = this.sortValue(a, key);
-    const right = this.sortValue(b, key);
-
-    if (typeof left === 'number' && typeof right === 'number') {
-      return left - right;
-    }
-
-    return String(left).localeCompare(String(right), 'es', { numeric: true });
-  }
-
-  private sortValue(transaction: Transaction, key: string): string | number {
-    switch (key) {
-      case 'date':
-        return dateTime(transaction.date);
-      case 'category':
-        return CATEGORY_LABELS.get(transaction.category) ?? transaction.category;
-      case 'type':
-        return TYPE_LABELS.get(transaction.type) ?? transaction.type;
-      case 'debit':
-        return transaction.debit;
-      case 'credit':
-        return transaction.credit;
-      case 'balance':
-        return transaction.balance;
-      default:
-        return String(transaction[key as keyof Transaction] ?? '');
-    }
-  }
-
-  private searchValue(transaction: Transaction, column: SearchColumn): string {
-    const value = String(transaction[column] ?? '').toLowerCase();
-
-    if (column === 'category') {
-      return `${CATEGORY_LABELS.get(transaction.category) ?? ''} ${value}`;
-    }
-
-    if (column === 'type') {
-      return `${TYPE_LABELS.get(transaction.type) ?? ''} ${value}`;
-    }
-
-    return value;
-  }
+  columns = computed<TableColumn[]>(() => [
+    { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
+    { key: 'reference', label: 'Referencia' },
+    { key: 'concept', label: 'Concepto' },
+    { key: 'category', label: 'Categoría', pipe: new CategoryLabelPipe() },
+    { key: 'type', label: 'Tipo', pipe: new TypeLabelPipe() },
+    {
+      key: 'debit',
+      label: 'Débito',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-red-600 font-medium',
+    },
+    {
+      key: 'credit',
+      label: 'Crédito',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-text-muted font-medium',
+    },
+    {
+      key: 'balance',
+      label: 'Saldos',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-gray-600 font-semibold',
+    },
+  ]);
 }

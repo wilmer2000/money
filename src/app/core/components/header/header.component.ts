@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 @Component({
   selector: 'app-header',
   imports: [],
-  template: ` <p class="text-lg font-semibold text-text-primary">Money</p> `,
+  template: ` <p class="text-lg font-semibold text-primary">Money</p> `,
   styles: `
     :host {
       display: block;

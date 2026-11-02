@@ -1,0 +1,19 @@
+<app-container [title]="title()">
+  <div class="card flex flex-col gap-4 p-3 md:p-6">
+    <app-filters [filters]="filters()" (selectionChange)="setSelection($event)" />
+    <app-table-pager
+      [columns]="columns()"
+      [rows]="filtered()"
+      [size]="10"
+      [selectable]="true"
+      [editable]="editable()"
+      [removable]="removable()"
+      rowKey="id"
+      [sortKey]="sortKey()"
+      [sortDirection]="sortDirection()"
+      (sortChange)="setSort($event)"
+      (editFields)="edit.emit($event)"
+      (remove)="remove.emit($event)"
+    />
+  </div>
+</app-container>

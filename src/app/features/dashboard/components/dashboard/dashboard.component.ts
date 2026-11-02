@@ -1,10 +1,11 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { DashboardService } from '../../services/dashboard.service';
+import { Container } from '../../../../shared/components/container/container.component';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CurrencyPipe],
+  imports: [CurrencyPipe, Container],
   templateUrl: './dashboard.component.html',
   styles: `
     :host {
@@ -34,7 +35,7 @@ export class Dashboard {
       title: 'Balance',
       value: this.dashboardService.balance(),
       description: 'Ingresos menos egresos',
-      class: this.dashboardService.balance() < 0 ? 'text-red-600' : 'text-text-primary',
+      class: this.dashboardService.balance() < 0 ? 'text-red-600' : 'text-primary',
     },
   ]);
 }

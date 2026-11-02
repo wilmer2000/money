@@ -25,6 +25,7 @@ import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constant
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { CategoryLabelPipe } from '../../../../shared/pipes/category-label.pipe';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
+import { Container } from '../../../../shared/components/container/container.component';
 
 const CATEGORY_LABELS = new Map(CATEGORY_OPTIONS.map((option) => [option.id, option.label]));
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
@@ -53,7 +54,7 @@ const FILTER_CONFIG: Filter[] = [
       width: 100%;
     }
   `,
-  imports: [UploaderForm, TablePager, Filters],
+  imports: [UploaderForm, TablePager, Filters, Container],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Uploader {

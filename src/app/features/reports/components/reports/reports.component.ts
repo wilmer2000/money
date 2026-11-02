@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { GeneralReportGraph } from '../graphs/general-report-graph/general-report-graph.component';
+import { Container } from '../../../../shared/components/container/container.component';
 
 @Component({
   selector: 'app-reports',
@@ -10,7 +11,7 @@ import { GeneralReportGraph } from '../graphs/general-report-graph/general-repor
       width: 100%;
     }
   `,
-  imports: [GeneralReportGraph],
+  imports: [GeneralReportGraph, Container],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Reports {}

@@ -1,9 +1,4 @@
-<section class="flex flex-col h-full gap-4 w-full">
-  <header class="flex flex-col gap-1">
-    <h1 class="text-xl font-semibold text-text-primary">Dashboard</h1>
-    <p class="text-sm text-text-muted">Resumen general</p>
-  </header>
-
+<app-container title="Dashboard" subtitle="Resumen general">
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
     @for (card of cards(); track card.title) {
       <div class="card flex flex-col gap-2 p-3 md:p-6">
@@ -17,4 +12,4 @@
       </div>
     }
   </div>
-</section>
+</app-container>

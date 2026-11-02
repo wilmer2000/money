@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ConfigService } from '../../services/config.service';
+import { Container } from '../../../../shared/components/container/container.component';
 
 @Component({
   selector: 'app-config',
+  imports: [Container],
   templateUrl: './config.component.html',
   styles: `
     :host {

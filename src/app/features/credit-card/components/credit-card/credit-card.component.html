@@ -1,21 +1,8 @@
-<section class="flex flex-col h-full gap-4 w-full">
-  <header class="flex flex-col gap-1">
-    <h1 class="text-xl font-semibold text-text-primary">Tarjeta de crédito</h1>
-  </header>
-
-  <div class="card flex flex-col gap-4 p-3 md:p-6">
-    <app-filters [filters]="filtersConfig()" (selectionChange)="setSelection($event)" />
-    <app-table-pager
-      [columns]="columns()"
-      [rows]="rows()"
-      [size]="10"
-      [selectable]="true"
-      [removable]="true"
-      rowKey="id"
-      [sortKey]="sortKey()"
-      [sortDirection]="sortDirection()"
-      (sortChange)="setSort($event)"
-      (remove)="openRemove($event)"
-    />
-  </div>
-</section>
+<app-records-table
+  title="Tarjeta de crédito"
+  [columns]="columns()"
+  [filters]="filtersConfig"
+  [rows]="creditCards()"
+  [removable]="true"
+  (remove)="openRemove($event)"
+/>

@@ -28,6 +28,7 @@ export class TablePager {
   rows = input<readonly unknown[]>([]);
   size = input(10);
   selectable = input(false);
+  editable = input(false);
   scrollable = input(false);
   removable = input(false);
   rowKey = input('');
