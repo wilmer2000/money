@@ -1,5 +1,4 @@
 import { Type } from '../../../shared/enums/type.enum';
-import { Category } from '../../../shared/enums/category.enum';
 
 /** Raw values collected by the manual transaction form (all text inputs). */
 export interface TransactionFormData {
@@ -9,6 +8,6 @@ export interface TransactionFormData {
   description: string;
   amount: string;
   direction: 'debit' | 'credit';
-  category: Category;
+  category: string;
   type: Type;
 }

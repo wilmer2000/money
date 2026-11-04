@@ -7,6 +7,7 @@ import { parseAmount } from '../../../core/utils/amount.util';
 import { CsvService } from '../../../core/services/csv.service';
 import { TransactionsRepository } from '../repository/transactions.repository';
 import { findDuplicateGroups, splitUploadRows } from '../utils/duplicates.util';
+import { CategoriesService } from '../../categories/services/categories.service';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +15,7 @@ import { findDuplicateGroups, splitUploadRows } from '../utils/duplicates.util';
 export class TransactionsService {
   private readonly repository = inject(TransactionsRepository);
   private readonly csvService = inject(CsvService);
+  private readonly categories = inject(CategoriesService);
   private _transactions = signal<Transaction[]>([]);
 
   transactions = this._transactions.asReadonly();
@@ -63,9 +65,16 @@ export class TransactionsService {
   preview(file: File): Observable<Transaction[]> {
     const existing = this._transactions();
 
-    return this.csvService
-      .parseCsvFile(file)
-      .pipe(map((rows) => splitUploadRows(rows, existing).fresh));
+    return this.csvService.parseCsvFile(file).pipe(
+      map((rows) => {
+        const normalized = rows.map((row) => ({
+          ...row,
+          category: this.categories.resolve(row.category),
+        }));
+
+        return splitUploadRows(normalized, existing).fresh;
+      }),
+    );
   }
 
   async save(rows: Transaction[]): Promise<void> {

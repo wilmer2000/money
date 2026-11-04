@@ -19,7 +19,7 @@ export class TransactionsRepository extends RepositoryBase<Transaction> {
       debit: entity.debit ?? 0,
       credit: entity.credit ?? 0,
       balance: entity.balance ?? 0,
-      category: entity.category ?? '',
+      id_category: entity.category ?? '',
       type: entity.type ?? '',
     };
   }
@@ -34,8 +34,17 @@ export class TransactionsRepository extends RepositoryBase<Transaction> {
       debit: Number(row['debit']) || 0,
       credit: Number(row['credit']) || 0,
       balance: Number(row['balance']) || 0,
-      category: row['category'] ?? '',
+      category: row['id_category'] ?? '',
       type: row['type'] ?? '',
     };
+  }
+
+  // Batch edits still speak `category`; the base writes column names, so the
+  // property is translated to the relation column once here.
+  override updateFields(ids: string[], patch: Partial<Transaction>): Transaction[] {
+    const { category, ...rest } = patch;
+    const row = category === undefined ? rest : { ...rest, id_category: category };
+
+    return super.updateFields(ids, row as Partial<Transaction>);
   }
 }

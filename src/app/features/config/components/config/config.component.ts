@@ -5,6 +5,10 @@ import { ConfigService } from '../../services/config.service';
 import { Container } from '../../../../shared/components/container/container.component';
 import { ModalService } from '../../../../core/services/modal.service';
 import { SqlService } from '../../../../core/services/sql.service';
+import { CategoryForm } from '../../../categories/components/category-form/category-form.component';
+import { Category, UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
+import { CategoriesService } from '../../../categories/services/categories.service';
+import { TransactionsService } from '../../../transactions/services/transactions.service';
 
 @Component({
   selector: 'app-config',
@@ -22,7 +26,12 @@ export class Config {
   private readonly config = inject(ConfigService);
   private readonly modal = inject(ModalService);
   private readonly sqlite = inject(SqlService);
+  private readonly categoriesService = inject(CategoriesService);
+  private readonly transactionsService = inject(TransactionsService);
   private readonly destroyRef = inject(DestroyRef);
+
+  readonly categories = this.categoriesService.categories;
+  readonly uncategorized = UNCATEGORIZED_ID;
 
   constructor() {
     void this.config.refreshUsage();
@@ -53,6 +62,40 @@ export class Config {
 
     return `${toMb(usage.used)} de ${toMb(usage.total)}`;
   });
+
+  openCategory(category?: Category): void {
+    this.modal.open({
+      title: category ? 'Editar categoría' : 'Nueva categoría',
+      subtitle: category
+        ? 'Modificá los datos de la categoría.'
+        : 'Completá los datos de la nueva categoría.',
+      type: 'info',
+      buttons: { okButton: true, closeButton: true },
+      okLabel: category ? 'Guardar' : 'Crear',
+      component: CategoryForm,
+      data: category,
+    });
+  }
+
+  confirmRemoveCategory(category: Category): void {
+    const modalId = this.modal.open({
+      title: 'Eliminar categoría',
+      subtitle: `"${category.name}" se eliminará y sus transacciones pasarán a "Sin categoría".`,
+      type: 'warning',
+      buttons: { okButton: true, closeButton: true },
+      okLabel: 'Eliminar',
+    });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.categoriesService.remove(category.id);
+        this.transactionsService.initLoadData();
+      });
+  }
 
   confirmDelete(): void {
     const modalId = this.modal.open({

@@ -3,12 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
-import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
-import { groupOptions } from '../../../../shared/utils/group-options';
 import { Transaction } from '../../interfaces/transaction.interface';
 import { BatchEditData } from '../../interfaces/batch-edit-data.interface';
 import { TransactionsService } from '../../services/transactions.service';
+import { CategoriesService } from '../../../categories/services/categories.service';
 
 @Component({
   selector: 'app-batch-edit',
@@ -23,12 +22,8 @@ import { TransactionsService } from '../../services/transactions.service';
         <span class="label">Categoría</span>
         <select formControlName="category" class="select">
           <option value="">Conservar</option>
-          @for (group of categoryGroups; track group.label) {
-            <optgroup [label]="group.label">
-              @for (category of group.options; track category.id) {
-                <option [value]="category.id">{{ category.label }}</option>
-              }
-            </optgroup>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
           }
         </select>
       </label>
@@ -62,13 +57,14 @@ export class BatchEdit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly modalService = inject(ModalService);
   private readonly transactionsService = inject(TransactionsService);
+  private readonly categoriesService = inject(CategoriesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly modalId = this.modalService.modal()?.id;
 
   data = input<BatchEditData>();
 
   readonly types = TYPE_OPTIONS;
-  readonly categoryGroups = groupOptions(CATEGORY_OPTIONS);
+  readonly categories = this.categoriesService.categories;
 
   readonly form = this.formBuilder.nonNullable.group({
     concept: [''],

@@ -12,11 +12,11 @@ import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
 import { parseAmount } from '../../../../core/utils/amount.util';
 import { parseDate } from '../../../../core/utils/date.util';
-import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
-import { groupOptions } from '../../../../shared/utils/group-options';
 import { TransactionFormData } from '../../interfaces/transaction-form-data.interface';
 import { TransactionsService } from '../../services/transactions.service';
+import { CategoriesService } from '../../../categories/services/categories.service';
+import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
 
 function currentDate(): string {
   const today = new Date();
@@ -55,12 +55,8 @@ function currentDate(): string {
       <label class="block">
         <span class="label">Categoría</span>
         <select formControlName="category" class="select">
-          @for (group of categoryGroups; track group.label) {
-            <optgroup [label]="group.label">
-              @for (category of group.options; track category.id) {
-                <option [value]="category.id">{{ category.label }}</option>
-              }
-            </optgroup>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
           }
         </select>
       </label>
@@ -98,11 +94,12 @@ export class TransactionForm {
   private readonly formBuilder = inject(FormBuilder);
   private readonly modalService = inject(ModalService);
   private readonly transactionsService = inject(TransactionsService);
+  private readonly categoriesService = inject(CategoriesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly modalId = this.modalService.modal()?.id;
 
   readonly types = TYPE_OPTIONS;
-  readonly categoryGroups = groupOptions(CATEGORY_OPTIONS);
+  readonly categories = this.categoriesService.categories;
 
   data = input<TransactionFormData>();
 
@@ -121,7 +118,7 @@ export class TransactionForm {
     reference: ['', Validators.required],
     concept: ['', Validators.required],
     description: ['', Validators.required],
-    category: [this.categoryGroups[0]?.options[0]?.id ?? '', Validators.required],
+    category: [UNCATEGORIZED_ID, Validators.required],
     type: [TYPE_OPTIONS[0]?.id ?? '', Validators.required],
     amount: ['', this.validAmount],
     direction: ['debit', Validators.required],

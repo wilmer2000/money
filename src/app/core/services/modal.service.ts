@@ -16,6 +16,9 @@ export interface ModalConfig {
   subtitle?: string;
   type?: ModalType;
   buttons?: ModalButtons;
+  /** Footer labels, so the same modal can say "Crear" or "Guardar". */
+  okLabel?: string;
+  closeLabel?: string;
   /** Data passed as the `data` input of the dynamic component. */
   data?: unknown;
   /** Component rendered inside the modal body. */
@@ -28,6 +31,8 @@ export interface ModalState extends ModalConfig {
   subtitle: string;
   type: ModalType;
   buttons: Required<ModalButtons>;
+  okLabel: string;
+  closeLabel: string;
 }
 
 export interface ModalEvent {
@@ -65,6 +70,8 @@ export class ModalService {
         subtitle: config.subtitle ?? '',
         type: config.type ?? 'info',
         buttons: { ...DEFAULT_BUTTONS, ...config.buttons },
+        okLabel: config.okLabel ?? 'Aceptar',
+        closeLabel: config.closeLabel ?? 'Cerrar',
         data: config.data,
         component: config.component,
       },

@@ -34,7 +34,7 @@ export class ConfigService {
   // We return an Object URL (not a Blob URL) so the component can revoke it
   // after the download, avoiding leaking the backup in memory.
   async createBackupUrl(): Promise<string> {
-    const buffer = await this.sqlite.getBinary();
+    const buffer = this.sqlite.getBinary();
     const blob = new Blob([buffer as unknown as BlobPart], { type: 'application/xsqlite dbsql' });
     return URL.createObjectURL(blob);
   }

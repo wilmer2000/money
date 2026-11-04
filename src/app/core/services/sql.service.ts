@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import initSqlJs, { Database, SqlJsStatic } from 'sql.js';
+import { DEFAULT_CATEGORIES } from '../../shared/constants/default-categories';
 
 const DB_NAME = 'MoneyAppDB';
 const STORE_NAME = 'sqlite_store';
@@ -134,6 +135,7 @@ export class SqlService {
 
     this.db.run('DROP TABLE IF EXISTS transactions;');
     this.db.run('DROP TABLE IF EXISTS credit_card;');
+    this.db.run('DROP TABLE IF EXISTS categories;');
     this.createTables();
 
     // Goes through the queue so a pending persist() does not overwrite the reset.
@@ -158,6 +160,15 @@ export class SqlService {
     if (!this.db) return;
 
     this.db.run(`
+      CREATE TABLE IF NOT EXISTS categories (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        description TEXT,
+        icon TEXT
+      );
+    `);
+
+    this.db.run(`
       CREATE TABLE IF NOT EXISTS transactions (
         id TEXT PRIMARY KEY,
         date TEXT NOT NULL,
@@ -168,7 +179,8 @@ export class SqlService {
         credit REAL NOT NULL DEFAULT 0.0,
         balance REAL NOT NULL DEFAULT 0.0,
         category TEXT NOT NULL DEFAULT '',
-        type TEXT NOT NULL DEFAULT ''
+        type TEXT NOT NULL DEFAULT '',
+        id_category TEXT REFERENCES categories(id)
       );
     `);
 
@@ -186,6 +198,9 @@ export class SqlService {
     `);
 
     this.migrateTransactions();
+    this.migrateCategories();
+    this.seedCategories();
+    this.backfillTransactionCategories();
   }
 
   // Databases created before the category/type columns existed get them added
@@ -199,6 +214,7 @@ export class SqlService {
     const additions: Record<string, string> = {
       category: "TEXT NOT NULL DEFAULT ''",
       type: "TEXT NOT NULL DEFAULT ''",
+      id_category: 'TEXT REFERENCES categories(id)',
     };
 
     for (const [name, definition] of Object.entries(additions)) {
@@ -206,6 +222,71 @@ export class SqlService {
         this.db.run(`ALTER TABLE transactions ADD COLUMN \`${name}\` ${definition};`);
       }
     }
+  }
+
+  // A categories table created by an earlier version may lack some columns;
+  // CREATE TABLE IF NOT EXISTS would silently leave the old schema in place.
+  private migrateCategories(): void {
+    if (!this.db) return;
+
+    const columns = new Set(
+      this.select<{ name: string }>('PRAGMA table_info(categories);').map((row) => row.name),
+    );
+    const additions: Record<string, string> = {
+      name: "TEXT NOT NULL DEFAULT ''",
+      description: 'TEXT',
+      icon: 'TEXT',
+    };
+
+    for (const [name, definition] of Object.entries(additions)) {
+      if (!columns.has(name)) {
+        this.db.run(`ALTER TABLE categories ADD COLUMN \`${name}\` ${definition};`);
+      }
+    }
+
+    // Rows that predate the columns keep the seed label and icon.
+    for (const category of DEFAULT_CATEGORIES) {
+      this.db.run(
+        `UPDATE categories SET name = ?, icon = ? WHERE id = ? AND (name IS NULL OR name = '');`,
+        [category.name, category.icon, category.id],
+      );
+    }
+  }
+
+  // Seeds the default categories only when the table is empty, so user edits and
+  // deletions survive the next startup.
+  private seedCategories(): void {
+    if (!this.db) return;
+
+    const [row] = this.select<{ total: number }>('SELECT COUNT(*) AS total FROM categories;');
+
+    if (Number(row?.total ?? 0) > 0) {
+      return;
+    }
+
+    const stmt = this.db.prepare(
+      'INSERT INTO categories (id, name, description, icon) VALUES (?, ?, ?, ?);',
+    );
+
+    try {
+      for (const category of DEFAULT_CATEGORIES) {
+        stmt.run([category.id, category.name, '', category.icon]);
+      }
+    } finally {
+      stmt.free();
+    }
+  }
+
+  // Links rows created before the relation existed. The old text column is kept
+  // untouched so an imported backup is never rewritten.
+  private backfillTransactionCategories(): void {
+    if (!this.db) return;
+
+    this.db.run(`
+      UPDATE transactions
+      SET id_category = category
+      WHERE (id_category IS NULL OR id_category = '') AND category <> '';
+    `);
   }
 
   private openIDB(): Promise<IDBDatabase> {

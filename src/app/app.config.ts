@@ -11,15 +11,18 @@ import { routes } from './app.routes';
 import { SqlService } from './core/services/sql.service';
 import { TransactionsService } from './features/transactions/services/transactions.service';
 import { CreditCardService } from './features/credit-card/services/credit-card.service';
+import { CategoriesService } from './features/categories/services/categories.service';
 import { provideServiceWorker } from '@angular/service-worker';
 
 async function initLoadData() {
   const sqlService = inject(SqlService);
   const transactionsService = inject(TransactionsService);
   const creditCardService = inject(CreditCardService);
+  const categoriesService = inject(CategoriesService);
 
   await sqlService.initDatabase();
 
+  categoriesService.initLoadData();
   transactionsService.initLoadData();
   creditCardService.initLoadData();
 }

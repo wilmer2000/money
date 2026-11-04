@@ -69,12 +69,12 @@ const TONES: Record<ModalType, { icon: string; title: string; iconClass: string 
                 class="btn btn-secondary cursor-pointer"
                 (click)="trigger('close')"
               >
-                Cerrar
+                {{ state.closeLabel }}
               </button>
             }
             @if (state.buttons.okButton) {
               <button type="button" class="btn btn-primary cursor-pointer" (click)="trigger('ok')">
-                Aceptar
+                {{ state.okLabel }}
               </button>
             }
           </footer>

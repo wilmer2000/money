@@ -15,41 +15,11 @@ import { ModalService } from '../../../../core/services/modal.service';
 import type { Filter } from '../../../../core/components/filters/filters.component';
 import { BatchEdit } from '../batch-edit/batch-edit.component';
 import { dateTime } from '../../../../core/utils/date.util';
-import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
-import { CategoryLabelPipe } from '../../../../shared/pipes/category-label.pipe';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
+import { CategoriesService } from '../../../categories/services/categories.service';
 
-const CATEGORY_LABELS = new Map(CATEGORY_OPTIONS.map((option) => [option.id, option.label]));
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
-
-const FILTER_CONFIG: Filter[] = [
-  {
-    id: 'category',
-    title: 'Categoria',
-    options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...CATEGORY_OPTIONS],
-    type: 'multi',
-  },
-  {
-    id: 'type',
-    title: 'Tipos',
-    options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
-    type: 'single',
-  },
-  { id: 'date', title: '', options: [], type: 'date-range' },
-  {
-    id: 'search-column',
-    options: [
-      { id: 'concept', label: 'Concepto' },
-      { id: 'reference', label: 'Referencia' },
-      { id: 'description', label: 'Descripción' },
-      { id: 'category', label: 'Categoría' },
-      { id: 'type', label: 'Tipo' },
-    ],
-    type: 'search-selection',
-  },
-  { id: 'search-text', options: [], type: 'search' },
-];
 
 @Component({
   selector: 'app-transactions',
@@ -65,18 +35,57 @@ const FILTER_CONFIG: Filter[] = [
 })
 export class Transactions {
   private readonly transactionsService = inject(TransactionsService);
+  private readonly categories = inject(CategoriesService);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly records = viewChild(RecordsTable);
 
   transactions = this.transactionsService.transactions;
-  filtersConfig = FILTER_CONFIG;
+  rows = computed(() =>
+    this.transactions().map((transaction) => ({
+      ...transaction,
+      categoryName: this.categories.name(transaction.category),
+    })),
+  );
+  filtersConfig = computed<Filter[]>(() => [
+    {
+      id: 'category',
+      title: 'Categoria',
+      options: [
+        { id: 'all', label: 'Todas' },
+        { id: 'none', label: 'Vacío' },
+        ...this.categories
+          .categories()
+          .map((category) => ({ id: category.id, label: category.name })),
+      ],
+      type: 'multi',
+    },
+    {
+      id: 'type',
+      title: 'Tipos',
+      options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
+      type: 'single',
+    },
+    { id: 'date', title: '', options: [], type: 'date-range' },
+    {
+      id: 'search-column',
+      options: [
+        { id: 'concept', label: 'Concepto' },
+        { id: 'reference', label: 'Referencia' },
+        { id: 'description', label: 'Descripción' },
+        { id: 'category', label: 'Categoría' },
+        { id: 'type', label: 'Tipo' },
+      ],
+      type: 'search-selection',
+    },
+    { id: 'search-text', options: [], type: 'search' },
+  ]);
 
   searchValue = (transaction: Record<string, any>, column: string): string => {
     const value = String(transaction[column] ?? '');
 
     if (column === 'category') {
-      return `${CATEGORY_LABELS.get(transaction['category']) ?? ''} ${value}`;
+      return `${transaction['categoryName'] ?? ''} ${value}`;
     }
 
     if (column === 'type') {
@@ -91,7 +100,7 @@ export class Transactions {
       case 'date':
         return dateTime(transaction['date']);
       case 'category':
-        return CATEGORY_LABELS.get(transaction['category']) ?? '';
+        return transaction['categoryName'] ?? '';
       case 'type':
         return TYPE_LABELS.get(transaction['type']) ?? '';
       default:
@@ -142,7 +151,7 @@ export class Transactions {
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     { key: 'reference', label: 'Referencia' },
     { key: 'concept', label: 'Concepto' },
-    { key: 'category', label: 'Categoría', pipe: new CategoryLabelPipe() },
+    { key: 'categoryName', label: 'Categoría' },
     { key: 'type', label: 'Tipo', pipe: new TypeLabelPipe() },
     {
       key: 'debit',

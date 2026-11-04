@@ -1,5 +1,4 @@
 import { Type } from '../../../shared/enums/type.enum';
-import { Category } from '../../../shared/enums/category.enum';
 
 export interface Transaction {
   id: string;
@@ -10,6 +9,6 @@ export interface Transaction {
   debit: number;
   credit: number;
   balance: number;
-  category: Category;
+  category: string;
   type: Type;
 }

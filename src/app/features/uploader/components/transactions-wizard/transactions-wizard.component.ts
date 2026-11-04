@@ -20,13 +20,11 @@ import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Transaction } from '../../../transactions/interfaces/transaction.interface';
 import { SearchColumn } from '../../../transactions/types/search-column.type';
 import { duplicateKey } from '../../../transactions/utils/duplicates.util';
-import { CATEGORY_OPTIONS } from '../../../../shared/constants/category.constants';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
-import { CategoryLabelPipe } from '../../../../shared/pipes/category-label.pipe';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { Container } from '../../../../shared/components/container/container.component';
+import { CategoriesService } from '../../../categories/services/categories.service';
 
-const CATEGORY_LABELS = new Map(CATEGORY_OPTIONS.map((option) => [option.id, option.label]));
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 const FILTER_CONFIG: Filter[] = [
   { id: 'date', title: '', options: [], type: 'date-range' },
@@ -58,6 +56,7 @@ const FILTER_CONFIG: Filter[] = [
 })
 export class TransactionsWizard {
   private readonly transactionsService = inject(TransactionsService);
+  private readonly categories = inject(CategoriesService);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly tablePager = viewChild(TablePager);
@@ -103,6 +102,7 @@ export class TransactionsWizard {
       .filter((transaction) => groups.has(duplicateKey(transaction)))
       .map((transaction) => ({
         ...transaction,
+        categoryName: this.categories.name(transaction.category),
         group: groups.get(duplicateKey(transaction)) ?? '',
       }));
   });
@@ -174,7 +174,7 @@ export class TransactionsWizard {
       { key: 'group', label: 'Grupo', class: 'whitespace-nowrap text-text-muted' },
       { key: 'reference', label: 'Referencia' },
       { key: 'concept', label: 'Concepto' },
-      { key: 'category', label: 'Categoría', pipe: new CategoryLabelPipe() },
+      { key: 'categoryName', label: 'Categoría' },
       { key: 'type', label: 'Tipo', pipe: new TypeLabelPipe() },
       {
         key: 'debit',
@@ -216,7 +216,7 @@ export class TransactionsWizard {
       case 'date':
         return dateTime(transaction.date);
       case 'category':
-        return CATEGORY_LABELS.get(transaction.category) ?? transaction.category;
+        return this.categories.name(transaction.category);
       case 'type':
         return TYPE_LABELS.get(transaction.type) ?? transaction.type;
       case 'debit':
@@ -234,7 +234,7 @@ export class TransactionsWizard {
     const value = String(transaction[column] ?? '').toLowerCase();
 
     if (column === 'category') {
-      return `${CATEGORY_LABELS.get(transaction.category) ?? ''} ${value}`;
+      return `${this.categories.name(transaction.category)} ${value}`;
     }
 
     if (column === 'type') {
