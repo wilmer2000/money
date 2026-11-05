@@ -1,0 +1,21 @@
+<div class="card flex flex-col items-center justify-between gap-4 p-6 md:aspect-square">
+  <label
+    class="flex w-full flex-1 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg p-4 text-center focus-within:ring-2 focus-within:ring-accent-600"
+  >
+    <svg
+      class="h-16 w-16 text-accent-600"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <path stroke-linecap="round" stroke-linejoin="round" [attr.d]="icon()" />
+    </svg>
+    <span class="text-sm text-text-muted">
+      {{ caption() }}
+    </span>
+    <input type="file" accept=".csv" class="sr-only" (change)="select($event)" />
+  </label>
+  <a class="btn btn-primary" [href]="download()" download> Descargar template CSV </a>
+</div>

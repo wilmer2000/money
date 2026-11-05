@@ -8,6 +8,7 @@ import type { Transaction } from '../../../transactions/interfaces/transaction.i
 import type { CreditCard } from '../../../credit-card/interfaces/credit-card.interface';
 import { TransactionsWizard } from '../transactions-wizard/transactions-wizard.component';
 import { CreditCardWizard } from '../credit-card-wizard/credit-card-wizard.component';
+import { UploaderItem } from '../uploader-item/uploader-item.component';
 
 type UploadStep = 'select' | 'transactions' | 'credit-card';
 
@@ -20,7 +21,7 @@ type UploadStep = 'select' | 'transactions' | 'credit-card';
       width: 100%;
     }
   `,
-  imports: [Container, TransactionsWizard, CreditCardWizard],
+  imports: [Container, TransactionsWizard, CreditCardWizard, UploaderItem],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Uploader {
