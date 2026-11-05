@@ -1,30 +1,15 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  effect,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
 import { parseAmount } from '../../../../core/utils/amount.util';
-import { parseDate } from '../../../../core/utils/date.util';
+import { dateInput, parseDate } from '../../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TransactionFormData } from '../../interfaces/transaction-form-data.interface';
 import { TransactionsService } from '../../services/transactions.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
-
-function currentDate(): string {
-  const today = new Date();
-  const day = String(today.getDate()).padStart(2, '0');
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-
-  return `${day}/${month}/${today.getFullYear()}`;
-}
 
 @Component({
   selector: 'app-transaction-form',
@@ -56,7 +41,7 @@ function currentDate(): string {
         <span class="label">Categoría</span>
         <select formControlName="category" class="select">
           @for (category of categories(); track category.id) {
-            <option [value]="category.id">{{ category.name }}</option>
+            <option [value]="category.id">{{ category.icon }} {{ category.name }}</option>
           }
         </select>
       </label>
@@ -80,6 +65,11 @@ function currentDate(): string {
         </select>
       </label>
       <p class="text-sm sm:col-span-2 text-center text-text-muted">Saldo: {{ balance() }}</p>
+      @if (submitted() && form.invalid) {
+        <p class="text-sm sm:col-span-2 text-center text-red-600">
+          Completa los datos obligatorios.
+        </p>
+      }
     </form>
   `,
   styles: `
@@ -101,26 +91,23 @@ export class TransactionForm {
   readonly types = TYPE_OPTIONS;
   readonly categories = this.categoriesService.categories;
 
-  data = input<TransactionFormData>();
+  data = input<TransactionFormData & { id?: string }>();
+  readonly submitted = signal(false);
 
   private readonly validDate: ValidatorFn = (control) => {
     const value = String(control.value ?? '').trim();
     return value === '' || parseDate(value) === null ? ['date'] : null;
   };
 
-  private readonly validAmount: ValidatorFn = (control) => {
-    const value = String(control.value ?? '').trim();
-    return parseAmount(value) > 0 ? null : ['amount'];
-  };
-
   readonly form = this.formBuilder.nonNullable.group({
-    date: [currentDate(), this.validDate],
+    id: [''],
+    date: [dateInput(new Date()), this.validDate],
     reference: ['', Validators.required],
     concept: ['', Validators.required],
     description: ['', Validators.required],
     category: [UNCATEGORIZED_ID, Validators.required],
     type: [TYPE_OPTIONS[0]?.id ?? '', Validators.required],
-    amount: ['', this.validAmount],
+    amount: ['', Validators.pattern(/^-?\d+(\.\d{1,2})?$/)],
     direction: ['debit', Validators.required],
   });
 
@@ -139,6 +126,13 @@ export class TransactionForm {
       }
     });
 
+    if (this.modalId !== undefined) {
+      this.modalService.guard(this.modalId, () => {
+        this.submitted.set(true);
+        return this.form.valid;
+      });
+    }
+
     this.modalService.action$
       .pipe(
         filter((event) => event.id === this.modalId && event.action === 'ok'),
@@ -148,19 +142,13 @@ export class TransactionForm {
   }
 
   private save(): void {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      this.modalService.open({
-        title: 'Nueva transacción',
-        subtitle: 'Faltan datos obligatorios',
-        type: 'warning',
-        buttons: { okButton: true, closeButton: true },
-        component: TransactionForm,
-        data: this.form.getRawValue(),
-      });
+    const { id, ...data } = this.form.getRawValue() as TransactionFormData & { id: string };
+
+    if (id) {
+      this.transactionsService.updateTransaction(id, data);
       return;
     }
 
-    this.transactionsService.addTransaction(this.form.getRawValue() as TransactionFormData);
+    this.transactionsService.addTransaction(data);
   }
 }

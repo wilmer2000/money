@@ -14,7 +14,10 @@ import { RecordsTable } from '../../../../shared/components/records-table/record
 import { ModalService } from '../../../../core/services/modal.service';
 import type { Filter } from '../../../../core/components/filters/filters.component';
 import { BatchEdit } from '../batch-edit/batch-edit.component';
-import { dateTime } from '../../../../core/utils/date.util';
+import { TransactionForm } from '../transaction-form/transaction-form.component';
+import { Transaction } from '../../interfaces/transaction.interface';
+import { TransactionFormData } from '../../interfaces/transaction-form-data.interface';
+import { dateInput, dateTime } from '../../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
@@ -111,14 +114,26 @@ export class Transactions {
   };
 
   openEdit({ ids }: { ids: string[] }): void {
-    const modalId = this.modal.open({
-      title: 'Editar transacciones',
-      subtitle: `${ids.length} transacciones seleccionadas`,
-      type: 'info',
-      buttons: { okButton: true, closeButton: true },
-      component: BatchEdit,
-      data: { ids },
-    });
+    const [id] = ids;
+    const transaction =
+      ids.length === 1 ? this.transactions().find((item) => item.id === id) : undefined;
+
+    const modalId = transaction
+      ? this.modal.open({
+          title: 'Editar transacción',
+          type: 'info',
+          buttons: { okButton: true, closeButton: true },
+          component: TransactionForm,
+          data: this.formData(transaction),
+        })
+      : this.modal.open({
+          title: 'Editar transacciones',
+          subtitle: `${ids.length} transacciones seleccionadas`,
+          type: 'info',
+          buttons: { okButton: true, closeButton: true },
+          component: BatchEdit,
+          data: { ids },
+        });
 
     this.modal.action$
       .pipe(
@@ -126,6 +141,22 @@ export class Transactions {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.records()?.clearSelection());
+  }
+
+  private formData(transaction: Transaction): TransactionFormData & { id: string } {
+    const amount = transaction.debit || transaction.credit;
+
+    return {
+      id: transaction.id,
+      date: dateInput(transaction.date),
+      reference: transaction.reference,
+      concept: transaction.concept,
+      description: transaction.description,
+      amount: String(amount),
+      direction: transaction.debit ? 'debit' : 'credit',
+      category: transaction.category,
+      type: transaction.type,
+    };
   }
 
   openRemove({ ids }: { ids: string[] }): void {

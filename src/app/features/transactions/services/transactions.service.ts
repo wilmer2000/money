@@ -31,12 +31,20 @@ export class TransactionsService {
   }
 
   addTransaction(data: TransactionFormData): void {
+    this.repository.create({ id: crypto.randomUUID(), ...this.toEntity(data) });
+    this._transactions.set(this.repository.findAll());
+  }
+
+  updateTransaction(id: string, data: TransactionFormData): void {
+    this.editSelected([id], this.toEntity(data));
+  }
+
+  private toEntity(data: TransactionFormData): Omit<Transaction, 'id'> {
     const amount = parseAmount(data.amount);
     const debit = data.direction === 'credit' ? 0 : amount;
     const credit = data.direction === 'credit' ? amount : 0;
 
-    const entity: Transaction = {
-      id: crypto.randomUUID(),
+    return {
       date: parseDate(data.date) ?? new Date(),
       reference: data.reference.trim(),
       concept: data.concept.trim(),
@@ -47,9 +55,6 @@ export class TransactionsService {
       category: data.category,
       type: data.type,
     };
-
-    this.repository.create(entity);
-    this._transactions.set(this.repository.findAll());
   }
 
   removeSelected(ids: string[]): void {

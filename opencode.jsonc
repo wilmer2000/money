@@ -78,7 +78,8 @@
     "servers": {
       "angular-cli": {
         "type": "local",
-        "command": ["npx", "-y", "@angular/cli", "mcp"],
+        // Usa el @angular/cli local del proyecto (v21) en vez de descargar el último.
+        "command": ["npx", "@angular/cli", "mcp"],
       },
     },
   },
@@ -116,5 +117,4 @@
       ],
     },
   },
-  "plugin": ["@tarquinen/opencode-dcp@latest"]
 }

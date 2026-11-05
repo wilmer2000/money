@@ -53,6 +53,7 @@ export class ModalService {
   private stack = signal<ModalState[]>([]);
   private readonly actionSubject = new Subject<ModalEvent>();
   private readonly closedSubject = new Subject<number>();
+  private readonly guards = new Map<number, () => boolean>();
   private sequence = 0;
 
   modal = computed<ModalState | null>(() => this.stack().at(-1) ?? null);
@@ -80,8 +81,17 @@ export class ModalService {
     return id;
   }
 
+  /** Blocks the ok action while the hosted component reports invalid data. */
+  guard(id: number, canClose: () => boolean): void {
+    this.guards.set(id, canClose);
+  }
+
   trigger(action: ModalAction, id: number = this.modal()?.id ?? 0): void {
     if (!this.stack().some((modal) => modal.id === id)) {
+      return;
+    }
+
+    if (action === 'ok' && this.guards.get(id)?.() === false) {
       return;
     }
 
@@ -94,6 +104,7 @@ export class ModalService {
       return;
     }
 
+    this.guards.delete(id);
     this.stack.update((current) => current.filter((modal) => modal.id !== id));
     this.closedSubject.next(id);
   }

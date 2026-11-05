@@ -18,6 +18,10 @@ import { Container } from '../../../../shared/components/container/container.com
 export class Dashboard {
   private readonly dashboardService = inject(DashboardService);
 
+  // DatePipe locale data is English by default; Intl gives the Spanish month name directly.
+  // shortcut: date fixed at page load, upgrade to a reactive signal if it must roll over at midnight.
+  subtitle = new Intl.DateTimeFormat('es', { dateStyle: 'long' }).format(new Date());
+
   cards = computed(() => [
     {
       title: 'Ingresos',

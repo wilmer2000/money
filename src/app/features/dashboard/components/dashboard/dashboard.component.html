@@ -1,4 +1,4 @@
-<app-container title="Dashboard" subtitle="Resumen general">
+<app-container title="Bienvenido" [subtitle]="subtitle">
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
     @for (card of cards(); track card.title) {
       <div class="card flex flex-col gap-2 p-3 md:p-6">

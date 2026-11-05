@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import * as Papa from 'papaparse';
 import { Transaction } from '../../features/transactions/interfaces/transaction.interface';
+import { Type } from '../../shared/enums/type.enum';
 import { CreditCard } from '../../features/credit-card/interfaces/credit-card.interface';
 import { parseDate } from '../utils/date.util';
 import { parseAmount } from '../utils/amount.util';
@@ -17,10 +18,22 @@ export class CsvService {
         dynamicTyping: true,
         skipEmptyLines: true,
         complete: (results) => {
-          const transactions: Transaction[] = results.data.map((row: any) => ({
-            id: crypto.randomUUID(),
-            ...row,
-          }));
+          // A record is only valid when it carries a debit or a credit amount;
+          // that amount also decides its type (debit -> Expense, credit -> Income).
+          const transactions: Transaction[] = results.data
+            .map((row: any) => {
+              const debit = parseAmount(row.debit);
+              const credit = parseAmount(row.credit);
+
+              return {
+                id: crypto.randomUUID(),
+                ...row,
+                debit,
+                credit,
+                type: debit > 0 ? Type.Expense : Type.Income,
+              };
+            })
+            .filter((row) => row.debit > 0 || row.credit > 0);
 
           observer.next(transactions);
           observer.complete();
