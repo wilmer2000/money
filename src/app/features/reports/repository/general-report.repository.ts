@@ -15,10 +15,10 @@ export interface ReportTotals {
 export class GeneralReportRepository {
   private readonly sqlite = inject(SqlService);
 
-  totals(groupBy: GroupBy, field: AmountField): ReportTotals[] {
+  totals(groupBy: GroupBy, field: AmountField, category = ''): ReportTotals[] {
     const now = new Date();
     let start = now;
-    let where = '';
+    const conditions: string[] = [];
     const params: (string | number)[] = [];
 
     // Ventana: 12 meses completos (11 hacia atrás + el actual) para 'month'.
@@ -37,9 +37,16 @@ export class GeneralReportRepository {
       const fmt = (d: Date) =>
         `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-      where = `WHERE ${dateExpr} >= ? AND ${dateExpr} < ?`;
+      conditions.push(`${dateExpr} >= ? AND ${dateExpr} < ?`);
       params.push(fmt(start), fmt(end));
     }
+
+    if (category) {
+      conditions.push('id_category = ?');
+      params.push(category);
+    }
+
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
     // --- 2. Formato de agrupación -------------------------------------------
     // Se pasa como parámetro (?), no interpolado.

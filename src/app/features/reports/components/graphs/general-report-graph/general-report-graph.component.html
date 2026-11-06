@@ -1,19 +1,9 @@
 <div class="flex flex-col gap-4">
-  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-    <label class="block sm:w-56">
-      <span class="label">Monto</span>
-      <select
-        class="select cursor-pointer"
-        [value]="field()"
-        aria-label="Débito o crédito"
-        (change)="setField($event)"
-      >
-        <option value="debit">Débito</option>
-        <option value="credit">Crédito</option>
-      </select>
-    </label>
+  <div class="flex justify-between items-end gap-4">
 
-    <div class="flex gap-2" role="group" aria-label="Agrupar por">
+    <app-filters [filters]="filtersConfig()" (selectionChange)="setFilters($event)" />
+
+    <div class="flex gap-4" role="group" aria-label="Agrupar por">
       <button
         type="button"
         class="btn btn-sm"
@@ -40,6 +30,7 @@
   <app-chart
     type="bar"
     [data]="data()"
+    [average]="average()"
     [title]="field() === 'debit' ? 'Débito por período' : 'Crédito por período'"
     legend="hide"
     [axis]="{ title: field() === 'debit' ? 'Débito' : 'Crédito', format: 'currency' }"

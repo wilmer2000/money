@@ -29,8 +29,8 @@ export class GeneralReportService {
 
   data: Signal<ChartData[]> = this._data.asReadonly();
 
-  getData(groupBy: GroupBy, field: AmountField = 'debit'): void {
-    const rows = this.repository.totals(groupBy, field);
+  getData(groupBy: GroupBy, field: AmountField = 'debit', category = ''): void {
+    const rows = this.repository.totals(groupBy, field, category);
 
     this._data.set(
       rows

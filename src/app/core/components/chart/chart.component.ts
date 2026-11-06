@@ -50,6 +50,8 @@ export class Chart implements OnDestroy {
     palette: 'auto' | 'default';
   }>();
   legend = input<'show' | 'hide'>();
+  // Horizontal dashed reference line over the bars; undefined hides it.
+  average = input<number>();
   axis = input<{
     title: string;
     format?: ValueFormat;
@@ -155,10 +157,26 @@ export class Chart implements OnDestroy {
       } as ChartDataset);
     }
 
+    const average = this.average();
+
+    if (average !== undefined) {
+      datasets.push({
+        type: 'line',
+        label: 'Promedio',
+        data: labels.map(() => average),
+        borderColor: '#6b7280',
+        backgroundColor: '#6b7280',
+        borderDash: [6, 4],
+        borderWidth: 2,
+        pointRadius: 0,
+        pointHoverRadius: 0,
+        fill: false,
+      } as ChartDataset);
+    }
+
     // Stacked charts show every visible series in the tooltip but also the
     // full month total, including series hidden through the legend.
     const totalsByLabel = new Map<string, number>();
-
     if (isStacked) {
       for (const item of data) {
         totalsByLabel.set(item.label, (totalsByLabel.get(item.label) ?? 0) + (item.value ?? 0));
