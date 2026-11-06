@@ -16,24 +16,21 @@ export class CsvService {
       Papa.parse(file, {
         header: true,
         dynamicTyping: true,
+        delimiter: ',',
         skipEmptyLines: true,
         complete: (results) => {
-          // A record is only valid when it carries a debit or a credit amount;
-          // that amount also decides its type (debit -> Expense, credit -> Income).
-          const transactions: Transaction[] = results.data
-            .map((row: any) => {
-              const debit = parseAmount(row.debit);
-              const credit = parseAmount(row.credit);
+          const transactions: Transaction[] = results.data.map((row: any) => {
+            const debit = parseAmount(row.debit);
+            const credit = parseAmount(row.credit);
 
-              return {
-                id: crypto.randomUUID(),
-                ...row,
-                debit,
-                credit,
-                type: debit > 0 ? Type.Expense : Type.Income,
-              };
-            })
-            .filter((row) => row.debit > 0 || row.credit > 0);
+            return {
+              id: crypto.randomUUID(),
+              ...row,
+              debit,
+              credit,
+              type: debit > 0 ? Type.Expense : Type.Income,
+            };
+          });
 
           observer.next(transactions);
           observer.complete();
@@ -53,7 +50,6 @@ export class CsvService {
         complete: (results) => {
           const creditCards: CreditCard[] = results.data.map((row: any) => ({
             id: String(row['id'] ?? '').trim() || crypto.randomUUID(),
-            // An unreadable date still needs a value; 1970 makes it obvious.
             date: parseDate(row['date']) ?? new Date(0),
             cardNumber: String(row['card_number'] ?? '').trim(),
             authorizationNumber: String(row['authorization_number'] ?? '').trim(),
