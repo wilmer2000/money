@@ -9,6 +9,7 @@ import { CategoryForm } from '../../../categories/components/category-form/categ
 import { Category, UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { TransactionsService } from '../../../transactions/services/transactions.service';
+import { CreditCardService } from '../../../credit-card/services/credit-card.service';
 
 @Component({
   selector: 'app-config',
@@ -28,6 +29,7 @@ export class Config {
   private readonly sqlite = inject(SqlService);
   private readonly categoriesService = inject(CategoriesService);
   private readonly transactionsService = inject(TransactionsService);
+  private readonly creditCardService = inject(CreditCardService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly categories = this.categoriesService.categories;
@@ -80,7 +82,7 @@ export class Config {
   confirmRemoveCategory(category: Category): void {
     const modalId = this.modal.open({
       title: 'Eliminar categoría',
-      subtitle: `"${category.name}" se eliminará y sus transacciones pasarán a "Sin categoría".`,
+      subtitle: `"${category.name}" se eliminará y sus transacciones y consumos de tarjeta pasarán a "Sin categoría".`,
       type: 'warning',
       buttons: { okButton: true, closeButton: true },
       okLabel: 'Eliminar',
@@ -94,6 +96,7 @@ export class Config {
       .subscribe(() => {
         this.categoriesService.remove(category.id);
         this.transactionsService.initLoadData();
+        this.creditCardService.initLoadData();
       });
   }
 

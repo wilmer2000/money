@@ -21,6 +21,8 @@ export class CreditCardRepository extends RepositoryBase<CreditCard> {
       original_amount: entity.originalAmount ?? 0,
       amount_uyu: entity.amountUyu ?? 0,
       amount_usd: entity.amountUsd ?? 0,
+      id_category: entity.category ?? '',
+      type: entity.type ?? '',
     };
   }
 
@@ -34,6 +36,8 @@ export class CreditCardRepository extends RepositoryBase<CreditCard> {
       originalAmount: Number(row['original_amount']) || 0,
       amountUyu: Number(row['amount_uyu']) || 0,
       amountUsd: Number(row['amount_usd']) || 0,
+      category: row['id_category'] ?? '',
+      type: row['type'] ?? '',
     };
   }
 }

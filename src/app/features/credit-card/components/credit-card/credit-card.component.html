@@ -1,8 +1,10 @@
 <app-records-table
   title="Tarjeta de crédito"
   [columns]="columns()"
-  [filters]="filtersConfig"
-  [rows]="creditCards()"
+  [filters]="filtersConfig()"
+  [rows]="rows()"
+  [searchValue]="searchValue"
+  [sortValue]="sortValue"
   [removable]="true"
   (remove)="openRemove($event)"
 />

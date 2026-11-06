@@ -13,20 +13,12 @@ import { TableColumn } from '../../../../core/components/table/table.component';
 import { RecordsTable } from '../../../../shared/components/records-table/records-table.component';
 import { ModalService } from '../../../../core/services/modal.service';
 import type { Filter } from '../../../../core/components/filters/filters.component';
+import { dateTime } from '../../../../core/utils/date.util';
+import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
+import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
+import { CategoriesService } from '../../../categories/services/categories.service';
 
-const FILTER_CONFIG: Filter[] = [
-  { id: 'date', title: '', options: [], type: 'date-range' },
-  {
-    id: 'search-column',
-    options: [
-      { id: 'cardNumber', label: 'Tarjeta' },
-      { id: 'authorizationNumber', label: 'Autorización' },
-      { id: 'description', label: 'Descripción' },
-    ],
-    type: 'search-selection',
-  },
-  { id: 'search-text', options: [], type: 'search' },
-];
+const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
 @Component({
   selector: 'app-credit-card',
@@ -42,12 +34,76 @@ const FILTER_CONFIG: Filter[] = [
 })
 export class CreditCards {
   private readonly creditCardService = inject(CreditCardService);
+  private readonly categories = inject(CategoriesService);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly records = viewChild(RecordsTable);
 
   creditCards = this.creditCardService.creditCards;
-  filtersConfig = FILTER_CONFIG;
+  rows = computed(() =>
+    this.creditCards().map((creditCard) => ({
+      ...creditCard,
+      categoryName: this.categories.name(creditCard.category),
+    })),
+  );
+  filtersConfig = computed<Filter[]>(() => [
+    {
+      id: 'type',
+      title: 'Tipos',
+      options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
+      type: 'single',
+    },
+    {
+      id: 'category',
+      title: 'Categoria',
+      options: [
+        { id: 'all', label: 'Todas' },
+        { id: 'none', label: 'Vacío' },
+        ...this.categories.options(),
+      ],
+      type: 'multi',
+    },
+    { id: 'date', title: '', options: [], type: 'date-range' },
+    {
+      id: 'search-column',
+      options: [
+        { id: 'cardNumber', label: 'Tarjeta' },
+        { id: 'authorizationNumber', label: 'Autorización' },
+        { id: 'description', label: 'Descripción' },
+        { id: 'category', label: 'Categoría' },
+        { id: 'type', label: 'Tipo' },
+      ],
+      type: 'search-selection',
+    },
+    { id: 'search-text', options: [], type: 'search' },
+  ]);
+
+  searchValue = (row: Record<string, any>, column: string): string => {
+    const value = String(row[column] ?? '');
+
+    if (column === 'category') {
+      return `${row['categoryName'] ?? ''} ${value}`;
+    }
+
+    if (column === 'type') {
+      return `${TYPE_LABELS.get(row['type']) ?? ''} ${value}`;
+    }
+
+    return value;
+  };
+
+  sortValue = (row: Record<string, any>, key: string): string | number => {
+    switch (key) {
+      case 'date':
+        return dateTime(row['date']);
+      case 'categoryName':
+        return row['categoryName'] ?? '';
+      case 'type':
+        return TYPE_LABELS.get(row['type']) ?? '';
+      default:
+        return typeof row[key] === 'number' ? row[key] : String(row[key] ?? '');
+    }
+  };
 
   openRemove({ ids }: { ids: string[] }): void {
     const modalId = this.modal.open({
@@ -73,6 +129,8 @@ export class CreditCards {
     { key: 'cardNumber', label: 'Tarjeta', class: 'whitespace-nowrap' },
     { key: 'authorizationNumber', label: 'Autorización' },
     { key: 'description', label: 'Descripción' },
+    { key: 'categoryName', label: 'Categoría', class: 'text-center' },
+    { key: 'type', label: 'Tipo', class: 'text-center', pipe: new TypeLabelPipe() },
     {
       key: 'originalAmount',
       label: 'Importe original',

@@ -193,11 +193,14 @@ export class SqlService {
         description TEXT,
         original_amount REAL NOT NULL DEFAULT 0.0,
         amount_uyu REAL NOT NULL DEFAULT 0.0,
-        amount_usd REAL NOT NULL DEFAULT 0.0
+        amount_usd REAL NOT NULL DEFAULT 0.0,
+        id_category TEXT REFERENCES categories(id),
+        type TEXT NOT NULL DEFAULT ''
       );
     `);
 
     this.migrateTransactions();
+    this.migrateCreditCards();
     this.migrateCategories();
     this.seedCategories();
     this.backfillTransactionCategories();
@@ -220,6 +223,26 @@ export class SqlService {
     for (const [name, definition] of Object.entries(additions)) {
       if (!columns.has(name)) {
         this.db.run(`ALTER TABLE transactions ADD COLUMN \`${name}\` ${definition};`);
+      }
+    }
+  }
+
+  // Credit card charges carry the same category/type fields as transactions;
+  // databases created before them get the columns added in place.
+  private migrateCreditCards(): void {
+    if (!this.db) return;
+
+    const columns = new Set(
+      this.select<{ name: string }>('PRAGMA table_info(credit_card);').map((row) => row.name),
+    );
+    const additions: Record<string, string> = {
+      id_category: 'TEXT REFERENCES categories(id)',
+      type: "TEXT NOT NULL DEFAULT ''",
+    };
+
+    for (const [name, definition] of Object.entries(additions)) {
+      if (!columns.has(name)) {
+        this.db.run(`ALTER TABLE credit_card ADD COLUMN \`${name}\` ${definition};`);
       }
     }
   }

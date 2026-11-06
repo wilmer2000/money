@@ -57,6 +57,8 @@ export class CsvService {
             originalAmount: parseAmount(row['original_amount']),
             amountUyu: parseAmount(row['amount_uyu']),
             amountUsd: parseAmount(row['amount_usd']),
+            category: String(row['category'] ?? '').trim(),
+            type: String(row['type'] ?? '').trim() as Type,
           }));
 
           observer.next(creditCards);

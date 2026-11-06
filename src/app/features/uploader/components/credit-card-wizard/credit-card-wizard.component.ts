@@ -19,22 +19,13 @@ import { Filters } from '../../../../core/components/filters/filters.component';
 import type { Filter } from '../../../../core/components/filters/filters.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Container } from '../../../../shared/components/container/container.component';
+import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
+import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
+import { CategoriesService } from '../../../categories/services/categories.service';
 
-type SearchColumn = 'cardNumber' | 'authorizationNumber' | 'description';
+type SearchColumn = 'cardNumber' | 'authorizationNumber' | 'description' | 'category' | 'type';
 
-const FILTER_CONFIG: Filter[] = [
-  { id: 'date', title: '', options: [], type: 'date-range' },
-  {
-    id: 'search-column',
-    options: [
-      { id: 'cardNumber', label: 'Tarjeta' },
-      { id: 'authorizationNumber', label: 'Autorización' },
-      { id: 'description', label: 'Descripción' },
-    ],
-    type: 'search-selection',
-  },
-  { id: 'search-text', options: [], type: 'search' },
-];
+const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
 @Component({
   selector: 'app-credit-card-wizard',
@@ -50,6 +41,7 @@ const FILTER_CONFIG: Filter[] = [
 })
 export class CreditCardWizard {
   private readonly creditCardService = inject(CreditCardService);
+  private readonly categories = inject(CategoriesService);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly tablePager = viewChild(TablePager);
@@ -58,8 +50,40 @@ export class CreditCardWizard {
   creditCards = this.creditCardService.creditCards;
   searchColumn = signal<SearchColumn>('cardNumber');
   searchText = signal('');
+  typeFilter = signal('all');
+  categoryFilter = signal('all');
   dateRange = signal({ from: '', to: '' });
-  filtersConfig = signal<Filter[]>(FILTER_CONFIG);
+  filtersConfig = computed<Filter[]>(() => [
+    {
+      id: 'type',
+      title: 'Tipos',
+      options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
+      type: 'single',
+    },
+    {
+      id: 'category',
+      title: 'Categoria',
+      options: [
+        { id: 'all', label: 'Todas' },
+        { id: 'none', label: 'Vacío' },
+        ...this.categories.options(),
+      ],
+      type: 'multi',
+    },
+    { id: 'date', title: '', options: [], type: 'date-range' },
+    {
+      id: 'search-column',
+      options: [
+        { id: 'cardNumber', label: 'Tarjeta' },
+        { id: 'authorizationNumber', label: 'Autorización' },
+        { id: 'description', label: 'Descripción' },
+        { id: 'category', label: 'Categoría' },
+        { id: 'type', label: 'Tipo' },
+      ],
+      type: 'search-selection',
+    },
+    { id: 'search-text', options: [], type: 'search' },
+  ]);
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
   filtered = computed(() => {
@@ -71,8 +95,16 @@ export class CreditCardWizard {
     const rows = this.creditCards()
       .filter((creditCard) => {
         const day = dateOnly(creditCard.date);
+        const type = this.typeFilter();
+        const category = this.categoryFilter();
 
-        return (from === '' || day >= from) && (to === '' || day <= to);
+        return (
+          (from === '' || day >= from) &&
+          (to === '' || day <= to) &&
+          (type === 'all' || String(creditCard.type) === (type === 'none' ? '' : type)) &&
+          (category === 'all' ||
+            String(creditCard.category) === (category === 'none' ? '' : category))
+        );
       })
       .sort((a, b) => direction * this.compare(a, b, key));
 
@@ -93,6 +125,7 @@ export class CreditCardWizard {
       .filter((creditCard) => groups.has(creditCardDuplicateKey(creditCard)))
       .map((creditCard) => ({
         ...creditCard,
+        categoryName: this.categories.name(creditCard.category),
         group: groups.get(creditCardDuplicateKey(creditCard)) ?? '',
       }));
   });
@@ -102,6 +135,12 @@ export class CreditCardWizard {
   );
 
   setSelection(selections: Record<string, string[]>): void {
+    const [type] = selections['type'] ?? ['all'];
+    this.typeFilter.set(type ?? 'all');
+
+    const [category] = selections['category'] ?? ['all'];
+    this.categoryFilter.set(category ?? 'all');
+
     const [column] = selections['search-column'] ?? [];
     this.searchColumn.set((column ?? 'cardNumber') as SearchColumn);
 
@@ -146,6 +185,8 @@ export class CreditCardWizard {
     { key: 'cardNumber', label: 'Tarjeta', class: 'whitespace-nowrap' },
     { key: 'authorizationNumber', label: 'Autorización' },
     { key: 'description', label: 'Descripción' },
+    { key: 'categoryName', label: 'Categoría', class: 'text-center' },
+    { key: 'type', label: 'Tipo', class: 'text-center', pipe: new TypeLabelPipe() },
     {
       key: 'originalAmount',
       label: 'Importe original',
@@ -184,6 +225,10 @@ export class CreditCardWizard {
     switch (key) {
       case 'date':
         return dateTime(creditCard.date);
+      case 'categoryName':
+        return this.categories.name(creditCard.category);
+      case 'type':
+        return TYPE_LABELS.get(creditCard.type) ?? creditCard.type;
       case 'originalAmount':
         return creditCard.originalAmount;
       case 'amountUyu':
@@ -196,6 +241,16 @@ export class CreditCardWizard {
   }
 
   private searchValue(creditCard: CreditCard, column: SearchColumn): string {
-    return String(creditCard[column] ?? '').toLowerCase();
+    const value = String(creditCard[column] ?? '').toLowerCase();
+
+    if (column === 'category') {
+      return `${this.categories.name(creditCard.category)} ${value}`.toLowerCase();
+    }
+
+    if (column === 'type') {
+      return `${TYPE_LABELS.get(creditCard.type) ?? ''} ${value}`.toLowerCase();
+    }
+
+    return value;
   }
 }
