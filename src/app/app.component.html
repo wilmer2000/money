@@ -1,13 +1,25 @@
-<div class="flex min-h-screen max-h-screen flex-col bg-surface-muted text-primary">
+<div class="min-h-screen bg-surface-muted text-primary">
   <app-header
-    class="flex items-center bg-surface border-b border-border py-2 px-3 z-30 md:fixed md:top-0 md:inset-x-0 md:py-3 md:px-4"
+    class="fixed inset-x-0 top-0 z-50 border-b border-border bg-surface px-3 py-2 md:px-4 md:py-3"
+    [menuOpen]="sidebarOpen()"
+    (menuToggle)="toggleMenu()"
   />
 
-  <app-menu
-    class="bg-gray-950 text-gray-400 py-1 px-2 md:fixed md:top-13 md:left-0 md:w-56 md:bottom-0 md:flex md:flex-col md:justify-center md:space-y-4 md:py-8"
-  />
+  @if (sidebarOpen()) {
+    <div class="fixed inset-0 z-30 bg-black/40 md:hidden" (click)="closeMenu()"></div>
+  }
 
-  <main class="flex flex-col overflow-y-auto md:fixed md:top-13 md:left-56 md:right-0 md:bottom-0 max-h-screen p-3 md:px-4 md:py-6">
+  <aside
+    id="app-sidebar"
+    class="fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-gray-950 px-2 pb-4 pt-16 text-gray-400 transition-transform duration-200 ease-in-out md:translate-x-0"
+    [ngClass]="sidebarOpen() ? 'translate-x-0' : '-translate-x-full'"
+  >
+    <app-menu class="block" (click)="closeMenu()" />
+  </aside>
+
+  <main
+    class="flex flex-col px-3 pb-3 pt-16 md:fixed md:top-14 md:left-64 md:right-0 md:bottom-0 md:max-h-screen md:overflow-y-auto md:px-6 md:py-6"
+  >
     <router-outlet />
   </main>
 </div>
