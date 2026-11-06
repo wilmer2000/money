@@ -1,6 +1,6 @@
-<div class="flex flex-row flex-wrap gap-3 md:flex-nowrap md:gap-4">
+<div class="flex flex-row flex-wrap gap-3 md:gap-4">
   @for (filter of filters(); track filter.id) {
-    <div class="">
+    <div>
       @if (label(filter)) {
         <label [for]="filter.id" class="label">{{ label(filter) }}</label>
       }
@@ -29,6 +29,7 @@
           [value]="inputValue(filter.id)"
           (input)="setInput(filter.id, $event)"
           [attr.aria-label]="label(filter)"
+          [class]="filter.type === 'search' ? 'min-w-50' : ''"
         />
       }
     </div>
