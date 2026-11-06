@@ -22,8 +22,10 @@ import { CategoriesService } from '../../../categories/services/categories.servi
         <span class="label">Categoría</span>
         <select formControlName="category" class="select">
           <option value="">Conservar</option>
-          @for (category of categories(); track category.id) {
-            <option [value]="category.id">{{ category.name }}</option>
+          @for (option of categories(); track option.id) {
+            <option [value]="option.id">
+              {{ option.icon ? option.icon + ' ' : '' }}{{ option.label }}
+            </option>
           }
         </select>
       </label>
@@ -32,7 +34,9 @@ import { CategoriesService } from '../../../categories/services/categories.servi
         <select formControlName="type" class="select">
           <option value="">Conservar</option>
           @for (type of types; track type.id) {
-            <option [value]="type.id">{{ type.label }}</option>
+            <option [value]="type.id">
+              {{ type.icon ? type.icon + ' ' : '' }}{{ type.label }}
+            </option>
           }
         </select>
       </label>
@@ -64,7 +68,7 @@ export class BatchEdit {
   data = input<BatchEditData>();
 
   readonly types = TYPE_OPTIONS;
-  readonly categories = this.categoriesService.categories;
+  readonly categories = this.categoriesService.options;
 
   readonly form = this.formBuilder.nonNullable.group({
     concept: [''],

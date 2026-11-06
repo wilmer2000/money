@@ -47,13 +47,7 @@ export class GeneralReportGraph {
     {
       id: 'category',
       title: 'Categoría',
-      options: [
-        { id: 'all', label: 'Todas' },
-        ...this.categories.categories().map((category) => ({
-          id: category.id,
-          label: category.name,
-        })),
-      ],
+      options: [{ id: 'all', label: 'Todas' }, ...this.categories.options()],
       type: 'single',
     },
   ]);

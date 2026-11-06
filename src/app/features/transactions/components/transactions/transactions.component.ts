@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { TransactionsService } from '../../services/transactions.service';
@@ -50,24 +43,22 @@ export class Transactions {
       categoryName: this.categories.name(transaction.category),
     })),
   );
-  filtersConfig = computed<Filter[]>(() => [
+  filters = computed<Filter[]>(() => [
+    {
+      id: 'type',
+      title: 'Tipos',
+      options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
+      type: 'single',
+    },
     {
       id: 'category',
       title: 'Categoria',
       options: [
         { id: 'all', label: 'Todas' },
         { id: 'none', label: 'Vacío' },
-        ...this.categories
-          .categories()
-          .map((category) => ({ id: category.id, label: category.name })),
+        ...this.categories.options(),
       ],
       type: 'multi',
-    },
-    {
-      id: 'type',
-      title: 'Tipos',
-      options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
-      type: 'single',
     },
     { id: 'date', title: '', options: [], type: 'date-range' },
     {
@@ -82,6 +73,37 @@ export class Transactions {
       type: 'search-selection',
     },
     { id: 'search-text', options: [], type: 'search' },
+  ]);
+  columns = computed<TableColumn[]>(() => [
+    { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
+    { key: 'reference', label: 'Referencia' },
+    {
+      key: 'concept',
+      label: 'Concepto',
+    },
+    { key: 'categoryName', label: 'Categoría', class: 'text-center' },
+    { key: 'type', label: 'Tipo', class: 'text-center', pipe: new TypeLabelPipe() },
+    {
+      key: 'debit',
+      label: 'Débito',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-red-600 font-medium',
+    },
+    {
+      key: 'credit',
+      label: 'Crédito',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-text-muted font-medium',
+    },
+    {
+      key: 'balance',
+      label: 'Saldos',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-gray-600 font-semibold',
+    },
   ]);
 
   searchValue = (transaction: Record<string, any>, column: string): string => {
@@ -143,22 +165,6 @@ export class Transactions {
       .subscribe(() => this.records()?.clearSelection());
   }
 
-  private formData(transaction: Transaction): TransactionFormData & { id: string } {
-    const amount = transaction.debit || transaction.credit;
-
-    return {
-      id: transaction.id,
-      date: dateInput(transaction.date),
-      reference: transaction.reference,
-      concept: transaction.concept,
-      description: transaction.description,
-      amount: String(amount),
-      direction: transaction.debit ? 'debit' : 'credit',
-      category: transaction.category,
-      type: transaction.type,
-    };
-  }
-
   openRemove({ ids }: { ids: string[] }): void {
     const modalId = this.modal.open({
       title: 'Eliminar transacciones',
@@ -178,32 +184,19 @@ export class Transactions {
       });
   }
 
-  columns = computed<TableColumn[]>(() => [
-    { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-    { key: 'reference', label: 'Referencia' },
-    { key: 'concept', label: 'Concepto' },
-    { key: 'categoryName', label: 'Categoría' },
-    { key: 'type', label: 'Tipo', pipe: new TypeLabelPipe() },
-    {
-      key: 'debit',
-      label: 'Débito',
-      format: 'currency',
-      headClass: 'text-right',
-      class: 'whitespace-nowrap text-right text-red-600 font-medium',
-    },
-    {
-      key: 'credit',
-      label: 'Crédito',
-      format: 'currency',
-      headClass: 'text-right',
-      class: 'whitespace-nowrap text-right text-text-muted font-medium',
-    },
-    {
-      key: 'balance',
-      label: 'Saldos',
-      format: 'currency',
-      headClass: 'text-right',
-      class: 'whitespace-nowrap text-right text-gray-600 font-semibold',
-    },
-  ]);
+  private formData(transaction: Transaction): TransactionFormData & { id: string } {
+    const amount = transaction.debit || transaction.credit;
+
+    return {
+      id: transaction.id,
+      date: dateInput(transaction.date),
+      reference: transaction.reference,
+      concept: transaction.concept,
+      description: transaction.description,
+      amount: String(amount),
+      direction: transaction.debit ? 'debit' : 'credit',
+      category: transaction.category,
+      type: transaction.type,
+    };
+  }
 }

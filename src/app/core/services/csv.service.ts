@@ -28,7 +28,7 @@ export class CsvService {
               ...row,
               debit,
               credit,
-              type: debit > 0 ? Type.Expense : Type.Income,
+              type: debit < 0 ? Type.Expense : Type.Income,
             };
           });
 

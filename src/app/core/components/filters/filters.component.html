@@ -18,7 +18,7 @@
           (change)="selectOption(filter.id, $event)"
         >
           @for (opt of filter.options; track opt.id) {
-            <option [value]="opt.id">{{ opt.label }}</option>
+            <option [value]="opt.id">{{ opt.icon ? opt.icon + ' ' : '' }}{{ opt.label }}</option>
           }
         </select>
       } @else {

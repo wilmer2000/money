@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { SqlService } from '../../../core/services/sql.service';
+import { Option } from '../../../shared/constants/option.interface';
 import { Category, UNCATEGORIZED_ID } from '../interfaces/category.interface';
 import { CategoriesRepository } from '../repository/categories.repository';
 
@@ -14,6 +15,10 @@ export class CategoriesService {
   categories = this._categories.asReadonly();
   labels = computed(
     () => new Map(this._categories().map((category) => [category.id, category.name])),
+  );
+  // Single source for category menus: name plus icon.
+  options = computed<Option[]>(() =>
+    this._categories().map(({ id, name, icon }) => ({ id, label: name, icon })),
   );
 
   initLoadData(): void {

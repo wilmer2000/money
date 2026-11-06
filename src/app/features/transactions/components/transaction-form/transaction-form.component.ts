@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { filter } from 'rxjs';
@@ -40,8 +48,10 @@ import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interf
       <label class="block">
         <span class="label">Categoría</span>
         <select formControlName="category" class="select">
-          @for (category of categories(); track category.id) {
-            <option [value]="category.id">{{ category.icon }} {{ category.name }}</option>
+          @for (option of categories(); track option.id) {
+            <option [value]="option.id">
+              {{ option.icon ? option.icon + ' ' : '' }}{{ option.label }}
+            </option>
           }
         </select>
       </label>
@@ -49,7 +59,9 @@ import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interf
         <span class="label">Tipo</span>
         <select formControlName="type" class="select">
           @for (type of types; track type.id) {
-            <option [value]="type.id">{{ type.label }}</option>
+            <option [value]="type.id">
+              {{ type.icon ? type.icon + ' ' : '' }}{{ type.label }}
+            </option>
           }
         </select>
       </label>
@@ -89,7 +101,7 @@ export class TransactionForm {
   private readonly modalId = this.modalService.modal()?.id;
 
   readonly types = TYPE_OPTIONS;
-  readonly categories = this.categoriesService.categories;
+  readonly categories = this.categoriesService.options;
 
   data = input<TransactionFormData & { id?: string }>();
   readonly submitted = signal(false);
@@ -102,9 +114,9 @@ export class TransactionForm {
   readonly form = this.formBuilder.nonNullable.group({
     id: [''],
     date: [dateInput(new Date()), this.validDate],
-    reference: ['', Validators.required],
-    concept: ['', Validators.required],
-    description: ['', Validators.required],
+    reference: [''],
+    concept: [''],
+    description: [''],
     category: [UNCATEGORIZED_ID, Validators.required],
     type: [TYPE_OPTIONS[0]?.id ?? '', Validators.required],
     amount: ['', Validators.pattern(/^-?\d+(\.\d{1,2})?$/)],

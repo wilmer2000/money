@@ -10,7 +10,9 @@ import { PwaUpdate } from '../pwa-update/pwa-update.component';
   template: `
     <app-pwa-update />
 
-    <div class="flex w-full max-w-7xl mx-auto"><router-outlet /></div>
+    <div class="flex w-full max-w-7xl mx-auto">
+      <router-outlet />
+    </div>
 
     <button
       type="button"
