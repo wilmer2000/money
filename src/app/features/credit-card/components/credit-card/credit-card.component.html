@@ -3,8 +3,10 @@
   [columns]="columns()"
   [filters]="filtersConfig()"
   [rows]="rows()"
+  [editable]="true"
   [searchValue]="searchValue"
   [sortValue]="sortValue"
   [removable]="true"
+  (edit)="openEdit($event)"
   (remove)="openRemove($event)"
 />

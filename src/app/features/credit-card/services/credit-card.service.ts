@@ -1,10 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { CsvService } from '../../../core/services/csv.service';
+import { parseAmount } from '../../../core/utils/amount.util';
+import { parseDate } from '../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../shared/constants/type.constants';
 import { Type } from '../../../shared/enums/type.enum';
 import { CategoriesService } from '../../categories/services/categories.service';
 import { CreditCard } from '../interfaces/credit-card.interface';
+import { CreditCardFormData } from '../interfaces/credit-card-form-data.interface';
 import { CreditCardRepository } from '../repository/credit-card.repository';
 import {
   findCreditCardDuplicateGroups,
@@ -34,6 +37,25 @@ export class CreditCardService {
 
     this.repository.removeAll(ids);
     this._creditCards.set(this.repository.findAll());
+  }
+
+  editSelected(ids: string[], patch: Partial<CreditCard>): void {
+    this.repository.updateFields(ids, patch);
+    this._creditCards.set(this.repository.findAll());
+  }
+
+  updateCreditCard(id: string, data: CreditCardFormData): void {
+    this.editSelected([id], {
+      date: parseDate(data.date) ?? new Date(),
+      cardNumber: data.cardNumber.trim(),
+      authorizationNumber: data.authorizationNumber.trim(),
+      description: data.description.trim(),
+      originalAmount: parseAmount(data.originalAmount),
+      amountUyu: parseAmount(data.amountUyu),
+      amountUsd: parseAmount(data.amountUsd),
+      category: data.category,
+      type: data.type,
+    });
   }
 
   // Parses and filters the file without writing it; save() persists the preview.

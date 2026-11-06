@@ -13,10 +13,14 @@ import { TableColumn } from '../../../../core/components/table/table.component';
 import { RecordsTable } from '../../../../shared/components/records-table/records-table.component';
 import { ModalService } from '../../../../core/services/modal.service';
 import type { Filter } from '../../../../core/components/filters/filters.component';
-import { dateTime } from '../../../../core/utils/date.util';
+import { dateInput, dateTime } from '../../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
+import { CreditCard } from '../../interfaces/credit-card.interface';
+import { CreditCardFormData } from '../../interfaces/credit-card-form-data.interface';
+import { CreditCardForm } from '../credit-card-form/credit-card-form.component';
+import { CreditCardBatchEdit } from '../batch-edit/batch-edit.component';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
@@ -105,6 +109,36 @@ export class CreditCards {
     }
   };
 
+  openEdit({ ids }: { ids: string[] }): void {
+    const [id] = ids;
+    const creditCard =
+      ids.length === 1 ? this.creditCards().find((item) => item.id === id) : undefined;
+
+    const modalId = creditCard
+      ? this.modal.open({
+          title: 'Editar consumo',
+          type: 'info',
+          buttons: { okButton: true, closeButton: true },
+          component: CreditCardForm,
+          data: this.formData(creditCard),
+        })
+      : this.modal.open({
+          title: 'Editar consumos',
+          subtitle: `${ids.length} consumos seleccionados`,
+          type: 'info',
+          buttons: { okButton: true, closeButton: true },
+          component: CreditCardBatchEdit,
+          data: { ids },
+        });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.records()?.clearSelection());
+  }
+
   openRemove({ ids }: { ids: string[] }): void {
     const modalId = this.modal.open({
       title: 'Eliminar consumos',
@@ -122,6 +156,21 @@ export class CreditCards {
         this.creditCardService.removeSelected(ids);
         this.records()?.clearSelection();
       });
+  }
+
+  private formData(creditCard: CreditCard): CreditCardFormData & { id: string } {
+    return {
+      id: creditCard.id,
+      date: dateInput(creditCard.date),
+      cardNumber: creditCard.cardNumber,
+      authorizationNumber: creditCard.authorizationNumber,
+      description: creditCard.description,
+      originalAmount: String(creditCard.originalAmount),
+      amountUyu: String(creditCard.amountUyu),
+      amountUsd: String(creditCard.amountUsd),
+      category: creditCard.category,
+      type: creditCard.type,
+    };
   }
 
   columns = computed<TableColumn[]>(() => [

@@ -40,4 +40,22 @@ export class CreditCardRepository extends RepositoryBase<CreditCard> {
       type: row['type'] ?? '',
     };
   }
+
+  // Batch edits speak entity property names; the base writes column names, so
+  // camelCase keys are translated once here (category lives in id_category).
+  override updateFields(ids: string[], patch: Partial<CreditCard>): CreditCard[] {
+    const columns: Record<string, string> = {
+      cardNumber: 'card_number',
+      authorizationNumber: 'authorization_number',
+      originalAmount: 'original_amount',
+      amountUyu: 'amount_uyu',
+      amountUsd: 'amount_usd',
+      category: 'id_category',
+    };
+    const row = Object.fromEntries(
+      Object.entries(patch).map(([key, value]) => [columns[key] ?? key, value]),
+    );
+
+    return super.updateFields(ids, row as Partial<CreditCard>);
+  }
 }
