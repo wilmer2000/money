@@ -10,6 +10,7 @@ import { Category, UNCATEGORIZED_ID } from '../../../categories/interfaces/categ
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { TransactionsService } from '../../../transactions/services/transactions.service';
 import { CreditCardService } from '../../../credit-card/services/credit-card.service';
+import { ChangePin } from '../../../login/components/change-pin/change-pin.component';
 
 @Component({
   selector: 'app-config',
@@ -98,6 +99,16 @@ export class Config {
         this.transactionsService.initLoadData();
         this.creditCardService.initLoadData();
       });
+  }
+
+  openChangePin(): void {
+    this.modal.open({
+      title: 'Cambiar PIN',
+      subtitle: 'Primero validamos el PIN actual y después pedimos el nuevo.',
+      type: 'info',
+      buttons: { okButton: true, closeButton: true },
+      component: ChangePin,
+    });
   }
 
   confirmDelete(): void {
