@@ -11,13 +11,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
-import { EMOJI_OPTIONS } from '../../../../shared/constants/emoji-options';
+import { IconSelector } from '../../../../core/components/form/icon-selector.component';
 import { Category } from '../../interfaces/category.interface';
 import { CategoriesService } from '../../services/categories.service';
 
 @Component({
   selector: 'app-category-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, IconSelector],
   template: `
     <form class="grid grid-cols-1 gap-4" [formGroup]="form">
       <label class="block">
@@ -33,40 +33,7 @@ import { CategoriesService } from '../../services/categories.service';
           class="input"
         />
       </label>
-      <div class="block">
-        <div class="mb-1.5 flex items-center justify-between">
-          <span class="label mb-0">Icono</span>
-          <span class="text-xl">{{ form.controls.icon.value }}</span>
-        </div>
-        <input type="hidden" formControlName="icon" />
-        <div class="overflow-hidden rounded-md border border-border bg-surface">
-          <button
-            type="button"
-            class="w-full cursor-pointer border-b border-border px-3 py-2 text-left text-xs text-text-secondary hover:bg-surface-muted"
-            [class.bg-accent-100]="!form.controls.icon.value"
-            (click)="form.controls.icon.setValue('')"
-          >
-            Sin icono
-          </button>
-          <div class="max-h-64 overflow-y-auto p-1">
-            <div class="grid grid-cols-8 gap-1">
-              @for (emoji of emojiOptions; track emoji) {
-                <button
-                  type="button"
-                  class="flex aspect-square cursor-pointer items-center justify-center rounded text-xl hover:bg-surface-muted"
-                  [class.bg-accent-100]="form.controls.icon.value === emoji"
-                  [class.ring-1]="form.controls.icon.value === emoji"
-                  [class.ring-accent-500]="form.controls.icon.value === emoji"
-                  [attr.aria-pressed]="form.controls.icon.value === emoji"
-                  (click)="form.controls.icon.setValue(emoji)"
-                >
-                  {{ emoji }}
-                </button>
-              }
-            </div>
-          </div>
-        </div>
-      </div>
+      <app-icon-selector formControlName="icon" />
     </form>
   `,
   styles: `
@@ -86,7 +53,6 @@ export class CategoryForm {
 
   data = input<Category | null>(null);
   isEditing = computed(() => this.data() !== null);
-  readonly emojiOptions = EMOJI_OPTIONS;
 
   readonly form = this.formBuilder.nonNullable.group({
     name: ['', Validators.required],

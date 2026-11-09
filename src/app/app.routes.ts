@@ -11,7 +11,7 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [canAccess],
-    loadComponent: () => import('./core/components/base/base.component').then((m) => m.Base),
+    loadComponent: () => import('./core/components/layout/base/base.component').then((m) => m.Base),
     children: [
       {
         path: '',

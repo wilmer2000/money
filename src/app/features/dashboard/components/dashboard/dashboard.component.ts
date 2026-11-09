@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import type { DateRange } from '../../../../core/components/range-date/range-date.component';
-import { RangeDate } from '../../../../core/components/range-date/range-date.component';
+import type { DateRange } from '../../../../core/components/form/range-date/range-date.component';
+import { RangeDate } from '../../../../core/components/form/range-date/range-date.component';
 import { dateOnly } from '../../../../core/utils/date.util';
 import { Container } from '../../../../shared/components/container/container.component';
 import { DashboardService } from '../../services/dashboard.service';
@@ -8,6 +8,7 @@ import { BalanceWidget } from '../widgets/balance-widget.component';
 import { CardsUsdWidget } from '../widgets/cards-usd-widget.component';
 import { CardsUyuWidget } from '../widgets/cards-uyu-widget.component';
 import { ExpensesWidget } from '../widgets/expenses-widget.component';
+import { FixedPaymentsWidget } from '../widgets/fixed-payments-widget.component';
 import { IncomeWidget } from '../widgets/income-widget.component';
 import { ServicesWidget } from '../widgets/services-widget.component';
 
@@ -22,6 +23,7 @@ import { ServicesWidget } from '../widgets/services-widget.component';
     CardsUyuWidget,
     CardsUsdWidget,
     ServicesWidget,
+    FixedPaymentsWidget,
   ],
   templateUrl: './dashboard.component.html',
   styles: `

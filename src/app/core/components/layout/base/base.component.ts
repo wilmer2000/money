@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ModalService } from '../../services/modal.service';
-import { TransactionForm } from '../../../features/transactions/components/transaction-form/transaction-form.component';
-import { PwaUpdate } from '../pwa-update/pwa-update.component';
+import { ModalService } from '../../../services/modal.service';
+import { TransactionForm } from '../../../../features/transactions/components/transaction-form/transaction-form.component';
+import { PwaUpdate } from '../../pwa-update/pwa-update.component';
 
 @Component({
   selector: 'app-base',

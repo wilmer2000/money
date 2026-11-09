@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { Option } from '../../../shared/constants/option.interface';
-import type { DateRange } from '../range-date/range-date.component';
-import { RangeDate } from '../range-date/range-date.component';
+import type { DateRange } from '../form/range-date/range-date.component';
+import { RangeDate } from '../form/range-date/range-date.component';
 
 export interface Filter {
   id: string;

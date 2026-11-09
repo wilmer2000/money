@@ -153,7 +153,7 @@ openEdit({ ids }: { ids: string[] }): void {
 - **`src/app/app.routes.ts`** — add `{ path: 'reports', loadComponent: () => Reports }` before the `**` wildcard redirect.
 - **`src/app/app.config.ts`** — no change if the service is `providedIn: 'root'` (verify decorator).
 - **`package.json`** — add `chart.js` (`^4`) plus `@types/chart.js`.
-- **Menu** (`src/app/core/components/menu/menu.component.ts`) — add `<a ... routerLink="/reports">Reports</a>` in the `<nav>` template and `reports` in the `MenuEntry` union.
+- **Menu** (`app/core/components/layout/menu`) — add `<a ... routerLink="/reports">Reports</a>` in the `<nav>` template and `reports` in the `MenuEntry` union.
 
 ### New component
 
