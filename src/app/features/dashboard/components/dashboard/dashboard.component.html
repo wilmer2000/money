@@ -7,22 +7,10 @@
     />
   </div>
   <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-    @for (card of cards(); track card.title) {
-      <div class="card flex flex-col gap-2 p-3 md:p-6">
-        <span class="text-sm font-medium text-text-muted uppercase tracking-wider">
-          {{ card.title }}
-        </span>
-        <span class="text-2xl font-semibold" [class]="card.class">
-          @if (card.code === 'UYU') {
-            {{ uyu(card.value) }}
-          } @else if (card.code === 'USD') {
-            {{ card.value | currency: 'USD' }}
-          } @else {
-            {{ card.value | currency }}
-          }
-        </span>
-        <p class="text-sm text-text-muted">{{ card.description }}</p>
-      </div>
-    }
+    <app-income-widget />
+    <app-expenses-widget />
+    <app-balance-widget />
+    <app-cards-uyu-widget />
+    <app-cards-usd-widget />
   </div>
 </app-container>

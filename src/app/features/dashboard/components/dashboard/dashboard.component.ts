@@ -1,14 +1,26 @@
-import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import type { DateRange } from '../../../../core/components/range-date/range-date.component';
 import { RangeDate } from '../../../../core/components/range-date/range-date.component';
 import { dateOnly } from '../../../../core/utils/date.util';
 import { Container } from '../../../../shared/components/container/container.component';
 import { DashboardService } from '../../services/dashboard.service';
+import { BalanceWidget } from '../widgets/balance-widget.component';
+import { CardsUsdWidget } from '../widgets/cards-usd-widget.component';
+import { CardsUyuWidget } from '../widgets/cards-uyu-widget.component';
+import { ExpensesWidget } from '../widgets/expenses-widget.component';
+import { IncomeWidget } from '../widgets/income-widget.component';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CurrencyPipe, Container, RangeDate],
+  imports: [
+    Container,
+    RangeDate,
+    IncomeWidget,
+    ExpensesWidget,
+    BalanceWidget,
+    CardsUyuWidget,
+    CardsUsdWidget,
+  ],
   templateUrl: './dashboard.component.html',
   styles: `
     :host {
@@ -41,47 +53,4 @@ export class Dashboard {
   setRange(range: DateRange): void {
     this.dashboardService.range.set(range);
   }
-
-  // Uruguay-style grouping: $1.234.567
-  uyu(value: number): string {
-    return '$' + new Intl.NumberFormat('es-UY', { maximumFractionDigits: 0 }).format(value);
-  }
-
-  cards = computed(() => [
-    {
-      title: 'Ingresos',
-      value: this.dashboardService.income(),
-      description: 'Total acreditado',
-      class: 'text-green-600',
-      code: '',
-    },
-    {
-      title: 'Egresos',
-      value: this.dashboardService.expenses(),
-      description: 'Total debitado',
-      class: 'text-red-600',
-      code: '',
-    },
-    {
-      title: 'Balance',
-      value: this.dashboardService.balance(),
-      description: 'Ingresos menos egresos',
-      class: this.dashboardService.balance() < 0 ? 'text-red-600' : 'text-primary',
-      code: '',
-    },
-    {
-      title: 'Cards UYU',
-      value: this.dashboardService.cardsUyu(),
-      description: 'Total uruguai card',
-      class: 'text-primary',
-      code: 'UYU',
-    },
-    {
-      title: 'Cards USD',
-      value: this.dashboardService.cardsUsd(),
-      description: 'Total us card',
-      class: 'text-primary',
-      code: 'USD',
-    },
-  ]);
 }
