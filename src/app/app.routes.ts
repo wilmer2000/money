@@ -1,12 +1,16 @@
-import type { CanDeactivateFn } from '@angular/router';
 import { Routes } from '@angular/router';
-import type { Uploader } from './features/uploader/components/uploader/uploader.component';
-
-const canLeaveUpload: CanDeactivateFn<Uploader> = (component) => component.canDeactivate();
+import { canAccess } from './features/login/guards/can-access.guard';
+import { canLeaveUpload } from './features/uploader/guards/can-leave-upload.guard';
 
 export const routes: Routes = [
   {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/login/components/login/login.component').then((m) => m.Login),
+  },
+  {
     path: '',
+    canActivate: [canAccess],
     loadComponent: () => import('./core/components/base/base.component').then((m) => m.Base),
     children: [
       {
@@ -54,5 +58,10 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
     ],
+  },
+  {
+    path: '**',
+    redirectTo: '',
+    pathMatch: 'full',
   },
 ];
