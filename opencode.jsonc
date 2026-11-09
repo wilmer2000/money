@@ -55,11 +55,6 @@
     },
     {
       "action": "shell",
-      "resource": "git push --force*",
-      "effect": "deny"
-    },
-    {
-      "action": "shell",
       "resource": "npm publish*",
       "effect": "deny"
     },
@@ -120,16 +115,6 @@
       "permissions": [
         {
           "action": "edit",
-          "resource": "*",
-          "effect": "deny"
-        },
-        {
-          "action": "write",
-          "resource": "*",
-          "effect": "deny"
-        },
-        {
-          "action": "patch",
           "resource": "*",
           "effect": "deny"
         }
