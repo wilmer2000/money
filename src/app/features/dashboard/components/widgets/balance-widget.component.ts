@@ -1,5 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { DashboardService } from '../../services/dashboard.service';
 import { WidgetBase } from './widget-base.component';
 
 @Component({
@@ -27,6 +28,8 @@ import { WidgetBase } from './widget-base.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BalanceWidget extends WidgetBase {
+  protected readonly dashboard = inject(DashboardService);
+
   readonly title = 'Balance';
   readonly description = 'Ingresos menos egresos';
 }
