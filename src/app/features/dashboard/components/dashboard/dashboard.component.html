@@ -6,11 +6,14 @@
       (rangeChange)="setRange($event)"
     />
   </div>
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-    <app-income-widget />
-    <app-expenses-widget />
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+    <app-income-widget class="col-span-1" />
+    <app-expenses-widget class="col-span-1" />
+    <app-services-widget class="col-span-3" />
     <app-balance-widget />
     <app-cards-uyu-widget />
     <app-cards-usd-widget />
+  </div>
+  <div class="grid grid-cols-1">
   </div>
 </app-container>

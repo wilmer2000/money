@@ -9,6 +9,7 @@ import { CardsUsdWidget } from '../widgets/cards-usd-widget.component';
 import { CardsUyuWidget } from '../widgets/cards-uyu-widget.component';
 import { ExpensesWidget } from '../widgets/expenses-widget.component';
 import { IncomeWidget } from '../widgets/income-widget.component';
+import { ServicesWidget } from '../widgets/services-widget.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,6 +21,7 @@ import { IncomeWidget } from '../widgets/income-widget.component';
     BalanceWidget,
     CardsUyuWidget,
     CardsUsdWidget,
+    ServicesWidget,
   ],
   templateUrl: './dashboard.component.html',
   styles: `
