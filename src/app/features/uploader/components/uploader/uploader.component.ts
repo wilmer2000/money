@@ -4,13 +4,16 @@ import { Container } from '../../../../shared/components/container/container.com
 import { ModalService } from '../../../../core/services/modal.service';
 import { TransactionsService } from '../../../transactions/services/transactions.service';
 import { CreditCardService } from '../../../credit-card/services/credit-card.service';
+import { PaymentService } from '../../../payments/services/payments.service';
 import type { Transaction } from '../../../transactions/interfaces/transaction.interface';
 import type { CreditCard } from '../../../credit-card/interfaces/credit-card.interface';
+import type { Payment } from '../../../payments/interfaces/payment.interface';
 import { TransactionsWizard } from '../transactions-wizard/transactions-wizard.component';
 import { CreditCardWizard } from '../credit-card-wizard/credit-card-wizard.component';
+import { PaymentsWizard } from '../payments-wizard/payments-wizard.component';
 import { UploaderItem } from '../uploader-item/uploader-item.component';
 
-type UploadStep = 'select' | 'transactions' | 'credit-card';
+type UploadStep = 'select' | 'transactions' | 'credit-card' | 'payments';
 
 @Component({
   selector: 'app-uploader',
@@ -21,16 +24,18 @@ type UploadStep = 'select' | 'transactions' | 'credit-card';
       width: 100%;
     }
   `,
-  imports: [Container, TransactionsWizard, CreditCardWizard, UploaderItem],
+  imports: [Container, TransactionsWizard, CreditCardWizard, PaymentsWizard, UploaderItem],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Uploader {
   private readonly transactionsService = inject(TransactionsService);
   private readonly creditCardService = inject(CreditCardService);
+  private readonly paymentService = inject(PaymentService);
   private readonly modal = inject(ModalService);
 
   private pendingTransactions: Transaction[] = [];
   private pendingCreditCards: CreditCard[] = [];
+  private pendingPayments: Payment[] = [];
 
   step = signal<UploadStep>('select');
   pendingRows = signal(0);
@@ -42,6 +47,8 @@ export class Uploader {
         return this.transactionsService.duplicates().length;
       case 'credit-card':
         return this.creditCardService.duplicates().length;
+      case 'payments':
+        return this.paymentService.duplicates().length;
       default:
         return 0;
     }
@@ -62,8 +69,20 @@ export class Uploader {
       this.transactionsService.preview(file).subscribe((rows) => {
         this.pendingTransactions = rows;
         this.pendingCreditCards = [];
+        this.pendingPayments = [];
         this.pendingRows.set(rows.length);
         this.step.set('transactions');
+      });
+      return;
+    }
+
+    if (step === 'payments') {
+      this.paymentService.preview(file).subscribe((rows) => {
+        this.pendingPayments = rows;
+        this.pendingTransactions = [];
+        this.pendingCreditCards = [];
+        this.pendingRows.set(rows.length);
+        this.step.set('payments');
       });
       return;
     }
@@ -71,6 +90,7 @@ export class Uploader {
     this.creditCardService.preview(file).subscribe((rows) => {
       this.pendingCreditCards = rows;
       this.pendingTransactions = [];
+      this.pendingPayments = [];
       this.pendingRows.set(rows.length);
       this.step.set('credit-card');
     });
@@ -90,6 +110,9 @@ export class Uploader {
       } else if (this.step() === 'credit-card') {
         await this.creditCardService.save(this.pendingCreditCards);
         this.pendingCreditCards = [];
+      } else if (this.step() === 'payments') {
+        await this.paymentService.save(this.pendingPayments);
+        this.pendingPayments = [];
       }
 
       this.pendingRows.set(0);
@@ -101,6 +124,7 @@ export class Uploader {
   back(): void {
     this.pendingTransactions = [];
     this.pendingCreditCards = [];
+    this.pendingPayments = [];
     this.pendingRows.set(0);
     this.step.set('select');
   }

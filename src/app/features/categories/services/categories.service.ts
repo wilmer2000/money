@@ -48,6 +48,10 @@ export class CategoriesService {
       UNCATEGORIZED_ID,
       id,
     ]);
+    this.sqlite.run('UPDATE payments SET id_category = ? WHERE id_category = ?;', [
+      UNCATEGORIZED_ID,
+      id,
+    ]);
     this.repository.remove(id);
     this.initLoadData();
   }

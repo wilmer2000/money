@@ -10,6 +10,7 @@ import { Category, UNCATEGORIZED_ID } from '../../../categories/interfaces/categ
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { TransactionsService } from '../../../transactions/services/transactions.service';
 import { CreditCardService } from '../../../credit-card/services/credit-card.service';
+import { PaymentService } from '../../../payments/services/payments.service';
 import { ChangePin } from '../../../login/components/change-pin/change-pin.component';
 
 @Component({
@@ -31,6 +32,7 @@ export class Config {
   private readonly categoriesService = inject(CategoriesService);
   private readonly transactionsService = inject(TransactionsService);
   private readonly creditCardService = inject(CreditCardService);
+  private readonly paymentService = inject(PaymentService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly categories = this.categoriesService.categories;
@@ -83,7 +85,7 @@ export class Config {
   confirmRemoveCategory(category: Category): void {
     const modalId = this.modal.open({
       title: 'Eliminar categoría',
-      subtitle: `"${category.name}" se eliminará y sus transacciones y consumos de tarjeta pasarán a "Sin categoría".`,
+      subtitle: `"${category.name}" se eliminará y sus transacciones, consumos de tarjeta y pagos pasarán a "Sin categoría".`,
       type: 'warning',
       buttons: { okButton: true, closeButton: true },
       okLabel: 'Eliminar',
@@ -98,6 +100,7 @@ export class Config {
         this.categoriesService.remove(category.id);
         this.transactionsService.initLoadData();
         this.creditCardService.initLoadData();
+        this.paymentService.initLoadData();
       });
   }
 

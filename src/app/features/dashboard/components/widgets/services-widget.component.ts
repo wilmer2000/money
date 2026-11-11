@@ -25,9 +25,9 @@ import { WidgetBase } from './widget-base.component';
           ✏️
         </button>
       </div>
-      <div class="grid grid-cols-4 gap-2">
+      <div class="grid grid-cols-4 gap-4">
         @for (service of services(); track service.id) {
-          <div class="flex items-center gap-3 h-full p-3">
+          <div class="flex items-center gap-3 h-full">
             <span aria-hidden="true" class="text-xl">{{ service.icon }}</span>
             <div class="flex flex-col">
               <span class="text-sm text-text-muted">{{ service.name }}</span>

@@ -135,6 +135,7 @@ export class SqlService {
 
     this.db.run('DROP TABLE IF EXISTS transactions;');
     this.db.run('DROP TABLE IF EXISTS credit_card;');
+    this.db.run('DROP TABLE IF EXISTS payments;');
     this.db.run('DROP TABLE IF EXISTS categories;');
     this.createTables();
 
@@ -199,11 +200,34 @@ export class SqlService {
       );
     `);
 
+    this.createPaymentsTable();
+
     this.migrateTransactions();
     this.migrateCreditCards();
+    this.migratePayments();
     this.migrateCategories();
     this.seedCategories();
     this.backfillTransactionCategories();
+  }
+
+  private createPaymentsTable(): void {
+    if (!this.db) return;
+
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS payments (
+        id TEXT PRIMARY KEY,
+        date INTEGER NOT NULL,
+        transaction_type TEXT NOT NULL DEFAULT '',
+        reference_number TEXT NOT NULL DEFAULT '',
+        concept TEXT NOT NULL DEFAULT '',
+        id_category TEXT REFERENCES categories(id),
+        type TEXT NOT NULL DEFAULT '',
+        origin TEXT NOT NULL DEFAULT '',
+        destination TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT '',
+        amount TEXT NOT NULL DEFAULT ''
+      );
+    `);
   }
 
   // Databases created before the category/type columns existed get them added
@@ -243,6 +267,43 @@ export class SqlService {
     for (const [name, definition] of Object.entries(additions)) {
       if (!columns.has(name)) {
         this.db.run(`ALTER TABLE credit_card ADD COLUMN \`${name}\` ${definition};`);
+      }
+    }
+  }
+
+  // amount moved from REAL to TEXT: rebuild the table so the raw CSV string is
+  // stored as-is instead of being coerced to a number. Rebuilt tables already
+  // carry the category/type columns; older ones get them added in place.
+  private migratePayments(): void {
+    if (!this.db) return;
+
+    const amount = this.select<{ name: string; type: string }>('PRAGMA table_info(payments);').find(
+      (column) => column.name === 'amount',
+    );
+
+    if (amount && amount.type.toUpperCase() !== 'TEXT') {
+      this.db.run('ALTER TABLE payments RENAME TO payments_old;');
+      this.createPaymentsTable();
+      this.db.run(`
+        INSERT INTO payments (id, date, transaction_type, reference_number, concept, origin, destination, status, amount)
+        SELECT id, date, transaction_type, reference_number, concept, origin, destination, status, CAST(amount AS TEXT)
+        FROM payments_old;
+      `);
+      this.db.run('DROP TABLE payments_old;');
+      return;
+    }
+
+    const columns = new Set(
+      this.select<{ name: string }>('PRAGMA table_info(payments);').map((row) => row.name),
+    );
+    const additions: Record<string, string> = {
+      id_category: 'TEXT REFERENCES categories(id)',
+      type: "TEXT NOT NULL DEFAULT ''",
+    };
+
+    for (const [name, definition] of Object.entries(additions)) {
+      if (!columns.has(name)) {
+        this.db.run(`ALTER TABLE payments ADD COLUMN \`${name}\` ${definition};`);
       }
     }
   }

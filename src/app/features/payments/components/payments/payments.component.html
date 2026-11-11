@@ -1,0 +1,12 @@
+<app-records-table
+  title="Pagos"
+  [columns]="columns()"
+  [filters]="filters()"
+  [rows]="rows()"
+  [editable]="true"
+  [removable]="true"
+  [searchValue]="searchValue"
+  [sortValue]="sortValue"
+  (edit)="openEdit($event)"
+  (remove)="openRemove($event)"
+/>

@@ -21,7 +21,7 @@ export function duplicateKey(transaction: Transaction): string {
 
   return [
     day,
-    normalizeReference(transaction.reference),
+    normalizeReference(transaction.concept),
     amountKey(transaction.debit),
     amountKey(transaction.credit),
     amountKey(transaction.balance),
