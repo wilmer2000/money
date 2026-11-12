@@ -1,28 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ModalService } from '../../../services/modal.service';
 import { TransactionForm } from '../../../../features/transactions/components/transaction-form/transaction-form.component';
-import { PwaUpdate } from '../../pwa-update/pwa-update.component';
+import { Header } from '../header/header.component';
+import { Menu } from '../menu/menu.component';
 
 @Component({
   selector: 'app-base',
-  imports: [RouterOutlet, PwaUpdate],
-  template: `
-    <app-pwa-update />
-
-    <div class="flex w-full max-w-7xl mx-auto">
-      <router-outlet />
-    </div>
-
-    <button
-      type="button"
-      aria-label="Nueva transacción"
-      class="fixed bottom-6 right-6 z-50 flex w-14 h-14 justify-center items-center rounded-full bg-accent-600 hover:bg-accent-700 text-white text-2xl shadow-lg cursor-pointer"
-      (click)="openAdd()"
-    >
-      +
-    </button>
-  `,
+  imports: [RouterOutlet, Header, Menu],
+  templateUrl: './base.component.html',
   styles: `
     :host {
       display: block;
@@ -33,6 +19,16 @@ import { PwaUpdate } from '../../pwa-update/pwa-update.component';
 })
 export class Base {
   private readonly modal = inject(ModalService);
+
+  sidebarOpen = signal(false);
+
+  toggleMenu(): void {
+    this.sidebarOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    this.sidebarOpen.set(false);
+  }
 
   openAdd(): void {
     this.modal.open({

@@ -1,25 +1,17 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { NgClass } from '@angular/common';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Header } from './core/components/layout/header/header.component';
-import { Menu } from './core/components/layout/menu/menu.component';
 import { Modal } from './core/components/modal/modal.component';
+import { PwaUpdate } from './core/components/pwa-update/pwa-update.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header, Menu, Modal, NgClass],
-  templateUrl: './app.component.html',
+  imports: [RouterOutlet, Modal, PwaUpdate],
+  template: `
+    <app-pwa-update />
+    <router-outlet />
+    <app-modal />
+  `,
   styles: [':host { display: block; width: 100%; }'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {
-  readonly sidebarOpen = signal(false);
-
-  toggleMenu(): void {
-    this.sidebarOpen.update((open) => !open);
-  }
-
-  closeMenu(): void {
-    this.sidebarOpen.set(false);
-  }
-}
+export class App {}
