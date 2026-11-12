@@ -10,8 +10,7 @@ import { Chart } from '../../../../../core/components/chart/chart.component';
 import { GeneralReportService } from '../../../services/general-report.service';
 import { AmountField, GroupBy } from '../../../../../shared/types/common.type';
 import { Filters } from '../../../../../core/components/filters/filters.component';
-import type { Filter } from '../../../../../core/components/filters/filters.component';
-import { CategoriesService } from '../../../../categories/services/categories.service';
+import { transactionFilters } from '../../../../transactions/filters/transactions.filter';
 
 @Component({
   selector: 'app-general-report-graph',
@@ -27,30 +26,13 @@ import { CategoriesService } from '../../../../categories/services/categories.se
 })
 export class GeneralReportGraph {
   private readonly generalReportService = inject(GeneralReportService);
-  private readonly categories = inject(CategoriesService);
+
+  readonly data = this.generalReportService.data;
 
   groupBy = signal<GroupBy>('month');
   field = signal<AmountField>('debit');
   category = signal('');
-  readonly data = this.generalReportService.data;
-
-  readonly filtersConfig = computed<Filter[]>(() => [
-    {
-      id: 'field',
-      title: 'Monto',
-      options: [
-        { id: 'debit', label: 'Débito' },
-        { id: 'credit', label: 'Crédito' },
-      ],
-      type: 'single',
-    },
-    {
-      id: 'category',
-      title: 'Categoría',
-      options: [{ id: 'all', label: 'Todas' }, ...this.categories.options()],
-      type: 'single',
-    },
-  ]);
+  filters = transactionFilters();
 
   // Average of the visible bars, ignoring empty periods.
   readonly average = computed(() => {

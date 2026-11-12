@@ -12,7 +12,6 @@ import { TransactionsService } from '../../services/transactions.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { RecordsTable } from '../../../../shared/components/records-table/records-table.component';
 import { ModalService } from '../../../../core/services/modal.service';
-import type { Filter } from '../../../../core/components/filters/filters.component';
 import { BatchEdit } from '../batch-edit/batch-edit.component';
 import { TransactionForm } from '../transaction-form/transaction-form.component';
 import { Transaction } from '../../interfaces/transaction.interface';
@@ -21,6 +20,7 @@ import { dateInput, dateTime } from '../../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
+import { transactionFilters } from '../../filters/transactions.filter';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
@@ -50,37 +50,7 @@ export class Transactions {
       categoryName: this.categories.name(transaction.category),
     })),
   );
-  filters = computed<Filter[]>(() => [
-    {
-      id: 'type',
-      title: 'Tipos',
-      options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
-      type: 'single',
-    },
-    {
-      id: 'category',
-      title: 'Categoria',
-      options: [
-        { id: 'all', label: 'Todas' },
-        { id: 'none', label: 'Vacío' },
-        ...this.categories.options(),
-      ],
-      type: 'multi',
-    },
-    { id: 'date', title: '', options: [], type: 'date-range' },
-    {
-      id: 'search-column',
-      options: [
-        { id: 'concept', label: 'Concepto' },
-        { id: 'reference', label: 'Referencia' },
-        { id: 'description', label: 'Descripción' },
-        { id: 'category', label: 'Categoría' },
-        { id: 'type', label: 'Tipo' },
-      ],
-      type: 'search-selection',
-    },
-    { id: 'search-text', options: [], type: 'search' },
-  ]);
+  filters = transactionFilters();
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     { key: 'reference', label: 'Referencia' },

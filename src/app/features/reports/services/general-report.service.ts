@@ -1,7 +1,7 @@
 import { inject, Injectable, signal, Signal } from '@angular/core';
 import { ChartData } from '../../../core/components/chart/chart-data.interface';
-import { GeneralReportRepository } from '../repository/general-report.repository';
 import { AmountField, GroupBy } from '../../../shared/types/common.type';
+import { TransactionsService } from '../../transactions/services/transactions.service';
 
 const MONTH = new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric' });
 const COLORS: Record<AmountField, string> = {
@@ -23,23 +23,12 @@ function labelFor(period: string, groupBy: GroupBy): string {
   providedIn: 'root',
 })
 export class GeneralReportService {
-  private readonly repository = inject(GeneralReportRepository);
+  private readonly transactionService = inject(TransactionsService);
 
   private _data = signal<ChartData[]>([]);
 
   data: Signal<ChartData[]> = this._data.asReadonly();
 
   getData(groupBy: GroupBy, field: AmountField = 'debit', category = ''): void {
-    const rows = this.repository.totals(groupBy, field, category);
-
-    this._data.set(
-      rows
-        .filter((row) => row.period)
-        .map((row) => ({
-          label: labelFor(row.period, groupBy),
-          color: COLORS[field],
-          value: Math.round(Math.abs(row.amount) * 100) / 100,
-        })),
-    );
   }
 }
