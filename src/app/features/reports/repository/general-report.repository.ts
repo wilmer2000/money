@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
-import { RepositoryBase } from '../../../core/repository/repository.base';
+import { inject, Injectable } from '@angular/core';
 import { SqlService } from '../../../core/services/sql.service';
+
 export type GroupBy = 'month' | 'year';
 export type AmountField = 'debit' | 'credit';
 export interface ReportTotals {
@@ -10,18 +10,8 @@ export interface ReportTotals {
 @Injectable({
   providedIn: 'root',
 })
-export class GeneralReportRepository extends RepositoryBase<ReportTotals> {
-  protected table = 'transactions';
-  protected defaultOrder = 'date DESC';
-  protected idColumn = 'id';
-
-  toRow(entity: ReportTotals): Record<string, unknown> {
-    return { period: entity.period, amount: entity.amount };
-  }
-
-  fromRow(row: Record<string, any>): ReportTotals {
-    return { period: row.period as string, amount: Number(row.amount) };
-  }
+export class GeneralReportRepository {
+  private readonly sqlService = inject(SqlService);
 
   totals(groupBy: GroupBy, field: AmountField, category = ''): ReportTotals[] {
     const now = new Date();
@@ -56,7 +46,7 @@ export class GeneralReportRepository extends RepositoryBase<ReportTotals> {
     // --- 3. Query -----------------------------------------------------------
     // SUM(field) se elige dinámicamente; field está restringido por tipo
     // ('debit' | 'credit'), por lo que es seguro interpolarlo.
-    const rows = this.sqlite.query<{ period: string; amount: number }>(
+    const rows = this.sqlService.query<{ period: string; amount: number }>(
       `SELECT strftime(?, ${dateIso}) AS period,
             SUM(${field}) AS amount
      FROM transactions
