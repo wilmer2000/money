@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { TransactionsService } from '../../services/transactions.service';
@@ -185,16 +192,15 @@ export class Transactions {
   }
 
   private formData(transaction: Transaction): TransactionFormData & { id: string } {
-    const amount = transaction.debit || transaction.credit;
-
     return {
       id: transaction.id,
       date: dateInput(transaction.date),
       reference: transaction.reference,
       concept: transaction.concept,
       description: transaction.description,
-      amount: String(amount),
-      direction: transaction.debit ? 'debit' : 'credit',
+      debit: String(transaction.debit),
+      credit: String(transaction.credit),
+      balance: String(transaction.balance),
       category: transaction.category,
       type: transaction.type,
     };

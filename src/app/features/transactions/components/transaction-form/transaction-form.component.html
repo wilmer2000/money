@@ -1,0 +1,60 @@
+<form class="flex flex-col gap-4" [formGroup]="form">
+  <label>
+    <span class="label">Fecha</span>
+    <input type="text" formControlName="date" placeholder="dd/mm/yyyy" class="input" />
+  </label>
+  <label>
+    <span class="label">Concepto</span>
+    <input
+      type="text"
+      formControlName="concept"
+      placeholder="Pago de visa 1234"
+      class="input"
+    />
+  </label>
+  <label>
+    <span class="label">Referencia</span>
+    <input type="text" formControlName="reference" placeholder="1234" class="input" />
+  </label>
+  <label>
+    <span class="label">Descripción</span>
+    <input type="text" formControlName="description" placeholder="Pago de visa" class="input" />
+  </label>
+  <label>
+    <span class="label">Categoría</span>
+    <select formControlName="category" class="select">
+      @for (option of categories(); track option.id) {
+        <option [value]="option.id">
+          {{ option.icon ? option.icon + ' ' : '' }}{{ option.label }}
+        </option>
+      }
+    </select>
+  </label>
+  <label>
+    <span class="label">Tipo</span>
+    <select formControlName="type" class="select">
+      @for (type of types; track type.id) {
+        <option [value]="type.id">
+          {{ type.icon ? type.icon + ' ' : '' }}{{ type.label }}
+        </option>
+      }
+    </select>
+  </label>
+  <label>
+    <span class="label">Débito</span>
+    <input type="text" formControlName="debit" placeholder="0" class="input" />
+  </label>
+  <label>
+    <span class="label">Crédito</span>
+    <input type="text" formControlName="credit" placeholder="0" class="input" />
+  </label>
+  <label>
+    <span class="label">Saldo</span>
+    <input type="text" formControlName="balance" placeholder="0" class="input" />
+  </label>
+  @if (submitted() && form.invalid) {
+    <p class="text-sm text-center text-red-600">
+      Completa los datos obligatorios.
+    </p>
+  }
+</form>

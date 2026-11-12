@@ -40,18 +40,14 @@ export class TransactionsService {
   }
 
   private toEntity(data: TransactionFormData): Omit<Transaction, 'id'> {
-    const amount = parseAmount(data.amount);
-    const debit = data.direction === 'credit' ? 0 : amount;
-    const credit = data.direction === 'credit' ? amount : 0;
-
     return {
       date: parseDate(data.date) ?? new Date(),
       reference: data.reference.trim(),
       concept: data.concept.trim(),
       description: data.description.trim(),
-      debit,
-      credit,
-      balance: debit - credit,
+      debit: parseAmount(data.debit),
+      credit: parseAmount(data.credit),
+      balance: parseAmount(data.balance),
       category: data.category,
       type: data.type,
     };

@@ -12,43 +12,7 @@ import { CategoriesService } from '../../../categories/services/categories.servi
 @Component({
   selector: 'app-batch-edit',
   imports: [ReactiveFormsModule],
-  template: `
-    <form class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="form">
-      <label class="block">
-        <span class="label">Concepto</span>
-        <input type="text" formControlName="concept" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Categoría</span>
-        <select formControlName="category" class="select">
-          <option value="">Conservar</option>
-          @for (option of categories(); track option.id) {
-            <option [value]="option.id">
-              {{ option.icon ? option.icon + ' ' : '' }}{{ option.label }}
-            </option>
-          }
-        </select>
-      </label>
-      <label class="block">
-        <span class="label">Tipo</span>
-        <select formControlName="type" class="select">
-          <option value="">Conservar</option>
-          @for (type of types; track type.id) {
-            <option [value]="type.id">
-              {{ type.icon ? type.icon + ' ' : '' }}{{ type.label }}
-            </option>
-          }
-        </select>
-      </label>
-      <label class="block">
-        <span class="label">Descripción</span>
-        <input type="text" formControlName="description" class="input" />
-      </label>
-      <p class="sm:col-span-2 text-sm text-text-muted">
-        Los campos vacíos conservan el valor actual.
-      </p>
-    </form>
-  `,
+  templateUrl: './batch-edit.component.html',
   styles: `
     :host {
       display: block;
