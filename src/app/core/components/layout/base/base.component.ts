@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ModalService } from '../../../services/modal.service';
-import { TransactionForm } from '../../../../features/transactions/components/transaction-form/transaction-form.component';
+import { CreateTransactionForm } from '../../../../features/transactions/components/create-transaction-form/create-transaction-form.component';
 import { Header } from '../header/header.component';
 import { Menu } from '../menu/menu.component';
 
@@ -33,10 +33,10 @@ export class Base {
   openAdd(): void {
     this.modal.open({
       title: 'Nueva transacción',
-      subtitle: 'Completa todos los campos',
+      subtitle: 'Importe, tipo y fecha',
       type: 'info',
       buttons: { okButton: true, closeButton: true },
-      component: TransactionForm,
+      component: CreateTransactionForm,
     });
   }
 }

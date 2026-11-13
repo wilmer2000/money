@@ -43,14 +43,12 @@ const NUMBER = new Intl.NumberFormat('en-US');
 export class Chart implements OnDestroy {
   type = input.required<ChartType>();
   data = input.required<ChartData[]>();
-  // `grouped` draws one dataset per series without stacking their scales.
   stacked = input<false | true | 'grouped'>(false);
   title = input<string>();
   colors = input<{
     palette: 'auto' | 'default';
   }>();
   legend = input<'show' | 'hide'>();
-  // Horizontal dashed reference line over the bars; undefined hides it.
   average = input<number>();
   axis = input<{
     title: string;
