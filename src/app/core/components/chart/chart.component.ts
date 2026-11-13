@@ -90,6 +90,7 @@ export class Chart implements OnDestroy {
     const labels: string[] = [];
     const seenLabels = new Set<string>();
     const seriesValues = new Map<string, Map<string, number>>();
+    const seriesTooltips = new Map<string, Map<string, number>>();
     const seriesStyles = new Map<string, { color: string; dashed: boolean }>();
     const datasets: ChartDataset[] = [];
 
@@ -104,6 +105,7 @@ export class Chart implements OnDestroy {
 
         if (!seriesValues.has(series)) {
           seriesValues.set(series, new Map());
+          seriesTooltips.set(series, new Map());
           seriesStyles.set(series, {
             color: item.color,
             dashed: item.dashed === true,
@@ -113,6 +115,12 @@ export class Chart implements OnDestroy {
         if (item.value !== null) {
           const values = seriesValues.get(series)!;
           values.set(item.label, (values.get(item.label) ?? 0) + item.value);
+
+          const tooltips = seriesTooltips.get(series)!;
+          tooltips.set(
+            item.label,
+            (tooltips.get(item.label) ?? 0) + (item.tooltipValue ?? item.value),
+          );
         }
       }
 
@@ -152,6 +160,7 @@ export class Chart implements OnDestroy {
         pointHoverRadius: 5,
         borderWidth: 2,
         borderRadius: 4,
+        maxBarThickness: type === 'bar' ? 10 : undefined,
         tension: 0.25,
         spanGaps: false,
       } as ChartDataset);
@@ -224,12 +233,15 @@ export class Chart implements OnDestroy {
             callbacks: {
               label: (context: TooltipItem<'bar' | 'line'>) => {
                 const parsed = context.parsed;
-                const value = (typeof parsed === 'number' ? parsed : parsed.y) ?? 0;
-                const text = formatTooltip(value);
+                const plotted = (typeof parsed === 'number' ? parsed : parsed.y) ?? 0;
+                const series = context.dataset.label;
+                const raw =
+                  isMultiSeries && series
+                    ? seriesTooltips.get(series)?.get(context.label ?? '')
+                    : undefined;
+                const text = formatTooltip(raw ?? plotted);
 
-                return datasets.length > 1 && context.dataset.label
-                  ? `${context.dataset.label}: ${text}`
-                  : text;
+                return datasets.length > 1 && series ? `${series}: ${text}` : text;
               },
               ...(isStacked
                 ? {

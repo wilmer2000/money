@@ -6,7 +6,11 @@
       }
 
       @if (filter.type === 'date-range') {
-        <app-range-date [showClean]="false" (rangeChange)="setRange(filter.id, $event)" />
+        <app-range-date
+          [showClean]="false"
+          [initial]="rangeValue(filter.id)"
+          (rangeChange)="setRange(filter.id, $event)"
+        />
       } @else if (
         filter.type === 'multi' || filter.type === 'single' || filter.type === 'search-selection'
       ) {

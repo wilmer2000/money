@@ -1,38 +1,11 @@
 <div class="flex flex-col gap-4">
-  <div class="flex justify-between items-end gap-4">
-
-    <app-filters [filters]="filters()" (selectionChange)="setFilters($event)" />
-
-    <div class="flex gap-4" role="group" aria-label="Agrupar por">
-      <button
-        type="button"
-        class="btn btn-sm"
-        [class.btn-primary]="groupBy() === 'month'"
-        [class.btn-secondary]="groupBy() !== 'month'"
-        [attr.aria-pressed]="groupBy() === 'month'"
-        (click)="groupBy.set('month')"
-      >
-        Por mes
-      </button>
-      <button
-        type="button"
-        class="btn btn-sm"
-        [class.btn-primary]="groupBy() === 'year'"
-        [class.btn-secondary]="groupBy() !== 'year'"
-        [attr.aria-pressed]="groupBy() === 'year'"
-        (click)="groupBy.set('year')"
-      >
-        Por año
-      </button>
-    </div>
-  </div>
-
+  <app-filters [filters]="filters()" (selectionChange)="setFilters($event)" />
   <app-chart
     type="bar"
     [data]="data()"
     [average]="average()"
-    [title]="field() === 'debit' ? 'Débito por período' : 'Crédito por período'"
-    legend="hide"
-    [axis]="{ title: field() === 'debit' ? 'Débito' : 'Crédito', format: 'currency' }"
+    stacked="grouped"
+    legend="show"
+    [axis]="{ title: 'Importe', format: 'currency' }"
   />
 </div>

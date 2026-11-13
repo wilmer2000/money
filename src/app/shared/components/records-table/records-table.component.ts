@@ -119,6 +119,11 @@ export class RecordsTable {
       return filter.options.length ? [filter.options[0].id] : [];
     }
 
+    if (filter.type === 'date-range') {
+      const year = new Date().getFullYear();
+      return [`${year}-01-01`, `${year}-12-31`];
+    }
+
     return [];
   }
 

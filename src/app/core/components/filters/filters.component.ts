@@ -23,7 +23,7 @@ export interface Filter {
     | 'search-selection';
 }
 
-type Selections = Record<string, string[]>;
+export type Selections = Record<string, string[]>;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,6 +60,12 @@ export class Filters {
 
   inputValue(filterId: string): string {
     return this.currentSelection(filterId)[0] ?? '';
+  }
+
+  rangeValue(filterId: string): DateRange {
+    const [from = '', to = ''] = this.currentSelection(filterId);
+
+    return { from, to };
   }
 
   label(filter: Filter): string {
@@ -127,6 +133,10 @@ export class Filters {
   private normalize(filter: Filter): string[] {
     if (filter.type === 'multi' || filter.type === 'single' || filter.type === 'search-selection') {
       return filter.options.length ? [filter.options[0].id] : [];
+    }
+    if (filter.type === 'date-range') {
+      const year = new Date().getFullYear();
+      return [`${year}-01-01`, `${year}-12-31`];
     }
     return [];
   }
