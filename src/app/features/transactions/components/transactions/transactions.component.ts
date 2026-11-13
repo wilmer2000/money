@@ -53,13 +53,14 @@ export class Transactions {
   filters = transactionFilters();
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-    { key: 'reference', label: 'Referencia' },
     {
       key: 'concept',
       label: 'Concepto',
+      class: 'whitespace-nowrap',
     },
-    { key: 'categoryName', label: 'Categoría', class: 'text-center' },
-    { key: 'type', label: 'Tipo', class: 'text-center', pipe: new TypeLabelPipe() },
+    { key: 'reference', label: 'Referencia' },
+    { key: 'categoryName', label: 'Categoría', class: 'whitespace-nowrap' },
+    { key: 'type', label: 'Tipo', pipe: new TypeLabelPipe(), class: 'whitespace-nowrap' },
     {
       key: 'debit',
       label: 'Débito',
