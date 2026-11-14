@@ -15,13 +15,14 @@ import { creditCardDuplicateKey } from '../../../credit-card/utils/credit-card-d
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
 import { ModalService } from '../../../../core/services/modal.service';
-import { Filters } from '../../../../core/components/filters/filters.component';
 import type { Filter } from '../../../../core/components/filters/filters.component';
+import { Filters } from '../../../../core/components/filters/filters.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Container } from '../../../../shared/components/container/container.component';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
+import { CREDIT_CARD_FILTERS } from '../../../credit-card/filters/credit-card.filter';
 
 type SearchColumn = 'cardNumber' | 'authorizationNumber' | 'description' | 'category' | 'type';
 
@@ -53,37 +54,8 @@ export class CreditCardWizard {
   typeFilter = signal('all');
   categoryFilter = signal('all');
   dateRange = signal({ from: '', to: '' });
-  filtersConfig = computed<Filter[]>(() => [
-    {
-      id: 'type',
-      title: 'Tipos',
-      options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
-      type: 'single',
-    },
-    {
-      id: 'category',
-      title: 'Categoria',
-      options: [
-        { id: 'all', label: 'Todas' },
-        { id: 'none', label: 'Vacío' },
-        ...this.categories.options(),
-      ],
-      type: 'multi',
-    },
-    { id: 'date', title: '', options: [], type: 'date-range' },
-    {
-      id: 'search-column',
-      options: [
-        { id: 'cardNumber', label: 'Tarjeta' },
-        { id: 'authorizationNumber', label: 'Autorización' },
-        { id: 'description', label: 'Descripción' },
-        { id: 'category', label: 'Categoría' },
-        { id: 'type', label: 'Tipo' },
-      ],
-      type: 'search-selection',
-    },
-    { id: 'search-text', options: [], type: 'search' },
-  ]);
+  filters = computed<Filter[]>(() => CREDIT_CARD_FILTERS());
+
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
   filtered = computed(() => {

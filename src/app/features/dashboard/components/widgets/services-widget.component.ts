@@ -25,12 +25,14 @@ import { WidgetBase } from './widget-base.component';
           ✏️
         </button>
       </div>
-      <div class="grid grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @for (service of services(); track service.id) {
           <div class="flex items-center gap-3 h-full">
             <span aria-hidden="true" class="text-xl">{{ service.icon }}</span>
             <div class="flex flex-col">
-              <span class="text-sm text-text-muted">{{ service.name }}</span>
+              <p class="text-sm text-text-muted truncate">
+                {{ service.name }}
+              </p>
               <span class="text-sm font-semibold">{{ service.amount | currency }}</span>
             </div>
           </div>
@@ -55,14 +57,12 @@ export class ServicesWidget extends WidgetBase {
   private readonly modal = inject(ModalService);
   private readonly servicesWidget = inject(ServicesWidgetService);
 
-  protected readonly services = computed(() =>
-    this.servicesWidget.categoryIds().flatMap((id) => {
+  protected readonly services = computed(() => {
+    const servicesList = this.servicesWidget.categoryIds().flatMap((id) => {
       const category = this.categories.categories().find((current) => current.id === id);
-
       if (!category) {
         return [];
       }
-
       return [
         {
           id,
@@ -76,8 +76,10 @@ export class ServicesWidget extends WidgetBase {
             ),
         },
       ];
-    }),
-  );
+    });
+    // Ordenar por monto ascendente
+    return servicesList.sort((a, b) => a.amount - b.amount);
+  });
 
   readonly title = 'Servicios';
   readonly description = '';

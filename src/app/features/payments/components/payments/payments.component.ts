@@ -22,6 +22,7 @@ import { PaymentBatchEdit } from '../batch-edit/batch-edit.component';
 import { PaymentFormData } from '../../interfaces/payment-form-data.interface';
 import { Payment } from '../../interfaces/payment.interface';
 import { PaymentService } from '../../services/payments.service';
+import { PAYMENT_FILTERS } from '../../filters/payments.filter';
 
 @Component({
   selector: 'app-payments',
@@ -49,33 +50,7 @@ export class Payments {
       categoryName: this.categories.name(payment.category),
     })),
   );
-  filters = computed<Filter[]>(() => [
-    {
-      id: 'status',
-      title: 'Estado',
-      options: [
-        { id: 'all', label: 'Todos' },
-        { id: 'none', label: 'Vacío' },
-        { id: 'procesado', label: 'Procesado' },
-        { id: 'error', label: 'Error' },
-      ],
-      type: 'single',
-    },
-    { id: 'date', title: '', options: [], type: 'date-range' },
-    {
-      id: 'search-column',
-      options: [
-        { id: 'concept', label: 'Concepto' },
-        { id: 'referenceNumber', label: 'Referencia' },
-        { id: 'transactionType', label: 'Tipo transacción' },
-        { id: 'origin', label: 'Origen' },
-        { id: 'destination', label: 'Destino' },
-        { id: 'status', label: 'Estado' },
-      ],
-      type: 'search-selection',
-    },
-    { id: 'search-text', options: [], type: 'search' },
-  ]);
+  filters = computed<Filter[]>(() => PAYMENT_FILTERS());
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     { key: 'transactionType', label: 'Tipo transacción' },

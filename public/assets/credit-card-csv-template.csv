@@ -1,1 +1,1 @@
-date,card_number,authorization_number,description,original_amount,amount_uyu,amount_usd,category,type
+date,card_number,description,original_amount,authorization_number,amount_uyu,amount_usd,

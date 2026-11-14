@@ -21,6 +21,7 @@ import { CreditCard } from '../../interfaces/credit-card.interface';
 import { CreditCardFormData } from '../../interfaces/credit-card-form-data.interface';
 import { CreditCardForm } from '../credit-card-form/credit-card-form.component';
 import { CreditCardBatchEdit } from '../batch-edit/batch-edit.component';
+import { CREDIT_CARD_FILTERS } from '../../filters/credit-card.filter';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
@@ -50,37 +51,7 @@ export class CreditCards {
       categoryName: this.categories.name(creditCard.category),
     })),
   );
-  filtersConfig = computed<Filter[]>(() => [
-    {
-      id: 'type',
-      title: 'Tipos',
-      options: [{ id: 'all', label: 'Todas' }, { id: 'none', label: 'Vacío' }, ...TYPE_OPTIONS],
-      type: 'single',
-    },
-    {
-      id: 'category',
-      title: 'Categoria',
-      options: [
-        { id: 'all', label: 'Todas' },
-        { id: 'none', label: 'Vacío' },
-        ...this.categories.options(),
-      ],
-      type: 'multi',
-    },
-    { id: 'date', title: '', options: [], type: 'date-range' },
-    {
-      id: 'search-column',
-      options: [
-        { id: 'cardNumber', label: 'Tarjeta' },
-        { id: 'authorizationNumber', label: 'Autorización' },
-        { id: 'description', label: 'Descripción' },
-        { id: 'category', label: 'Categoría' },
-        { id: 'type', label: 'Tipo' },
-      ],
-      type: 'search-selection',
-    },
-    { id: 'search-text', options: [], type: 'search' },
-  ]);
+  filters = computed<Filter[]>(() => CREDIT_CARD_FILTERS());
 
   searchValue = (row: Record<string, any>, column: string): string => {
     const value = String(row[column] ?? '');
