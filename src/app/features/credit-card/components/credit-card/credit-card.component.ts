@@ -52,6 +52,35 @@ export class CreditCards {
     })),
   );
   filters = computed<Filter[]>(() => CREDIT_CARD_FILTERS());
+  columns = computed<TableColumn[]>(() => [
+    { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
+    { key: 'cardNumber', label: 'Tarjeta', class: 'whitespace-nowrap' },
+    { key: 'authorizationNumber', label: 'Autorización' },
+    { key: 'description', label: 'Descripción' },
+    { key: 'categoryName', label: 'Categoría', class: 'text-center' },
+    { key: 'type', label: 'Tipo', class: 'text-center', pipe: new TypeLabelPipe() },
+    {
+      key: 'originalAmount',
+      label: 'Importe original',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right font-medium',
+    },
+    {
+      key: 'amountUyu',
+      label: 'Pesos',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-red-600 font-medium',
+    },
+    {
+      key: 'amountUsd',
+      label: 'Dólares',
+      format: 'currency',
+      headClass: 'text-right',
+      class: 'whitespace-nowrap text-right text-text-muted font-medium',
+    },
+  ]);
 
   searchValue = (row: Record<string, any>, column: string): string => {
     const value = String(row[column] ?? '');
@@ -143,34 +172,4 @@ export class CreditCards {
       type: creditCard.type,
     };
   }
-
-  columns = computed<TableColumn[]>(() => [
-    { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-    { key: 'cardNumber', label: 'Tarjeta', class: 'whitespace-nowrap' },
-    { key: 'authorizationNumber', label: 'Autorización' },
-    { key: 'description', label: 'Descripción' },
-    { key: 'categoryName', label: 'Categoría', class: 'text-center' },
-    { key: 'type', label: 'Tipo', class: 'text-center', pipe: new TypeLabelPipe() },
-    {
-      key: 'originalAmount',
-      label: 'Importe original',
-      format: 'currency',
-      headClass: 'text-right',
-      class: 'whitespace-nowrap text-right font-medium',
-    },
-    {
-      key: 'amountUyu',
-      label: 'Pesos',
-      format: 'currency',
-      headClass: 'text-right',
-      class: 'whitespace-nowrap text-right text-red-600 font-medium',
-    },
-    {
-      key: 'amountUsd',
-      label: 'Dólares',
-      format: 'currency',
-      headClass: 'text-right',
-      class: 'whitespace-nowrap text-right text-text-muted font-medium',
-    },
-  ]);
 }

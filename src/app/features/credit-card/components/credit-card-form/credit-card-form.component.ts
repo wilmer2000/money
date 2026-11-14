@@ -22,36 +22,36 @@ import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interf
   selector: 'app-credit-card-form',
   imports: [ReactiveFormsModule],
   template: `
-    <form class="grid grid-cols-1 gap-4 sm:grid-cols-2" [formGroup]="form">
-      <label class="block">
+    <form class="flex flex-col gap-4" [formGroup]="form">
+      <label>
         <span class="label">Fecha</span>
         <input type="text" formControlName="date" placeholder="dd/mm/yyyy" class="input" />
       </label>
-      <label class="block">
+      <label>
         <span class="label">Tarjeta</span>
         <input type="text" formControlName="cardNumber" class="input" />
       </label>
-      <label class="block">
+      <label>
         <span class="label">Autorización</span>
         <input type="text" formControlName="authorizationNumber" class="input" />
       </label>
-      <label class="block">
+      <label>
         <span class="label">Descripción</span>
         <input type="text" formControlName="description" class="input" />
       </label>
-      <label class="block">
+      <label>
         <span class="label">Importe original</span>
         <input type="text" formControlName="originalAmount" class="input" />
       </label>
-      <label class="block">
+      <label>
         <span class="label">Pesos</span>
         <input type="text" formControlName="amountUyu" class="input" />
       </label>
-      <label class="block">
+      <label>
         <span class="label">Dólares</span>
         <input type="text" formControlName="amountUsd" class="input" />
       </label>
-      <label class="block">
+      <label>
         <span class="label">Categoría</span>
         <select formControlName="category" class="select">
           @for (option of categories(); track option.id) {
@@ -61,7 +61,7 @@ import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interf
           }
         </select>
       </label>
-      <label class="block">
+      <label>
         <span class="label">Tipo</span>
         <select formControlName="type" class="select">
           @for (type of types; track type.id) {

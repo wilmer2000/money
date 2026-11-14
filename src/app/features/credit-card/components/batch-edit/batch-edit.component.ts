@@ -12,12 +12,12 @@ import { CategoriesService } from '../../../categories/services/categories.servi
   selector: 'app-credit-card-batch-edit',
   imports: [ReactiveFormsModule],
   template: `
-    <form class="grid grid-cols-1 gap-4 sm:grid-cols-2" [formGroup]="form">
-      <label class="block">
+    <form class="flex flex-col gap-4" [formGroup]="form">
+      <label>
         <span class="label">Descripción</span>
         <input type="text" formControlName="description" class="input" />
       </label>
-      <label class="block">
+      <label>
         <span class="label">Categoría</span>
         <select formControlName="category" class="select">
           <option value="">Conservar</option>
@@ -28,7 +28,7 @@ import { CategoriesService } from '../../../categories/services/categories.servi
           }
         </select>
       </label>
-      <label class="block">
+      <label>
         <span class="label">Tipo</span>
         <select formControlName="type" class="select">
           <option value="">Conservar</option>

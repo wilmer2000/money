@@ -69,8 +69,8 @@ export class PwaUpdate {
     this.storage.setItem(LAST_UPDATE_KEY, updated);
 
     this.modalId = this.modalService.open({
-      title: 'New version available',
-      subtitle: `Last update: ${formatUpdate(new Date(updated))}. Press OK and the app will reload.`,
+      title: 'Nueva actualización disponible',
+      subtitle: `Ultima actualización: ${formatUpdate(new Date(updated))}. Presiona OK para recargar.`,
       type: 'info',
       buttons: { okButton: true, closeButton: true },
     });
