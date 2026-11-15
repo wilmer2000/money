@@ -7,59 +7,43 @@ import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { Payment, PaymentStatus } from '../../interfaces/payment.interface';
 import { PaymentService } from '../../services/payments.service';
+import { Input } from '../../../../core/components/form/input/input.component';
+import { Selector } from '../../../../core/components/form/selector/selector.component';
 
 @Component({
   selector: 'app-payment-batch-edit',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Input, Selector],
   template: `
     <form class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="form">
-      <label class="block">
-        <span class="label">Tipo transacción</span>
-        <input type="text" formControlName="transactionType" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Concepto</span>
-        <input type="text" formControlName="concept" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Categoría</span>
-        <select formControlName="category" class="select">
-          <option value="">Conservar</option>
-          @for (option of categories(); track option.id) {
-            <option [value]="option.id">
-              {{ option.icon ? option.icon + ' ' : '' }}{{ option.label }}
-            </option>
-          }
-        </select>
-      </label>
-      <label class="block">
-        <span class="label">Tipo</span>
-        <select formControlName="type" class="select">
-          <option value="">Conservar</option>
-          @for (type of types; track type.id) {
-            <option [value]="type.id">
-              {{ type.icon ? type.icon + ' ' : '' }}{{ type.label }}
-            </option>
-          }
-        </select>
-      </label>
-      <label class="block">
-        <span class="label">Origen</span>
-        <input type="text" formControlName="origin" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Destino</span>
-        <input type="text" formControlName="destination" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Estado</span>
-        <select formControlName="status" class="select">
-          <option value="">Conservar</option>
-          @for (status of statuses; track status.id) {
-            <option [value]="status.id">{{ status.label }}</option>
-          }
-        </select>
-      </label>
+      <app-input
+        id="payment-batch-transaction-type"
+        label="Tipo transacción"
+        formControlName="transactionType"
+      />
+      <app-input id="payment-batch-concept" label="Concepto" formControlName="concept" />
+      <app-selector
+        id="payment-batch-category"
+        label="Categoría"
+        placeholder="Conservar"
+        [options]="categories()"
+        formControlName="category"
+      />
+      <app-selector
+        id="payment-batch-type"
+        label="Tipo"
+        placeholder="Conservar"
+        [options]="types"
+        formControlName="type"
+      />
+      <app-input id="payment-batch-origin" label="Origen" formControlName="origin" />
+      <app-input id="payment-batch-destination" label="Destino" formControlName="destination" />
+      <app-selector
+        id="payment-batch-status"
+        label="Estado"
+        placeholder="Conservar"
+        [options]="statuses"
+        formControlName="status"
+      />
       <p class="sm:col-span-2 text-sm text-text-muted">
         Los campos vacíos conservan el valor actual.
       </p>

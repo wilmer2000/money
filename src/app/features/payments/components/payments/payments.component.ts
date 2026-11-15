@@ -10,7 +10,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
-import type { Filter } from '../../../../core/components/filters/filters.component';
 import { RecordsTable } from '../../../../shared/components/records-table/records-table.component';
 import { dateInput, dateTime } from '../../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
@@ -22,7 +21,7 @@ import { PaymentBatchEdit } from '../batch-edit/batch-edit.component';
 import { PaymentFormData } from '../../interfaces/payment-form-data.interface';
 import { Payment } from '../../interfaces/payment.interface';
 import { PaymentService } from '../../services/payments.service';
-import { PAYMENT_FILTERS } from '../../filters/payments.filter';
+import { paymentFilters } from '../../filters/payments.filter';
 
 @Component({
   selector: 'app-payments',
@@ -50,7 +49,7 @@ export class Payments {
       categoryName: this.categories.name(payment.category),
     })),
   );
-  filters = computed<Filter[]>(() => PAYMENT_FILTERS());
+  filters = paymentFilters();
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     { key: 'transactionType', label: 'Tipo transacción' },

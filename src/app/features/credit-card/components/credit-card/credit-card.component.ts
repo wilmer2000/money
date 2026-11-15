@@ -12,7 +12,6 @@ import { CreditCardService } from '../../services/credit-card.service';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { RecordsTable } from '../../../../shared/components/records-table/records-table.component';
 import { ModalService } from '../../../../core/services/modal.service';
-import type { Filter } from '../../../../core/components/filters/filters.component';
 import { dateInput, dateTime } from '../../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
@@ -21,7 +20,7 @@ import { CreditCard } from '../../interfaces/credit-card.interface';
 import { CreditCardFormData } from '../../interfaces/credit-card-form-data.interface';
 import { CreditCardForm } from '../credit-card-form/credit-card-form.component';
 import { CreditCardBatchEdit } from '../batch-edit/batch-edit.component';
-import { CREDIT_CARD_FILTERS } from '../../filters/credit-card.filter';
+import { creditCardFilters } from '../../filters/credit-card.filter';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
@@ -51,7 +50,7 @@ export class CreditCards {
       categoryName: this.categories.name(creditCard.category),
     })),
   );
-  filters = computed<Filter[]>(() => CREDIT_CARD_FILTERS());
+  filters = creditCardFilters();
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     { key: 'cardNumber', label: 'Tarjeta', class: 'whitespace-nowrap' },

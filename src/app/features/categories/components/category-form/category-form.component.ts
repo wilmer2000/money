@@ -13,26 +13,21 @@ import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
 import { IconSelector } from '../../../../core/components/form/icon-selector/icon-selector.component';
 import { Category } from '../../interfaces/category.interface';
+import { Input } from '../../../../core/components/form/input/input.component';
 import { CategoriesService } from '../../services/categories.service';
 
 @Component({
   selector: 'app-category-form',
-  imports: [ReactiveFormsModule, IconSelector],
+  imports: [ReactiveFormsModule, IconSelector, Input],
   template: `
     <form class="grid grid-cols-1 gap-4" [formGroup]="form">
-      <label class="block">
-        <span class="label">Nombre</span>
-        <input type="text" formControlName="name" placeholder="Vivienda" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Descripción</span>
-        <input
-          type="text"
-          formControlName="description"
-          placeholder="Alquiler y gastos"
-          class="input"
-        />
-      </label>
+      <app-input id="category-name" label="Nombre" placeholder="Vivienda" formControlName="name" />
+      <app-input
+        id="category-description"
+        label="Descripción"
+        placeholder="Alquiler y gastos"
+        formControlName="description"
+      />
       <app-icon-selector formControlName="icon" />
     </form>
   `,

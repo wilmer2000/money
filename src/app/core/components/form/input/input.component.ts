@@ -23,6 +23,10 @@ export class Input implements ControlValueAccessor {
   label = input('');
   placeholder = input('');
   type = input('text');
+  inputmode = input('');
+  min = input('');
+  max = input('');
+  invalid = input(false);
 
   value = signal('');
   protected readonly disabled = signal(false);

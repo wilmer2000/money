@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Option } from '../../../shared/constants/option.interface';
 import type { DateRange } from '../form/range-date/range-date.component';
 import { RangeDate } from '../form/range-date/range-date.component';
+import { Input } from '../form/input/input.component';
+import { Selector } from '../form/selector/selector.component';
+import { SearchSelect, SearchValue } from '../form/search-select/search-select.component';
 
 export interface Filter {
   id: string;
@@ -28,7 +32,7 @@ export type Selections = Record<string, string[]>;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-filters',
-  imports: [RangeDate],
+  imports: [FormsModule, RangeDate, Input, Selector, SearchSelect],
   templateUrl: './filters.component.html',
   styles: `
     :host {
@@ -54,6 +58,12 @@ export class Filters {
 
   readonly selectionChange = output<Selections>();
 
+  searchText = computed(() => {
+    const search = this.filters().find((filter) => filter.type === 'search');
+
+    return search ? this.inputValue(search.id) : '';
+  });
+
   optionValue(filterId: string): string {
     return this.currentSelection(filterId)[0] ?? '';
   }
@@ -78,11 +88,10 @@ export class Filters {
     return [...values].sort().join('\u0000');
   }
 
-  selectOption(filterId: string, event: Event): void {
+  selectOption(filterId: string, value: string): void {
     const filter = this.filters().find((candidate) => candidate.id === filterId);
     if (!filter) return;
 
-    const value = (event.target as HTMLSelectElement).value;
     const current = this.currentSelection(filterId);
     const updated = value === '' ? [] : [value];
 
@@ -93,14 +102,25 @@ export class Filters {
     this.emit();
   }
 
-  setInput(filterId: string, event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
+  setInput(filterId: string, value: string): void {
     const current = this.currentSelection(filterId);
     const updated = value === '' ? [] : [value];
 
     if (this.key(updated) === this.key(current)) return;
 
     this.selections.update((previous) => ({ ...previous, [filterId]: updated }));
+
+    this.emit();
+  }
+
+  setSearch(filterId: string, value: SearchValue): void {
+    const search = this.filters().find((filter) => filter.type === 'search');
+
+    this.selections.update((previous) => ({
+      ...previous,
+      [filterId]: [value.id],
+      ...(search ? { [search.id]: value.text === '' ? [] : [value.text] } : {}),
+    }));
 
     this.emit();
   }

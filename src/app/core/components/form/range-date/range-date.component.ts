@@ -7,6 +7,8 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Input } from '../input/input.component';
 
 export interface DateRange {
   from: string;
@@ -15,6 +17,7 @@ export interface DateRange {
 
 @Component({
   selector: 'app-range-date',
+  imports: [FormsModule, Input],
   templateUrl: './range-date.component.html',
   styles: `
     :host {
@@ -38,9 +41,7 @@ export class RangeDate implements OnInit {
     this.to.set(this.initial().to);
   }
 
-  setValue(key: keyof DateRange, event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-
+  setValue(key: keyof DateRange, value: string): void {
     this[key].set(value);
 
     if (!this.invalid()) {

@@ -15,9 +15,6 @@ import { Container } from '../container/container.component';
 
 type Row = Record<string, any>;
 
-// Filters, search, sort and the table itself, shared by the record pages. The
-// filter ids must match the row properties; `searchValue`/`sortValue` override
-// the default field access for rows that need labels or derived values.
 @Component({
   selector: 'app-records-table',
   imports: [TablePager, Filters, Container],

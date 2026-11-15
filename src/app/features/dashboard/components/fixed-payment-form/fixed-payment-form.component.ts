@@ -11,18 +11,21 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
 import { IconSelector } from '../../../../core/components/form/icon-selector/icon-selector.component';
+import { Input } from '../../../../core/components/form/input/input.component';
 import { FixedPayment } from '../../interfaces/fixed-payment.interface';
 import { FixedPaymentsService } from '../../services/fixed-payments.service';
 
 @Component({
   selector: 'app-fixed-payment-form',
-  imports: [ReactiveFormsModule, IconSelector],
+  imports: [ReactiveFormsModule, IconSelector, Input],
   template: `
     <form class="grid grid-cols-1 gap-4" [formGroup]="form">
-      <label class="block">
-        <span class="label">Nombre</span>
-        <input type="text" formControlName="name" placeholder="Alquiler" class="input" />
-      </label>
+      <app-input
+        id="fixed-payment-name"
+        label="Nombre"
+        placeholder="Alquiler"
+        formControlName="name"
+      />
       <app-icon-selector formControlName="icon" />
     </form>
   `,

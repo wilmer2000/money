@@ -1,42 +1,53 @@
 <div class="flex flex-row flex-wrap gap-3 md:gap-4">
   @for (filter of filters(); track filter.id) {
-    <div>
-      @if (label(filter)) {
-        <label [for]="filter.id" class="label">{{ label(filter) }}</label>
-      }
-
-      @if (filter.type === 'date-range') {
+    @switch (filter.type) {
+      @case ('date-range') {
         <app-range-date
           [showClean]="false"
           [initial]="rangeValue(filter.id)"
           (rangeChange)="setRange(filter.id, $event)"
         />
-      } @else if (
-        filter.type === 'multi' || filter.type === 'single' || filter.type === 'search-selection'
-      ) {
-        <select
+      }
+      @case ('search-selection') {
+        <app-search-select
           [id]="filter.id"
-          class="select w-auto cursor-pointer"
-          [attr.aria-label]="label(filter)"
-          [value]="optionValue(filter.id)"
-          (change)="selectOption(filter.id, $event)"
-        >
-          @for (opt of filter.options; track opt.id) {
-            <option [value]="opt.id">{{ opt.icon ? opt.icon + ' ' : '' }}{{ opt.label }}</option>
-          }
-        </select>
-      } @else {
-        <input
-          [id]="filter.id"
-          class="input"
-          [attr.type]="filter.type"
-          [value]="inputValue(filter.id)"
-          (input)="setInput(filter.id, $event)"
-          [attr.aria-label]="label(filter)"
-          [class]="filter.type === 'search' ? 'min-w-50' : ''"
+          [label]="label(filter)"
+          [options]="filter.options"
+          [text]="searchText()"
+          (searchChange)="setSearch(filter.id, $event)"
         />
       }
-    </div>
+      @case ('search') {
+        <!-- El texto se muestra dentro de app-search-select -->
+      }
+      @case ('multi') {
+        <app-selector
+          [id]="filter.id"
+          [label]="label(filter)"
+          [options]="filter.options"
+          [ngModel]="optionValue(filter.id)"
+          (ngModelChange)="selectOption(filter.id, $event)"
+        />
+      }
+      @case ('single') {
+        <app-selector
+          [id]="filter.id"
+          [label]="label(filter)"
+          [options]="filter.options"
+          [ngModel]="optionValue(filter.id)"
+          (ngModelChange)="selectOption(filter.id, $event)"
+        />
+      }
+      @default {
+        <app-input
+          [id]="filter.id"
+          [label]="label(filter)"
+          [type]="filter.type"
+          [ngModel]="inputValue(filter.id)"
+          (ngModelChange)="setInput(filter.id, $event)"
+        />
+      }
+    }
   }
 
   @if (dirty()) {

@@ -17,60 +17,41 @@ import { CreditCardFormData } from '../../interfaces/credit-card-form-data.inter
 import { CreditCardService } from '../../services/credit-card.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
+import { Input } from '../../../../core/components/form/input/input.component';
+import { Selector } from '../../../../core/components/form/selector/selector.component';
 
 @Component({
   selector: 'app-credit-card-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Input, Selector],
   template: `
     <form class="flex flex-col gap-4" [formGroup]="form">
-      <label>
-        <span class="label">Fecha</span>
-        <input type="text" formControlName="date" placeholder="dd/mm/yyyy" class="input" />
-      </label>
-      <label>
-        <span class="label">Tarjeta</span>
-        <input type="text" formControlName="cardNumber" class="input" />
-      </label>
-      <label>
-        <span class="label">Autorización</span>
-        <input type="text" formControlName="authorizationNumber" class="input" />
-      </label>
-      <label>
-        <span class="label">Descripción</span>
-        <input type="text" formControlName="description" class="input" />
-      </label>
-      <label>
-        <span class="label">Importe original</span>
-        <input type="text" formControlName="originalAmount" class="input" />
-      </label>
-      <label>
-        <span class="label">Pesos</span>
-        <input type="text" formControlName="amountUyu" class="input" />
-      </label>
-      <label>
-        <span class="label">Dólares</span>
-        <input type="text" formControlName="amountUsd" class="input" />
-      </label>
-      <label>
-        <span class="label">Categoría</span>
-        <select formControlName="category" class="select">
-          @for (option of categories(); track option.id) {
-            <option [value]="option.id">
-              {{ option.icon ? option.icon + ' ' : '' }}{{ option.label }}
-            </option>
-          }
-        </select>
-      </label>
-      <label>
-        <span class="label">Tipo</span>
-        <select formControlName="type" class="select">
-          @for (type of types; track type.id) {
-            <option [value]="type.id">
-              {{ type.icon ? type.icon + ' ' : '' }}{{ type.label }}
-            </option>
-          }
-        </select>
-      </label>
+      <app-input
+        id="credit-card-date"
+        label="Fecha"
+        placeholder="dd/mm/yyyy"
+        formControlName="date"
+      />
+      <app-input id="credit-card-number" label="Tarjeta" formControlName="cardNumber" />
+      <app-input
+        id="credit-card-authorization"
+        label="Autorización"
+        formControlName="authorizationNumber"
+      />
+      <app-input id="credit-card-description" label="Descripción" formControlName="description" />
+      <app-input
+        id="credit-card-original-amount"
+        label="Importe original"
+        formControlName="originalAmount"
+      />
+      <app-input id="credit-card-amount-uyu" label="Pesos" formControlName="amountUyu" />
+      <app-input id="credit-card-amount-usd" label="Dólares" formControlName="amountUsd" />
+      <app-selector
+        id="credit-card-category"
+        label="Categoría"
+        [options]="categories()"
+        formControlName="category"
+      />
+      <app-selector id="credit-card-type" label="Tipo" [options]="types" formControlName="type" />
       @if (submitted() && form.invalid) {
         <p class="text-sm sm:col-span-2 text-center text-red-600">
           Completa los datos obligatorios.

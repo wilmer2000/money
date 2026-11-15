@@ -12,10 +12,12 @@
     (blur)="onTouched()"
   >
     @if (placeholder()) {
-      <option value="">{{ placeholder() }}</option>
+      <option value="" [selected]="value() === ''">{{ placeholder() }}</option>
     }
     @for (opt of options(); track opt.id) {
-      <option [value]="opt.id">{{ opt.icon ? opt.icon + ' ' : '' }}{{ opt.label }}</option>
+      <option [value]="opt.id" [selected]="opt.id === value()">
+        {{ opt.icon ? opt.icon + ' ' : '' }}{{ opt.label }}
+      </option>
     }
   </select>
 </div>

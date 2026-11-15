@@ -18,68 +18,38 @@ import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interf
 import { PaymentFormData } from '../../interfaces/payment-form-data.interface';
 import { PaymentStatus } from '../../interfaces/payment.interface';
 import { PaymentService } from '../../services/payments.service';
+import { Input } from '../../../../core/components/form/input/input.component';
+import { Selector } from '../../../../core/components/form/selector/selector.component';
 
 @Component({
   selector: 'app-payment-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Input, Selector],
   template: `
     <form class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="form">
-      <label class="block">
-        <span class="label">Fecha</span>
-        <input type="text" formControlName="date" placeholder="dd/mm/yyyy" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Tipo transacción</span>
-        <input type="text" formControlName="transactionType" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Referencia</span>
-        <input type="text" formControlName="referenceNumber" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Concepto</span>
-        <input type="text" formControlName="concept" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Categoría</span>
-        <select formControlName="category" class="select">
-          @for (option of categories(); track option.id) {
-            <option [value]="option.id">
-              {{ option.icon ? option.icon + ' ' : '' }}{{ option.label }}
-            </option>
-          }
-        </select>
-      </label>
-      <label class="block">
-        <span class="label">Tipo</span>
-        <select formControlName="type" class="select">
-          @for (type of types; track type.id) {
-            <option [value]="type.id">
-              {{ type.icon ? type.icon + ' ' : '' }}{{ type.label }}
-            </option>
-          }
-        </select>
-      </label>
-      <label class="block">
-        <span class="label">Origen</span>
-        <input type="text" formControlName="origin" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Destino</span>
-        <input type="text" formControlName="destination" class="input" />
-      </label>
-      <label class="block">
-        <span class="label">Estado</span>
-        <select formControlName="status" class="select">
-          @for (status of statuses; track status.id) {
-            <option [value]="status.id">{{ status.label }}</option>
-          }
-        </select>
-      </label>
-      <label class="block">
-        <span class="label">Importe</span>
-        <input type="text" formControlName="amount" class="input" />
-      </label>
+      <app-input id="payment-date" label="Fecha" placeholder="dd/mm/yyyy" formControlName="date" />
+      <app-input
+        id="payment-transaction-type"
+        label="Tipo transacción"
+        formControlName="transactionType"
+      />
+      <app-input id="payment-reference" label="Referencia" formControlName="referenceNumber" />
+      <app-input id="payment-concept" label="Concepto" formControlName="concept" />
+      <app-selector
+        id="payment-category"
+        label="Categoría"
+        [options]="categories()"
+        formControlName="category"
+      />
+      <app-selector id="payment-type" label="Tipo" [options]="types" formControlName="type" />
+      <app-input id="payment-origin" label="Origen" formControlName="origin" />
+      <app-input id="payment-destination" label="Destino" formControlName="destination" />
+      <app-selector
+        id="payment-status"
+        label="Estado"
+        [options]="statuses"
+        formControlName="status"
+      />
+      <app-input id="payment-amount" label="Importe" formControlName="amount" />
       @if (submitted() && form.invalid) {
         <p class="text-sm sm:col-span-2 text-center text-red-600">
           Completa los datos obligatorios.

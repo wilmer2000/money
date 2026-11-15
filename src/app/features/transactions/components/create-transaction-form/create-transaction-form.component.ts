@@ -10,46 +10,44 @@ import { Type } from '../../../../shared/enums/type.enum';
 import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
 import { TransactionFormData } from '../../interfaces/transaction-form-data.interface';
 import { TransactionsService } from '../../services/transactions.service';
+import { Input } from '../../../../core/components/form/input/input.component';
+import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { TextArea } from '../../../../core/components/form/text-area/text-area.component';
 
 const TYPES = TYPE_OPTIONS.filter(({ id }) => id === Type.Income || id === Type.Expense);
 const AMOUNT = /^\d+(\.\d{1,2})?$/;
 
 @Component({
   selector: 'app-create-transaction-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Input, Selector, TextArea],
   template: `
     <form class="flex flex-col gap-4" [formGroup]="form">
-      <label>
-        <span class="label">Fecha</span>
-        <input type="text" formControlName="date" placeholder="dd/mm/yyyy" class="input" />
-      </label>
-      <label>
-        <span class="label">Tipo</span>
-        <select formControlName="type" class="select">
-          @for (type of types; track type.id) {
-            <option [value]="type.id">{{ type.icon }} {{ type.label }}</option>
-          }
-        </select>
-      </label>
-      <label>
-        <span class="label">Importe</span>
-        <input
-          type="text"
-          inputmode="decimal"
-          formControlName="amount"
-          placeholder="0"
-          class="input"
-        />
-      </label>
-      <label>
-        <span class="label">Concepto</span>
-        <textarea
-          formControlName="concept"
-          rows="3"
-          placeholder="Opcional"
-          class="input resize-none"
-        ></textarea>
-      </label>
+      <app-input
+        id="create-transaction-date"
+        label="Fecha"
+        placeholder="dd/mm/yyyy"
+        formControlName="date"
+      />
+      <app-selector
+        id="create-transaction-type"
+        label="Tipo"
+        [options]="types"
+        formControlName="type"
+      />
+      <app-input
+        id="create-transaction-amount"
+        label="Importe"
+        placeholder="0"
+        inputmode="decimal"
+        formControlName="amount"
+      />
+      <app-text-area
+        id="create-transaction-concept"
+        label="Concepto"
+        placeholder="Opcional"
+        [rows]="3"
+        formControlName="concept"
+      />
       @if (submitted() && form.invalid) {
         <p class="text-sm text-center text-red-600">Completa los datos obligatorios.</p>
       }

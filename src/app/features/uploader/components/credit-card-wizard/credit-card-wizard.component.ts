@@ -15,14 +15,13 @@ import { creditCardDuplicateKey } from '../../../credit-card/utils/credit-card-d
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
 import { ModalService } from '../../../../core/services/modal.service';
-import type { Filter } from '../../../../core/components/filters/filters.component';
 import { Filters } from '../../../../core/components/filters/filters.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Container } from '../../../../shared/components/container/container.component';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
-import { CREDIT_CARD_FILTERS } from '../../../credit-card/filters/credit-card.filter';
+import { creditCardFilters } from '../../../credit-card/filters/credit-card.filter';
 
 type SearchColumn = 'cardNumber' | 'authorizationNumber' | 'description' | 'category' | 'type';
 
@@ -54,7 +53,7 @@ export class CreditCardWizard {
   typeFilter = signal('all');
   categoryFilter = signal('all');
   dateRange = signal({ from: '', to: '' });
-  filters = computed<Filter[]>(() => CREDIT_CARD_FILTERS());
+  filters = creditCardFilters();
 
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');

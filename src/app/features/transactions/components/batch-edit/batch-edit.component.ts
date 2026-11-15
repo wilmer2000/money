@@ -8,10 +8,12 @@ import { Transaction } from '../../interfaces/transaction.interface';
 import { BatchEditData } from '../../interfaces/batch-edit-data.interface';
 import { TransactionsService } from '../../services/transactions.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
+import { Input } from '../../../../core/components/form/input/input.component';
+import { Selector } from '../../../../core/components/form/selector/selector.component';
 
 @Component({
   selector: 'app-batch-edit',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Input, Selector],
   templateUrl: './batch-edit.component.html',
   styles: `
     :host {

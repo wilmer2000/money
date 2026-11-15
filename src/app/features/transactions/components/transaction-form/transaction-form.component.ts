@@ -17,10 +17,12 @@ import { TransactionFormData } from '../../interfaces/transaction-form-data.inte
 import { TransactionsService } from '../../services/transactions.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
+import { Input } from '../../../../core/components/form/input/input.component';
+import { Selector } from '../../../../core/components/form/selector/selector.component';
 
 @Component({
   selector: 'app-transaction-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Input, Selector],
   templateUrl: './transaction-form.component.html',
   styles: `
     :host {

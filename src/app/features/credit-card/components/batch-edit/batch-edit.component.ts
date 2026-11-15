@@ -7,38 +7,33 @@ import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { CreditCard } from '../../interfaces/credit-card.interface';
 import { CreditCardService } from '../../services/credit-card.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
+import { Input } from '../../../../core/components/form/input/input.component';
+import { Selector } from '../../../../core/components/form/selector/selector.component';
 
 @Component({
   selector: 'app-credit-card-batch-edit',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Input, Selector],
   template: `
     <form class="flex flex-col gap-4" [formGroup]="form">
-      <label>
-        <span class="label">Descripción</span>
-        <input type="text" formControlName="description" class="input" />
-      </label>
-      <label>
-        <span class="label">Categoría</span>
-        <select formControlName="category" class="select">
-          <option value="">Conservar</option>
-          @for (option of categories(); track option.id) {
-            <option [value]="option.id">
-              {{ option.icon ? option.icon + ' ' : '' }}{{ option.label }}
-            </option>
-          }
-        </select>
-      </label>
-      <label>
-        <span class="label">Tipo</span>
-        <select formControlName="type" class="select">
-          <option value="">Conservar</option>
-          @for (type of types; track type.id) {
-            <option [value]="type.id">
-              {{ type.icon ? type.icon + ' ' : '' }}{{ type.label }}
-            </option>
-          }
-        </select>
-      </label>
+      <app-input
+        id="credit-card-batch-description"
+        label="Descripción"
+        formControlName="description"
+      />
+      <app-selector
+        id="credit-card-batch-category"
+        label="Categoría"
+        placeholder="Conservar"
+        [options]="categories()"
+        formControlName="category"
+      />
+      <app-selector
+        id="credit-card-batch-type"
+        label="Tipo"
+        placeholder="Conservar"
+        [options]="types"
+        formControlName="type"
+      />
       <p class="sm:col-span-2 text-sm text-text-muted">
         Los campos vacíos conservan el valor actual.
       </p>

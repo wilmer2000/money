@@ -70,7 +70,7 @@ export class PwaUpdate {
 
     this.modalId = this.modalService.open({
       title: 'Nueva actualización disponible',
-      subtitle: `Ultima actualización: ${formatUpdate(new Date(updated))}. Presiona OK para recargar.`,
+      subtitle: `Ultima actualización: ${formatUpdate(new Date(updated))}. Presiona ACEPTAR para recargar.`,
       type: 'info',
       buttons: { okButton: true, closeButton: true },
     });

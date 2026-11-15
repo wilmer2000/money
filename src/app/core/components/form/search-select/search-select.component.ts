@@ -20,9 +20,11 @@ export class SearchSelect {
   id = input.required<string>();
   label = input('');
   placeholder = input('');
+  text = input('');
   options = input<Option[]>([]);
 
   selected = linkedSignal(() => this.options()[0]?.id ?? '');
+  query = linkedSignal(() => this.text());
   readonly searchChange = output<SearchValue>();
 
   setOption(event: Event): void {
@@ -30,9 +32,9 @@ export class SearchSelect {
   }
 
   search(event: Event): void {
-    this.searchChange.emit({
-      id: this.selected(),
-      text: (event.target as HTMLInputElement).value,
-    });
+    const text = (event.target as HTMLInputElement).value;
+
+    this.query.set(text);
+    this.searchChange.emit({ id: this.selected(), text });
   }
 }
