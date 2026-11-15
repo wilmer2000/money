@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,6 +7,7 @@ import {
   output,
   PipeTransform,
   signal,
+  TemplateRef,
 } from '@angular/core';
 import { parseDate } from '../../utils/date.util';
 import { DynamicPipe } from '../../pipes/dynamic.pipe';
@@ -25,6 +26,12 @@ export interface TableColumn {
   class?: string;
 }
 
+// Passed to cell/actions templates: the row itself plus its rowKey value.
+export interface RowContext {
+  $implicit: unknown;
+  id: string;
+}
+
 interface CellView {
   column: TableColumn;
   class: string;
@@ -41,6 +48,8 @@ interface HeaderView {
 
 interface RowView {
   key: unknown;
+  id: string;
+  entity: unknown;
   selected: boolean;
   class: string;
   cells: CellView[];
@@ -48,7 +57,7 @@ interface RowView {
 
 @Component({
   selector: 'app-table',
-  imports: [CurrencyPipe, DatePipe, DynamicPipe],
+  imports: [CurrencyPipe, DatePipe, DynamicPipe, NgTemplateOutlet],
   templateUrl: './table.component.html',
   styles: `
     :host {
@@ -67,6 +76,8 @@ export class Table {
   sortKey = input('');
   sortDirection = input<'asc' | 'desc'>('asc');
   total = input<number>(0);
+  actionsTemplate = input<TemplateRef<RowContext>>();
+  cellTemplates = input<Record<string, TemplateRef<RowContext>>>({});
 
   selectionChange = output<unknown[]>();
   sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();
@@ -85,6 +96,8 @@ export class Table {
 
       return {
         key,
+        id: String(key),
+        entity: row,
         selected: isSelected,
         class: isSelected ? ROW_SELECTED : ROW_DEFAULT,
         cells: columns.map((column) => this.cell(row, column)),

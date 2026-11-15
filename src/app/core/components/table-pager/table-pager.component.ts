@@ -6,9 +6,10 @@ import {
   linkedSignal,
   output,
   signal,
+  TemplateRef,
   viewChild,
 } from '@angular/core';
-import { Table, TableColumn } from '../table/table.component';
+import { RowContext, Table, TableColumn } from '../table/table.component';
 import { Pager } from '../pager/pager.component';
 
 @Component({
@@ -34,6 +35,8 @@ export class TablePager {
   rowKey = input('');
   sortKey = input('');
   sortDirection = input<'asc' | 'desc'>('asc');
+  actionsTemplate = input<TemplateRef<RowContext>>();
+  cellTemplates = input<Record<string, TemplateRef<RowContext>>>({});
 
   selectionChange = output<unknown[]>();
   sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();

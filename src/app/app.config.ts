@@ -13,6 +13,7 @@ import { TransactionsService } from './features/transactions/services/transactio
 import { CreditCardService } from './features/credit-card/services/credit-card.service';
 import { PaymentService } from './features/payments/services/payments.service';
 import { CategoriesService } from './features/categories/services/categories.service';
+import { RulesService } from './features/rules/services/rules.service';
 import { provideServiceWorker } from '@angular/service-worker';
 
 async function initLoadData() {
@@ -21,6 +22,7 @@ async function initLoadData() {
   const creditCardService = inject(CreditCardService);
   const paymentService = inject(PaymentService);
   const categoriesService = inject(CategoriesService);
+  const rulesService = inject(RulesService);
 
   await sqlService.initDatabase();
 
@@ -28,6 +30,7 @@ async function initLoadData() {
   transactionsService.initLoadData();
   creditCardService.initLoadData();
   paymentService.initLoadData();
+  rulesService.initLoadData();
 }
 
 export const appConfig: ApplicationConfig = {

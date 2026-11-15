@@ -136,6 +136,7 @@ export class SqlService {
     this.db.run('DROP TABLE IF EXISTS transactions;');
     this.db.run('DROP TABLE IF EXISTS credit_card;');
     this.db.run('DROP TABLE IF EXISTS payments;');
+    this.db.run('DROP TABLE IF EXISTS rules;');
     this.db.run('DROP TABLE IF EXISTS categories;');
     this.createTables();
 
@@ -201,6 +202,17 @@ export class SqlService {
     `);
 
     this.createPaymentsTable();
+
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS rules (
+        id TEXT PRIMARY KEY,
+        content TEXT NOT NULL DEFAULT '',
+        create_date TEXT NOT NULL DEFAULT '',
+        category_to_use TEXT NOT NULL DEFAULT '',
+        type TEXT NOT NULL DEFAULT '',
+        active INTEGER NOT NULL DEFAULT 1
+      );
+    `);
 
     this.migrateTransactions();
     this.migrateCreditCards();

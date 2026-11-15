@@ -33,6 +33,8 @@
     [rowKey]="rowKey()"
     [sortKey]="sortKey()"
     [sortDirection]="sortDirection()"
+    [actionsTemplate]="actionsTemplate()"
+    [cellTemplates]="cellTemplates()"
     (sortChange)="sortChange.emit($event)"
     (selectionChange)="onSelectionChange($event)"
   />

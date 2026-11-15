@@ -1,0 +1,35 @@
+<app-container title="Reglas">
+  <button header type="button" class="btn btn-primary" (click)="openCreate()">Nueva regla</button>
+
+  <div class="card flex flex-col gap-4 p-3 md:p-6">
+    <app-filters [filters]="filters" (selectionChange)="setSelection($event)" />
+    <app-table-pager
+      [columns]="columns()"
+      [rows]="rows()"
+      [scrollable]="true"
+      rowKey="id"
+      [sortKey]="sortKey()"
+      [sortDirection]="sortDirection()"
+      [cellTemplates]="{ active: activeCell }"
+      [actionsTemplate]="rowActions"
+      (sortChange)="setSort($event)"
+    />
+  </div>
+</app-container>
+
+<ng-template #activeCell let-rule>
+  <app-toggle
+    [id]="'rule-active-' + rule.id"
+    [ngModel]="rule.active"
+    (ngModelChange)="setActive(rule.id, $event)"
+  />
+</ng-template>
+
+<ng-template #rowActions let-rule>
+  <div class="flex justify-end gap-1">
+    <button type="button" class="btn btn-ghost btn-sm" (click)="openEdit(rule)">Editar</button>
+    <button type="button" class="btn btn-ghost btn-sm text-red-600" (click)="confirmRemove(rule)">
+      Eliminar
+    </button>
+  </div>
+</ng-template>

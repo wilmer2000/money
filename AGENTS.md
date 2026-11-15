@@ -46,8 +46,15 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 - After any change to `src/**`, run `npm run build` and report only the outcome.
 - Don't commit or push without an explicit user request.
 
+# Architecture
+
+- Layers are component → service → repository → SQLite. A component injects services only; a service injects its repository; only a repository touches `SqlService`.
+- Feature folders mirror this: `interfaces/`, `repository/`, `services/`, `filters/`, `utils/` when needed. Every interface or type a feature uses lives in its `interfaces/` folder.
+- New tables are created in `SqlService.createTables()`, dropped in `resetDatabase()`, and loaded through `initLoadData()` in `app.config.ts`.
+- Forms use the `core/components/form/*` wrappers; tables use `Table`/`TablePager` with filters from the feature's filter file.
+
 # Project
 
-- Angular app ("money"), components with inline `template:`/`styles:`; only `src/app/app.component.html` uses `templateUrl`.
+- Angular app ("money"), components with inline `template:`/`styles:`; larger markup (form wrappers, table) uses a sibling `.html` with `templateUrl`.
 - Tailwind v4 via `@tailwindcss/postcss`: utility classes without `u-` prefix (`w-56`, `py-8`, `bg-gray-950`).
 - Check the compiled classes in `dist/money/browser/styles-*.css` when verifying a utility.

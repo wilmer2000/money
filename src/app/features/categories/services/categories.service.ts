@@ -52,6 +52,7 @@ export class CategoriesService {
       UNCATEGORIZED_ID,
       id,
     ]);
+    this.sqlite.run("UPDATE rules SET category_to_use = '' WHERE category_to_use = ?;", [id]);
     this.repository.remove(id);
     this.initLoadData();
   }

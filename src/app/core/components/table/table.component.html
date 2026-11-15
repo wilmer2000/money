@@ -33,6 +33,13 @@
               </button>
             </th>
           }
+          @if (actionsTemplate()) {
+            <th
+              class="sticky top-0 z-10 border-b border-border bg-surface-muted px-2 py-3 text-right font-medium md:px-6"
+            >
+              Acciones
+            </th>
+          }
         </tr>
       </thead>
       <tbody class="divide-y divide-border bg-surface text-text-secondary">
@@ -50,7 +57,12 @@
             }
             @for (cell of row.cells; track cell.column.key) {
               <td [class]="cell.class">
-                @if (cell.amount !== null) {
+                @if (cellTemplates()[cell.column.key]; as template) {
+                  <ng-container
+                    [ngTemplateOutlet]="template"
+                    [ngTemplateOutletContext]="{ $implicit: row.entity, id: row.id }"
+                  />
+                } @else if (cell.amount !== null) {
                   {{ cell.amount | currency }}
                 } @else if (cell.date !== null) {
                   {{ cell.date | date: 'dd/MM/yyyy' }}
@@ -61,11 +73,21 @@
                 }
               </td>
             }
+            @if (actionsTemplate(); as template) {
+              <td class="px-2 py-2 text-right whitespace-nowrap md:px-6 md:py-4">
+                <ng-container
+                  [ngTemplateOutlet]="template"
+                  [ngTemplateOutletContext]="{ $implicit: row.entity, id: row.id }"
+                />
+              </td>
+            }
           </tr>
         } @empty {
           <tr>
             <td
-              [attr.colspan]="columns().length + (selectable() ? 1 : 0)"
+              [attr.colspan]="
+                columns().length + (selectable() ? 1 : 0) + (actionsTemplate() ? 1 : 0)
+              "
               class="px-2 py-2 md:px-6 md:py-4 text-center text-text-muted"
             >
               Sin datos
