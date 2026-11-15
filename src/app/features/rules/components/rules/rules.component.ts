@@ -65,10 +65,10 @@ export class Rules {
 
   columns = computed<TableColumn[]>(() => [
     { key: 'createDate', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-    { key: 'content', label: 'Contenido' },
-    { key: 'categoryName', label: 'Categoría', class: 'whitespace-nowrap' },
+    { key: 'content', label: 'Contenido', class: 'w-full' },
+    { key: 'categoryName', label: 'Categoría', class: 'whitespace-nowrap w-full' },
     { key: 'typeLabel', label: 'Tipo', class: 'whitespace-nowrap' },
-    { key: 'active', label: 'Activa', class: 'whitespace-nowrap' },
+    { key: 'active', label: 'Activa', class: 'whitespace-nowrap text-center' },
   ]);
 
   setSelection(selections: Selections): void {

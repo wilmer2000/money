@@ -13,7 +13,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   templateUrl: './toggle.component.html',
   styles: `
     :host {
-      display: block;
+      display: inline-block;
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

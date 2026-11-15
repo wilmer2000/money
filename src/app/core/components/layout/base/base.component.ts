@@ -21,9 +21,14 @@ export class Base {
   private readonly modal = inject(ModalService);
 
   sidebarOpen = signal(false);
+  sidebarCollapsed = signal(false);
 
   toggleMenu(): void {
     this.sidebarOpen.update((open) => !open);
+  }
+
+  toggleSidebar(): void {
+    this.sidebarCollapsed.update((collapsed) => !collapsed);
   }
 
   closeMenu(): void {
