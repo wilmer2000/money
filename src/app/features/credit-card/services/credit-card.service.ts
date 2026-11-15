@@ -6,6 +6,8 @@ import { parseDate } from '../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../shared/constants/type.constants';
 import { Type } from '../../../shared/enums/type.enum';
 import { CategoriesService } from '../../categories/services/categories.service';
+import { RulesService } from '../../rules/services/rules.service';
+import { matchRuleCategory } from '../../rules/utils/rule-category.util';
 import { CreditCard } from '../interfaces/credit-card.interface';
 import { CreditCardFormData } from '../interfaces/credit-card-form-data.interface';
 import { CreditCardRepository } from '../repository/credit-card.repository';
@@ -21,6 +23,7 @@ export class CreditCardService {
   private readonly repository = inject(CreditCardRepository);
   private readonly csvService = inject(CsvService);
   private readonly categories = inject(CategoriesService);
+  private readonly rules = inject(RulesService);
   private _creditCards = signal<CreditCard[]>([]);
 
   creditCards = this._creditCards.asReadonly();
@@ -87,13 +90,16 @@ export class CreditCardService {
         ['date', 'original_amount', 'amount_uyu', 'amount_usd'],
       )
       .pipe(
-        map((rows) =>
-          rows.map((row) => ({
+        map((rows) => {
+          const rules = this.rules.forType('credit-card');
+
+          return rows.map((row) => ({
             ...row,
-            category: this.categories.resolve(row.category),
+            category:
+              this.categories.resolve(row.category) || matchRuleCategory([row.description], rules),
             type: this.resolveType(row.type),
-          })),
-        ),
+          }));
+        }),
         map((rows) => freshCreditCardRows(rows, existing)),
       );
   }

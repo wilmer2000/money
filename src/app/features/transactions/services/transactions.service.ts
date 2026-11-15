@@ -9,6 +9,8 @@ import { Type } from '../../../shared/enums/type.enum';
 import { TransactionsRepository } from '../repository/transactions.repository';
 import { findDuplicateGroups, splitUploadRows } from '../utils/transaction-duplicates.util';
 import { CategoriesService } from '../../categories/services/categories.service';
+import { RulesService } from '../../rules/services/rules.service';
+import { matchRuleCategory } from '../../rules/utils/rule-category.util';
 import { ChartData } from '../../../core/components/chart/chart-data.interface';
 
 const MONTH = new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric' });
@@ -21,6 +23,7 @@ export class TransactionsService {
   private readonly repository = inject(TransactionsRepository);
   private readonly csvService = inject(CsvService);
   private readonly categories = inject(CategoriesService);
+  private readonly rules = inject(RulesService);
   private _transactions = signal<Transaction[]>([]);
 
   transactions = this._transactions.asReadonly();
@@ -76,9 +79,12 @@ export class TransactionsService {
       )
       .pipe(
         map((rows) => {
+          const rules = this.rules.forType('transactions');
           const normalized = rows.map((row) => ({
             ...row,
-            category: this.categories.resolve(row.category),
+            category:
+              this.categories.resolve(row.category) ||
+              matchRuleCategory([row.reference, row.concept, row.description], rules),
           }));
 
           return splitUploadRows(normalized, existing).fresh;

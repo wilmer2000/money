@@ -6,6 +6,8 @@ import { Type } from '../../../shared/enums/type.enum';
 import { PaymentFormData } from '../interfaces/payment-form-data.interface';
 import { Payment, PaymentStatus } from '../interfaces/payment.interface';
 import { PaymentsRepository } from '../repository/payments.repository';
+import { RulesService } from '../../rules/services/rules.service';
+import { matchRuleCategory } from '../../rules/utils/rule-category.util';
 import { findPaymentDuplicateGroups, freshPaymentRows } from '../utils/duplicates.util';
 
 @Injectable({
@@ -14,6 +16,7 @@ import { findPaymentDuplicateGroups, freshPaymentRows } from '../utils/duplicate
 export class PaymentService {
   private readonly repository = inject(PaymentsRepository);
   private readonly csvService = inject(CsvService);
+  private readonly rules = inject(RulesService);
   private readonly _payments = signal<Payment[]>([]);
 
   payments = this._payments.asReadonly();
@@ -76,7 +79,30 @@ export class PaymentService {
         }),
         ['date', 'amount'],
       )
-      .pipe(map((rows) => freshPaymentRows(rows, existing)));
+      .pipe(
+        map((rows) => {
+          const rules = this.rules.forType('payments');
+
+          return freshPaymentRows(
+            rows.map((row) => ({
+              ...row,
+              category:
+                row.category ||
+                matchRuleCategory(
+                  [
+                    row.transactionType,
+                    row.referenceNumber,
+                    row.concept,
+                    row.origin,
+                    row.destination,
+                  ],
+                  rules,
+                ),
+            })),
+            existing,
+          );
+        }),
+      );
   }
 
   async save(rows: Payment[]): Promise<void> {

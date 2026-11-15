@@ -1,6 +1,6 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { dateOnly } from '../../../core/utils/date.util';
-import { Rule, RuleFormData } from '../interfaces/rule.interface';
+import { Rule, RuleFormData, RuleType } from '../interfaces/rule.interface';
 import { RulesRepository } from '../repository/rules.repository';
 
 @Injectable({
@@ -11,6 +11,24 @@ export class RulesService {
   private readonly _rules = signal<Rule[]>([]);
 
   rules = this._rules.asReadonly();
+  private readonly byType = computed(() => {
+    const map = new Map<RuleType, Rule[]>();
+
+    for (const rule of this._rules()) {
+      if (!rule.active || !rule.categoryToUse) {
+        continue;
+      }
+
+      map.set(rule.type, [...(map.get(rule.type) ?? []), rule]);
+    }
+
+    return map;
+  });
+
+  // Active rules that assign a category, newest first (repository order).
+  forType(type: RuleType): Rule[] {
+    return this.byType().get(type) ?? [];
+  }
 
   initLoadData(): void {
     this._rules.set(this.repository.findAll());
