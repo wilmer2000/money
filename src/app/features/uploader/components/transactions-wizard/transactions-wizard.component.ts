@@ -19,7 +19,7 @@ import { BatchEdit } from '../../../transactions/components/batch-edit/batch-edi
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Transaction } from '../../../transactions/interfaces/transaction.interface';
 import { SearchColumn } from '../../../transactions/types/search-column.type';
-import { duplicateKey } from '../../../transactions/utils/duplicates.util';
+import { duplicateKey } from '../../../transactions/utils/transaction-duplicates.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { Container } from '../../../../shared/components/container/container.component';

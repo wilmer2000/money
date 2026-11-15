@@ -2,10 +2,11 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { CsvService } from '../../../core/services/csv.service';
 import { parseDate } from '../../../core/utils/date.util';
+import { Type } from '../../../shared/enums/type.enum';
 import { PaymentFormData } from '../interfaces/payment-form-data.interface';
-import { Payment } from '../interfaces/payment.interface';
+import { Payment, PaymentStatus } from '../interfaces/payment.interface';
 import { PaymentsRepository } from '../repository/payments.repository';
-import { findPaymentDuplicateGroups, freshPaymentRows } from '../utils/duplicate.util';
+import { findPaymentDuplicateGroups, freshPaymentRows } from '../utils/duplicates.util';
 
 @Injectable({
   providedIn: 'root',
@@ -58,7 +59,23 @@ export class PaymentService {
     const existing = this._payments();
 
     return this.csvService
-      .parsePaymentsCsvFile(file)
+      .parseCsvFile(
+        file,
+        (row): Payment => ({
+          id: String(row['id'] ?? '').trim() || crypto.randomUUID(),
+          date: parseDate(row['date']) ?? new Date(0),
+          transactionType: String(row['transaction_type'] ?? '').trim(),
+          referenceNumber: String(row['reference_number'] ?? '').trim(),
+          concept: String(row['concept'] ?? '').trim(),
+          category: String(row['category'] ?? '').trim(),
+          type: String(row['type'] ?? '').trim() as Type,
+          origin: String(row['origin'] ?? '').trim(),
+          destination: String(row['destination'] ?? '').trim(),
+          status: String(row['status'] ?? '').trim() as PaymentStatus,
+          amount: String(row['amount'] ?? '').trim(),
+        }),
+        ['date', 'amount'],
+      )
       .pipe(map((rows) => freshPaymentRows(rows, existing)));
   }
 

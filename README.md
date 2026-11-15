@@ -51,7 +51,7 @@ src/app/
 │       ├── types/         duplicate-origin, search-column
 │       ├── repository/    TransactionsRepository (tabla `transactions`)
 │       ├── services/      TransactionsService (señal, duplicados, subida)
-│       └── utils/         duplicates.util.ts
+│       └── utils/         transaction-duplicates.util.ts
 └── shared/                enums, constantes, pipes y utilidades comunes
 ```
 

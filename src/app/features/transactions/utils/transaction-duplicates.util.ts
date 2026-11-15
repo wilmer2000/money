@@ -5,23 +5,11 @@ import { DuplicateMatch } from '../interfaces/duplicate-match.interface';
 import { UploadSplit } from '../interfaces/upload-split.interface';
 import { Transaction } from '../interfaces/transaction.interface';
 
-// Two rows are the same transaction when date, reference, debit, credit and
-// balance match. Each field is normalized first so different textual formats
-// (epoch/ISO/dd-mm-yyyy dates, "1.234,56" or "1234.56" amounts) still compare
-// equal.
-export function normalizeReference(value: unknown): string {
-  return String(value ?? '')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toUpperCase();
-}
-
 export function duplicateKey(transaction: Transaction): string {
   const day = dateOnly(transaction.date) || String(transaction.date ?? '').trim();
 
   return [
     day,
-    normalizeReference(transaction.concept),
     amountKey(transaction.debit),
     amountKey(transaction.credit),
     amountKey(transaction.balance),

@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import { PaymentService } from '../../../payments/services/payments.service';
 import { Payment } from '../../../payments/interfaces/payment.interface';
-import { paymentDuplicateKey } from '../../../payments/utils/duplicate.util';
+import { paymentDuplicateKey } from '../../../payments/utils/duplicates.util';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
 import { ModalService } from '../../../../core/services/modal.service';

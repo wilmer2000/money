@@ -66,33 +66,52 @@ export class Uploader {
     input.value = '';
 
     if (step === 'transactions') {
-      this.transactionsService.preview(file).subscribe((rows) => {
-        this.pendingTransactions = rows;
-        this.pendingCreditCards = [];
-        this.pendingPayments = [];
-        this.pendingRows.set(rows.length);
-        this.step.set('transactions');
+      this.transactionsService.preview(file).subscribe({
+        next: (rows) => {
+          this.pendingTransactions = rows;
+          this.pendingCreditCards = [];
+          this.pendingPayments = [];
+          this.pendingRows.set(rows.length);
+          this.step.set('transactions');
+        },
+        error: (error: unknown) => this.showParseError(error),
       });
       return;
     }
 
     if (step === 'payments') {
-      this.paymentService.preview(file).subscribe((rows) => {
-        this.pendingPayments = rows;
-        this.pendingTransactions = [];
-        this.pendingCreditCards = [];
-        this.pendingRows.set(rows.length);
-        this.step.set('payments');
+      this.paymentService.preview(file).subscribe({
+        next: (rows) => {
+          this.pendingPayments = rows;
+          this.pendingTransactions = [];
+          this.pendingCreditCards = [];
+          this.pendingRows.set(rows.length);
+          this.step.set('payments');
+        },
+        error: (error: unknown) => this.showParseError(error),
       });
       return;
     }
 
-    this.creditCardService.preview(file).subscribe((rows) => {
-      this.pendingCreditCards = rows;
-      this.pendingTransactions = [];
-      this.pendingPayments = [];
-      this.pendingRows.set(rows.length);
-      this.step.set('credit-card');
+    this.creditCardService.preview(file).subscribe({
+      next: (rows) => {
+        this.pendingCreditCards = rows;
+        this.pendingTransactions = [];
+        this.pendingPayments = [];
+        this.pendingRows.set(rows.length);
+        this.step.set('credit-card');
+      },
+      error: (error: unknown) => this.showParseError(error),
+    });
+  }
+
+  private showParseError(error: unknown): void {
+    this.modal.open({
+      title: 'No se pudo leer el archivo',
+      subtitle:
+        error instanceof Error ? error.message : 'Revisá que sea un CSV válido e intentá de nuevo.',
+      type: 'error',
+      buttons: { okButton: false, closeButton: true },
     });
   }
 

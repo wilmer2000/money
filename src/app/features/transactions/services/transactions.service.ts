@@ -5,8 +5,9 @@ import { map, Observable } from 'rxjs';
 import { parseDate, dateOnly } from '../../../core/utils/date.util';
 import { parseAmount } from '../../../core/utils/amount.util';
 import { CsvService } from '../../../core/services/csv.service';
+import { Type } from '../../../shared/enums/type.enum';
 import { TransactionsRepository } from '../repository/transactions.repository';
-import { findDuplicateGroups, splitUploadRows } from '../utils/duplicates.util';
+import { findDuplicateGroups, splitUploadRows } from '../utils/transaction-duplicates.util';
 import { CategoriesService } from '../../categories/services/categories.service';
 import { ChartData } from '../../../core/components/chart/chart-data.interface';
 
@@ -56,16 +57,33 @@ export class TransactionsService {
   preview(file: File): Observable<Transaction[]> {
     const existing = this._transactions();
 
-    return this.csvService.parseCsvFile(file).pipe(
-      map((rows) => {
-        const normalized = rows.map((row) => ({
-          ...row,
-          category: this.categories.resolve(row.category),
-        }));
+    return this.csvService
+      .parseCsvFile(
+        file,
+        (row): Transaction => {
+          const debit = parseAmount(row.debit);
+          const credit = parseAmount(row.credit);
 
-        return splitUploadRows(normalized, existing).fresh;
-      }),
-    );
+          return {
+            id: crypto.randomUUID(),
+            ...row,
+            debit,
+            credit,
+            type: debit < 0 ? Type.Expense : Type.Income,
+          };
+        },
+        ['date', 'debit', 'credit'],
+      )
+      .pipe(
+        map((rows) => {
+          const normalized = rows.map((row) => ({
+            ...row,
+            category: this.categories.resolve(row.category),
+          }));
+
+          return splitUploadRows(normalized, existing).fresh;
+        }),
+      );
   }
 
   async save(rows: Transaction[]): Promise<void> {

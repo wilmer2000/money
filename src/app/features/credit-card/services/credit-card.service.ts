@@ -62,16 +62,40 @@ export class CreditCardService {
   preview(file: File): Observable<CreditCard[]> {
     const existing = this._creditCards();
 
-    return this.csvService.parseCreditCardCsvFile(file).pipe(
-      map((rows) =>
-        rows.map((row) => ({
-          ...row,
-          category: this.categories.resolve(row.category),
-          type: this.resolveType(row.type),
-        })),
-      ),
-      map((rows) => freshCreditCardRows(rows, existing)),
-    );
+    return this.csvService
+      .parseCsvFile(
+        file,
+        (row): CreditCard => {
+          const originalAmount = parseAmount(row.original_amount);
+          const amountUyu = parseAmount(row.amount_uyu);
+          const amountUsd = parseAmount(row.amount_usd);
+          const type = Type.CardPayment;
+
+          return {
+            id: String(row.id ?? '').trim() || crypto.randomUUID(),
+            originalAmount,
+            amountUyu,
+            amountUsd,
+            type,
+            date: parseDate(row.date) ?? new Date(0),
+            cardNumber: String(row.card_number ?? ''),
+            authorizationNumber: String(row.authorization_number ?? ''),
+            description: String(row.description ?? ''),
+            category: String(row.category ?? '').trim(),
+          };
+        },
+        ['date', 'original_amount', 'amount_uyu', 'amount_usd'],
+      )
+      .pipe(
+        map((rows) =>
+          rows.map((row) => ({
+            ...row,
+            category: this.categories.resolve(row.category),
+            type: this.resolveType(row.type),
+          })),
+        ),
+        map((rows) => freshCreditCardRows(rows, existing)),
+      );
   }
 
   async save(rows: CreditCard[]): Promise<void> {
