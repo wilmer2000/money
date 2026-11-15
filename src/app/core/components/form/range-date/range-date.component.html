@@ -1,24 +1,26 @@
-<div class="flex flex-col gap-3 sm:flex-row sm:items-start">
-  <app-input
-    id="range-date-from"
-    class="sm:w-44"
-    label="Desde"
-    type="date"
-    [max]="to()"
-    [invalid]="invalid()"
-    [ngModel]="from()"
-    (ngModelChange)="setValue('from', $event)"
-  />
-  <app-input
-    id="range-date-to"
-    class="sm:w-44"
-    label="Hasta"
-    type="date"
-    [min]="from()"
-    [invalid]="invalid()"
-    [ngModel]="to()"
-    (ngModelChange)="setValue('to', $event)"
-  />
+<div class="flex flex-col gap-3">
+  <div class="flex gap-3">
+    <app-input
+      id="range-date-from"
+      class="sm:w-44"
+      label="Desde"
+      type="date"
+      [max]="to()"
+      [invalid]="invalid()"
+      [ngModel]="from()"
+      (ngModelChange)="setValue('from', $event)"
+    />
+    <app-input
+      id="range-date-to"
+      class="sm:w-44"
+      label="Hasta"
+      type="date"
+      [min]="from()"
+      [invalid]="invalid()"
+      [ngModel]="to()"
+      (ngModelChange)="setValue('to', $event)"
+    />
+  </div>
   @if (hasRange() && showClean()) {
     <button type="button" class="btn btn-secondary btn-sm sm:mt-6" (click)="clear()">
       Limpiar

@@ -1,5 +1,5 @@
 <app-container title="Bienvenido" [subtitle]="subtitle">
-  <div header class="flex justify-end">
+  <div header class="flex">
     <app-range-date
       [initial]="currentMonth()"
       [showClean]="false"
@@ -7,13 +7,13 @@
     />
   </div>
 
-  <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
-    <app-fixed-payments-widget class="xl:col-span-2 xl:row-span-2" />
-    <app-income-widget class="col-span-1" />
-    <app-expenses-widget class="col-span-1" />
-    <app-balance-widget class="col-span-1" />
-    <div class="col-span-3">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3 xl:grid-cols-4">
+    <app-fixed-payments-widget class="col-span-1 lg:col-span-2 lg:row-span-3 xl:col-span-1 xl:row-span-2" />
+    <app-income-widget class="col-span-1 lg:col-span-1" />
+    <app-expenses-widget class="col-span-1 lg:col-span-1" />
+    <app-balance-widget class="col-span-1 lg:col-span-1" />
+    <div class="col-span-1 lg:col-span-3">
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <app-services-widget class="col-span-2" />
         <app-cards-uyu-widget class="col-span-1" />
         <app-cards-usd-widget class="col-span-1" />
