@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, forwardRef, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import { EMOJI_OPTIONS } from '../../../shared/constants/emoji-options';
+import { EMOJI_OPTIONS } from '../../../../shared/constants/emoji-options';
 
 @Component({
   selector: 'app-icon-selector',
