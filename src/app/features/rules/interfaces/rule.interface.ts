@@ -1,6 +1,6 @@
 import { Option } from '../../../shared/constants/option.interface';
 
-export type RuleType = 'transactions' | 'credit-card' | 'payments';
+export type RuleType = 'all' | 'transactions' | 'credit-card' | 'payments';
 
 export interface Rule {
   id: string;
@@ -25,6 +25,7 @@ export interface RuleRow extends Rule {
 }
 
 export const RULE_TYPE_OPTIONS: Option[] = [
+  { id: 'all', label: 'Todos' },
   { id: 'transactions', label: 'Transacciones' },
   { id: 'credit-card', label: 'Tarjeta de crédito' },
   { id: 'payments', label: 'Pagos' },

@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
   effect,
   inject,
@@ -62,7 +61,7 @@ export class RuleForm {
   readonly form = this.formBuilder.nonNullable.group({
     content: ['', Validators.required],
     categoryToUse: [''],
-    type: this.formBuilder.nonNullable.control<RuleType>(RULE_TYPE_OPTIONS[0].id as RuleType),
+    type: this.formBuilder.nonNullable.control<RuleType>('transactions'),
     active: [true],
   });
 

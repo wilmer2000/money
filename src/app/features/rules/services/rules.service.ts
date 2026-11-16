@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { dateOnly } from '../../../core/utils/date.util';
 import { Rule, RuleFormData, RuleType } from '../interfaces/rule.interface';
 import { RulesRepository } from '../repository/rules.repository';
@@ -11,23 +11,12 @@ export class RulesService {
   private readonly _rules = signal<Rule[]>([]);
 
   rules = this._rules.asReadonly();
-  private readonly byType = computed(() => {
-    const map = new Map<RuleType, Rule[]>();
 
-    for (const rule of this._rules()) {
-      if (!rule.active || !rule.categoryToUse) {
-        continue;
-      }
-
-      map.set(rule.type, [...(map.get(rule.type) ?? []), rule]);
-    }
-
-    return map;
-  });
-
-  // Active rules that assign a category, newest first (repository order).
+  // Active rules that assign a category, newest first; "all" rules apply to every type.
   forType(type: RuleType): Rule[] {
-    return this.byType().get(type) ?? [];
+    return this._rules().filter(
+      (rule) => rule.active && rule.categoryToUse && (rule.type === type || rule.type === 'all'),
+    );
   }
 
   initLoadData(): void {

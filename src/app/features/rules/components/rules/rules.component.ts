@@ -29,10 +29,11 @@ import { CreditCardWizard } from '../../../uploader/components/credit-card-wizar
 import { PaymentsWizard } from '../../../uploader/components/payments-wizard/payments-wizard.component';
 import { TransactionsWizard } from '../../../uploader/components/transactions-wizard/transactions-wizard.component';
 import { RULE_FILTERS } from '../../filters/rules.filter';
-import { Rule, RuleRow, RULE_TYPE_LABELS } from '../../interfaces/rule.interface';
+import { Rule, RuleRow, RULE_TYPE_LABELS, RuleType } from '../../interfaces/rule.interface';
 import { RulesService } from '../../services/rules.service';
 import { matchRuleCategory } from '../../utils/rule-category.util';
 import { RuleForm } from '../rule-form/rule-form.component';
+import { RunRuleForm } from '../run-rule-form/run-rule-form.component';
 
 @Component({
   selector: 'app-rules',
@@ -79,13 +80,12 @@ export class Rules {
   sortKey = signal('createDate');
   sortDirection = signal<'asc' | 'desc'>('desc');
 
-  reviewRule = signal<Rule | null>(null);
+  reviewType = signal<RuleType | null>(null);
   reviewTransactions = signal<Transaction[]>([]);
   reviewCreditCards = signal<CreditCard[]>([]);
   reviewPayments = signal<Payment[]>([]);
   private readonly originals = new Map<string, Transaction | CreditCard | Payment>();
 
-  reviewType = computed(() => this.reviewRule()?.type ?? null);
   reviewed = computed(
     () =>
       this.reviewTransactions().length +
@@ -200,9 +200,25 @@ export class Rules {
   }
 
   runRule(rule: Rule): void {
+    const detail = `«${rule.content}». Categoría: ${this.categories.name(rule.categoryToUse)}.`;
+
+    if (rule.type === 'all') {
+      this.modal.open({
+        title: 'Ejecutar regla',
+        subtitle: `${detail} Elegí sobre qué tabla aplicarla.`,
+        type: 'info',
+        buttons: { okButton: true, closeButton: true },
+        okLabel: 'Ejecutar',
+        component: RunRuleForm,
+        data: { apply: (type: RuleType) => this.applyRule(rule, type) },
+      });
+
+      return;
+    }
+
     const modalId = this.modal.open({
       title: 'Ejecutar regla',
-      subtitle: `«${rule.content}» se aplicará a ${RULE_TYPE_LABELS.get(rule.type) ?? rule.type}. Categoría: ${this.categories.name(rule.categoryToUse)}.`,
+      subtitle: `${detail} Se aplicará a ${RULE_TYPE_LABELS.get(rule.type) ?? rule.type}.`,
       type: 'info',
       buttons: { okButton: true, closeButton: true },
       okLabel: 'Ejecutar',
@@ -213,11 +229,11 @@ export class Rules {
         filter((event) => event.id === modalId && event.action === 'ok'),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(() => this.applyRule(rule));
+      .subscribe(() => this.applyRule(rule, rule.type));
   }
 
   cancelReview(): void {
-    this.reviewRule.set(null);
+    this.reviewType.set(null);
     this.reviewTransactions.set([]);
     this.reviewCreditCards.set([]);
     this.reviewPayments.set([]);
@@ -225,17 +241,17 @@ export class Rules {
   }
 
   saveReview(): void {
-    const rule = this.reviewRule();
+    const type = this.reviewType();
 
-    if (!rule) {
+    if (!type) {
       return;
     }
 
-    if (rule.type === 'transactions') {
+    if (type === 'transactions') {
       this.persist(this.reviewTransactions(), (ids, patch) =>
         this.transactionsService.editSelected(ids, patch),
       );
-    } else if (rule.type === 'credit-card') {
+    } else if (type === 'credit-card') {
       this.persist(this.reviewCreditCards(), (ids, patch) =>
         this.creditCardService.editSelected(ids, patch),
       );
@@ -248,24 +264,24 @@ export class Rules {
     this.cancelReview();
   }
 
-  private applyRule(rule: Rule): void {
+  private applyRule(rule: Rule, type: RuleType): void {
     const matches = (fields: string[]) => matchRuleCategory(fields, [rule]) !== '';
 
     this.cancelReview();
 
-    if (rule.type === 'transactions') {
+    if (type === 'transactions') {
       const rows = this.transactionsService
         .transactions()
         .filter((row) => matches([row.reference, row.concept, row.description]));
 
       rows.forEach((row) => this.originals.set(row.id, row));
       this.reviewTransactions.set(rows.map((row) => ({ ...row, category: rule.categoryToUse })));
-    } else if (rule.type === 'credit-card') {
+    } else if (type === 'credit-card') {
       const rows = this.creditCardService.creditCards().filter((row) => matches([row.description]));
 
       rows.forEach((row) => this.originals.set(row.id, row));
       this.reviewCreditCards.set(rows.map((row) => ({ ...row, category: rule.categoryToUse })));
-    } else {
+    } else if (type === 'payments') {
       const rows = this.paymentService
         .payments()
         .filter((row) =>
@@ -282,7 +298,7 @@ export class Rules {
       this.reviewPayments.set(rows.map((row) => ({ ...row, category: rule.categoryToUse })));
     }
 
-    this.reviewRule.set(rule);
+    this.reviewType.set(type);
   }
 
   // Writes only the fields changed while reviewing, one update per identical patch.

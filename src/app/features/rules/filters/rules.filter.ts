@@ -7,7 +7,7 @@ export const RULE_FILTERS: Filter[] = [
   {
     id: 'type',
     title: 'Tipo',
-    options: [{ id: 'all', label: 'Todos' }, ...RULE_TYPE_OPTIONS],
+    options: RULE_TYPE_OPTIONS,
     type: 'single',
   },
   {

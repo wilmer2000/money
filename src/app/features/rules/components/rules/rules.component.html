@@ -1,9 +1,9 @@
-<app-container [title]="reviewRule() ? 'Ejecutar regla' : 'Reglas'">
-  @if (!reviewRule()) {
+<app-container [title]="reviewType() ? 'Ejecutar regla' : 'Reglas'">
+  @if (!reviewType()) {
     <button header type="button" class="btn btn-primary" (click)="openCreate()">Nueva regla</button>
   }
 
-  @if (reviewRule()) {
+  @if (reviewType()) {
     <app-review-header
       [cards]="cards()"
       [rowsLabel]="reviewed() + ' filas'"
