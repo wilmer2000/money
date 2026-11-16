@@ -25,7 +25,7 @@
       <span class="font-semibold">{{ duplicates() }}</span>
     </p>
     <p class="card flex flex-col gap-2 p-4" [class.text-danger]="possibleErrors() > 0">
-      <span class="text-text-muted">Posibles errores</span>
+      <span class="text-text-muted">Registros sin reglas aplicadas</span>
       <span class="font-semibold">{{ possibleErrors() }}</span>
     </p>
     @if (staged()) {
