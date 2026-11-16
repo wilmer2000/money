@@ -11,7 +11,7 @@ import { TransactionsWizard } from '../transactions-wizard/transactions-wizard.c
 import { CreditCardWizard } from '../credit-card-wizard/credit-card-wizard.component';
 import { PaymentsWizard } from '../payments-wizard/payments-wizard.component';
 import { ImportWizard, ImportStep } from '../import-wizard/import-wizard.component';
-import { UploaderHeader } from '../uploader-header/uploader-header.component';
+import { ReviewHeader } from '../../../../shared/components/review-header/review-header.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { Container } from '../../../../shared/components/container/container.component';
 
@@ -31,7 +31,7 @@ type UploadStep = 'select' | ImportStep;
     CreditCardWizard,
     PaymentsWizard,
     ImportWizard,
-    UploaderHeader,
+    ReviewHeader,
     NgTemplateOutlet,
     Container,
   ],
@@ -89,6 +89,16 @@ export class Uploader {
   });
 
   possibleErrors = computed(() => this.currentRows().filter((row) => !row.category).length);
+
+  cards = computed(() => [
+    { label: 'Procesados', value: this.pendingRows() },
+    { label: 'Duplicados', value: this.duplicates(), danger: this.duplicates() > 0 },
+    {
+      label: 'Registros sin reglas aplicadas',
+      value: this.possibleErrors(),
+      danger: this.possibleErrors() > 0,
+    },
+  ]);
 
   // Parses the file and shows its rows; nothing reaches the repository until save().
   selectFile({ file, step }: { file: File; step: ImportStep }): void {

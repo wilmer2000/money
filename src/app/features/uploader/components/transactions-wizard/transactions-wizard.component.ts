@@ -63,6 +63,7 @@ export class TransactionsWizard {
 
   rows = input<Transaction[]>([]);
   duplicateIds = input<ReadonlySet<unknown>>(new Set<unknown>());
+  showDuplicates = input(true);
   duplicateKeys = computed(
     () =>
       new Set(
@@ -88,7 +89,7 @@ export class TransactionsWizard {
       ],
       type: 'single',
     },
-    ...FILTER_CONFIG,
+    ...FILTER_CONFIG.filter((filter) => this.showDuplicates() || filter.id !== 'duplicates'),
   ]);
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');

@@ -17,15 +17,36 @@ import { TableColumn } from '../../../../core/components/table/table.component';
 import { ModalService } from '../../../../core/services/modal.service';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Container } from '../../../../shared/components/container/container.component';
+import { ReviewHeader } from '../../../../shared/components/review-header/review-header.component';
 import { CategoriesService } from '../../../categories/services/categories.service';
+import { CreditCardService } from '../../../credit-card/services/credit-card.service';
+import { CreditCard } from '../../../credit-card/interfaces/credit-card.interface';
+import { PaymentService } from '../../../payments/services/payments.service';
+import { Payment } from '../../../payments/interfaces/payment.interface';
+import { TransactionsService } from '../../../transactions/services/transactions.service';
+import { Transaction } from '../../../transactions/interfaces/transaction.interface';
+import { CreditCardWizard } from '../../../uploader/components/credit-card-wizard/credit-card-wizard.component';
+import { PaymentsWizard } from '../../../uploader/components/payments-wizard/payments-wizard.component';
+import { TransactionsWizard } from '../../../uploader/components/transactions-wizard/transactions-wizard.component';
 import { RULE_FILTERS } from '../../filters/rules.filter';
 import { Rule, RuleRow, RULE_TYPE_LABELS } from '../../interfaces/rule.interface';
 import { RulesService } from '../../services/rules.service';
+import { matchRuleCategory } from '../../utils/rule-category.util';
 import { RuleForm } from '../rule-form/rule-form.component';
 
 @Component({
   selector: 'app-rules',
-  imports: [FormsModule, Container, Filters, TablePager, Toggle],
+  imports: [
+    FormsModule,
+    Container,
+    Filters,
+    TablePager,
+    Toggle,
+    ReviewHeader,
+    TransactionsWizard,
+    CreditCardWizard,
+    PaymentsWizard,
+  ],
   templateUrl: './rules.component.html',
   styles: `
     :host {
@@ -38,6 +59,9 @@ import { RuleForm } from '../rule-form/rule-form.component';
 export class Rules {
   private readonly rulesService = inject(RulesService);
   private readonly categories = inject(CategoriesService);
+  private readonly transactionsService = inject(TransactionsService);
+  private readonly creditCardService = inject(CreditCardService);
+  private readonly paymentService = inject(PaymentService);
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly initialRange = (() => {
@@ -54,6 +78,55 @@ export class Rules {
   active = signal('all');
   sortKey = signal('createDate');
   sortDirection = signal<'asc' | 'desc'>('desc');
+
+  reviewRule = signal<Rule | null>(null);
+  reviewTransactions = signal<Transaction[]>([]);
+  reviewCreditCards = signal<CreditCard[]>([]);
+  reviewPayments = signal<Payment[]>([]);
+  private readonly originals = new Map<string, Transaction | CreditCard | Payment>();
+
+  reviewType = computed(() => this.reviewRule()?.type ?? null);
+  reviewed = computed(
+    () =>
+      this.reviewTransactions().length +
+      this.reviewCreditCards().length +
+      this.reviewPayments().length,
+  );
+  modified = computed(
+    () =>
+      this.currentRows().filter((row) => row.category !== this.originals.get(row.id)?.category)
+        .length,
+  );
+  total = computed(() => {
+    switch (this.reviewType()) {
+      case 'transactions':
+        return this.transactionsService.transactions().length;
+      case 'credit-card':
+        return this.creditCardService.creditCards().length;
+      case 'payments':
+        return this.paymentService.payments().length;
+      default:
+        return 0;
+    }
+  });
+  cards = computed(() => [
+    { label: 'Revisados', value: this.reviewed() },
+    { label: 'Modificados', value: this.modified() },
+    { label: 'Total', value: this.total() },
+  ]);
+
+  private currentRows = computed<(Transaction | CreditCard | Payment)[]>(() => {
+    switch (this.reviewType()) {
+      case 'transactions':
+        return this.reviewTransactions();
+      case 'credit-card':
+        return this.reviewCreditCards();
+      case 'payments':
+        return this.reviewPayments();
+      default:
+        return [];
+    }
+  });
 
   rows = computed<RuleRow[]>(() =>
     this.filtered().map((rule) => ({
@@ -124,6 +197,125 @@ export class Rules {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(() => this.rulesService.remove(rule.id));
+  }
+
+  runRule(rule: Rule): void {
+    const modalId = this.modal.open({
+      title: 'Ejecutar regla',
+      subtitle: `«${rule.content}» se aplicará a ${RULE_TYPE_LABELS.get(rule.type) ?? rule.type}. Categoría: ${this.categories.name(rule.categoryToUse)}.`,
+      type: 'info',
+      buttons: { okButton: true, closeButton: true },
+      okLabel: 'Ejecutar',
+    });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.applyRule(rule));
+  }
+
+  cancelReview(): void {
+    this.reviewRule.set(null);
+    this.reviewTransactions.set([]);
+    this.reviewCreditCards.set([]);
+    this.reviewPayments.set([]);
+    this.originals.clear();
+  }
+
+  saveReview(): void {
+    const rule = this.reviewRule();
+
+    if (!rule) {
+      return;
+    }
+
+    if (rule.type === 'transactions') {
+      this.persist(this.reviewTransactions(), (ids, patch) =>
+        this.transactionsService.editSelected(ids, patch),
+      );
+    } else if (rule.type === 'credit-card') {
+      this.persist(this.reviewCreditCards(), (ids, patch) =>
+        this.creditCardService.editSelected(ids, patch),
+      );
+    } else {
+      this.persist(this.reviewPayments(), (ids, patch) =>
+        this.paymentService.editSelected(ids, patch),
+      );
+    }
+
+    this.cancelReview();
+  }
+
+  private applyRule(rule: Rule): void {
+    const matches = (fields: string[]) => matchRuleCategory(fields, [rule]) !== '';
+
+    this.cancelReview();
+
+    if (rule.type === 'transactions') {
+      const rows = this.transactionsService
+        .transactions()
+        .filter((row) => matches([row.reference, row.concept, row.description]));
+
+      rows.forEach((row) => this.originals.set(row.id, row));
+      this.reviewTransactions.set(rows.map((row) => ({ ...row, category: rule.categoryToUse })));
+    } else if (rule.type === 'credit-card') {
+      const rows = this.creditCardService.creditCards().filter((row) => matches([row.description]));
+
+      rows.forEach((row) => this.originals.set(row.id, row));
+      this.reviewCreditCards.set(rows.map((row) => ({ ...row, category: rule.categoryToUse })));
+    } else {
+      const rows = this.paymentService
+        .payments()
+        .filter((row) =>
+          matches([
+            row.transactionType,
+            row.referenceNumber,
+            row.concept,
+            row.origin,
+            row.destination,
+          ]),
+        );
+
+      rows.forEach((row) => this.originals.set(row.id, row));
+      this.reviewPayments.set(rows.map((row) => ({ ...row, category: rule.categoryToUse })));
+    }
+
+    this.reviewRule.set(rule);
+  }
+
+  // Writes only the fields changed while reviewing, one update per identical patch.
+  private persist<T extends { id: string }>(
+    rows: T[],
+    update: (ids: string[], patch: Partial<T>) => void,
+  ): void {
+    const groups = new Map<string, { ids: string[]; patch: Partial<T> }>();
+
+    for (const row of rows) {
+      const before = this.originals.get(row.id);
+      const patch: Record<string, unknown> = {};
+
+      for (const [key, value] of Object.entries(row)) {
+        if (key !== 'id' && !Object.is(value, before?.[key as keyof typeof before])) {
+          patch[key] = value;
+        }
+      }
+
+      if (Object.keys(patch).length === 0) {
+        continue;
+      }
+
+      const signature = JSON.stringify(patch);
+      const group = groups.get(signature) ?? { ids: [], patch: patch as Partial<T> };
+
+      group.ids.push(row.id);
+      groups.set(signature, group);
+    }
+
+    for (const { ids, patch } of groups.values()) {
+      update(ids, patch);
+    }
   }
 
   private filtered(): Rule[] {

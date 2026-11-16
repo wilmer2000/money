@@ -1,20 +1,56 @@
-<app-container title="Reglas">
-  <button header type="button" class="btn btn-primary" (click)="openCreate()">Nueva regla</button>
+<app-container [title]="reviewRule() ? 'Ejecutar regla' : 'Reglas'">
+  @if (!reviewRule()) {
+    <button header type="button" class="btn btn-primary" (click)="openCreate()">Nueva regla</button>
+  }
 
-  <div class="card flex flex-col gap-4 p-3 md:p-6">
-    <app-filters [filters]="filters" (selectionChange)="setSelection($event)" />
-    <app-table-pager
-      [columns]="columns()"
-      [rows]="rows()"
-      [scrollable]="true"
-      rowKey="id"
-      [sortKey]="sortKey()"
-      [sortDirection]="sortDirection()"
-      [cellTemplates]="{ active: activeCell }"
-      [actionsTemplate]="rowActions"
-      (sortChange)="setSort($event)"
+  @if (reviewRule()) {
+    <app-review-header
+      [cards]="cards()"
+      [rowsLabel]="reviewed() + ' filas'"
+      [saveDisabled]="reviewed() === 0"
+      (cancel)="cancelReview()"
+      (save)="saveReview()"
     />
-  </div>
+
+    @switch (reviewType()) {
+      @case ('transactions') {
+        <app-transactions-wizard
+          [rows]="reviewTransactions()"
+          [showDuplicates]="false"
+          (changed)="reviewTransactions.set($event)"
+        />
+      }
+      @case ('credit-card') {
+        <app-credit-card-wizard
+          [rows]="reviewCreditCards()"
+          [showDuplicates]="false"
+          (changed)="reviewCreditCards.set($event)"
+        />
+      }
+      @case ('payments') {
+        <app-payments-wizard
+          [rows]="reviewPayments()"
+          [showDuplicates]="false"
+          (changed)="reviewPayments.set($event)"
+        />
+      }
+    }
+  } @else {
+    <div class="card flex flex-col gap-4 p-3 md:p-6">
+      <app-filters [filters]="filters" (selectionChange)="setSelection($event)" />
+      <app-table-pager
+        [columns]="columns()"
+        [rows]="rows()"
+        [scrollable]="true"
+        rowKey="id"
+        [sortKey]="sortKey()"
+        [sortDirection]="sortDirection()"
+        [cellTemplates]="{ active: activeCell }"
+        [actionsTemplate]="rowActions"
+        (sortChange)="setSort($event)"
+      />
+    </div>
+  }
 </app-container>
 
 <ng-template #activeCell let-rule>
@@ -27,6 +63,7 @@
 
 <ng-template #rowActions let-rule>
   <div class="flex justify-end gap-1">
+    <button type="button" class="btn btn-ghost btn-sm" (click)="runRule(rule)">Ejecutar</button>
     <button type="button" class="btn btn-ghost btn-sm" (click)="openEdit(rule)">Editar</button>
     <button type="button" class="btn btn-ghost btn-sm text-red-600" (click)="confirmRemove(rule)">
       Eliminar

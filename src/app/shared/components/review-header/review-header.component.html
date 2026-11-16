@@ -1,0 +1,29 @@
+<div class="flex flex-col gap-2">
+  <div class="flex flex-row flex-wrap items-center justify-between gap-2">
+    <button type="button" class="btn btn-secondary" (click)="cancel.emit()">Cancelar</button>
+    <div class="flex flex-row items-center gap-2">
+      @if (rowsLabel()) {
+        <span class="text-sm text-text-muted">{{ rowsLabel() }}</span>
+      }
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="saveDisabled() || saving()"
+        (click)="save.emit()"
+      >
+        {{ saving() ? 'Guardando…' : saveLabel() }}
+      </button>
+    </div>
+  </div>
+  @if (hint()) {
+    <p class="text-sm text-danger">{{ hint() }}</p>
+  }
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3 text-sm">
+    @for (card of cards(); track card.label) {
+      <p class="card flex flex-col gap-2 p-4" [class.text-danger]="card.danger">
+        <span class="text-text-muted">{{ card.label }}</span>
+        <span class="font-semibold">{{ card.value }}</span>
+      </p>
+    }
+  </div>
+</div>

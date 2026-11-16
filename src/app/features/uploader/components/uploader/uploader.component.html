@@ -30,10 +30,11 @@
 
 <ng-template #header>
   @if (step() !== 'select') {
-    <app-uploader-header
-      [pendingRows]="pendingRows()"
-      [duplicates]="duplicates()"
-      [possibleErrors]="possibleErrors()"
+    <app-review-header
+      [cards]="cards()"
+      [rowsLabel]="pendingRows() + ' filas'"
+      [hint]="duplicates() > 0 ? 'Quitá los duplicados para poder guardar.' : ''"
+      [saveDisabled]="!pendingRows() || duplicates() > 0"
       [saving]="saving()"
       (cancel)="back()"
       (save)="save()"

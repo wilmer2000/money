@@ -43,6 +43,7 @@ export class PaymentsWizard {
 
   rows = input<Payment[]>([]);
   duplicateIds = input<ReadonlySet<unknown>>(new Set<unknown>());
+  showDuplicates = input(true);
   duplicateKeys = computed(
     () =>
       new Set(
@@ -59,6 +60,9 @@ export class PaymentsWizard {
   duplicatesOnly = signal(false);
   dateRange = signal({ from: '', to: '' });
   filters = PAYMENT_FILTERS();
+  visibleFilters = computed(() =>
+    this.filters().filter((filter) => this.showDuplicates() || filter.id !== 'duplicates'),
+  );
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
   filtered = computed(() => {

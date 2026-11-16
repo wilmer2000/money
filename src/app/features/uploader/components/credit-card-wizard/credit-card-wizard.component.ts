@@ -48,6 +48,7 @@ export class CreditCardWizard {
 
   rows = input<CreditCard[]>([]);
   duplicateIds = input<ReadonlySet<unknown>>(new Set<unknown>());
+  showDuplicates = input(true);
   duplicateKeys = computed(
     () =>
       new Set(
@@ -64,6 +65,9 @@ export class CreditCardWizard {
   duplicatesOnly = signal(false);
   dateRange = signal({ from: '', to: '' });
   filters = CREDIT_CARD_FILTERS();
+  visibleFilters = computed(() =>
+    this.filters().filter((filter) => this.showDuplicates() || filter.id !== 'duplicates'),
+  );
 
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
