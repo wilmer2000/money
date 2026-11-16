@@ -61,8 +61,10 @@ export class CreditCardService {
     });
   }
 
-  // Parses and filters the file without writing it; save() persists the preview.
-  preview(file: File): Observable<CreditCard[]> {
+  // Parses the file without writing it; save() persists the fresh rows.
+  preview(
+    file: File,
+  ): Observable<{ rows: CreditCard[]; fresh: CreditCard[]; duplicates: CreditCard[] }> {
     const existing = this._creditCards();
 
     return this.csvService
@@ -92,15 +94,17 @@ export class CreditCardService {
       .pipe(
         map((rows) => {
           const rules = this.rules.forType('credit-card');
-
-          return rows.map((row) => ({
+          const all = rows.map((row) => ({
             ...row,
             category:
               this.categories.resolve(row.category) || matchRuleCategory([row.description], rules),
             type: this.resolveType(row.type),
           }));
+          const fresh = freshCreditCardRows(all, existing);
+          const freshRows = new Set(fresh);
+
+          return { rows: all, fresh, duplicates: all.filter((row) => !freshRows.has(row)) };
         }),
-        map((rows) => freshCreditCardRows(rows, existing)),
       );
   }
 

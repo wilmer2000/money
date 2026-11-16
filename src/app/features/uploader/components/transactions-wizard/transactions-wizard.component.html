@@ -1,22 +1,13 @@
-<app-container title="Transacciones">
-  <div class="card flex flex-col gap-4 p-3 md:p-6">
-    <app-filters [filters]="filtersConfig()" (selectionChange)="setSelection($event)" />
-    @if (duplicateRows()) {
-      <p class="text-sm text-text-muted">Misma fecha, referencia, débito, crédito y saldo.</p>
-    }
-    <app-table-pager
-      [columns]="columns()"
-      [rows]="rows()"
-      [size]="10"
-      [selectable]="true"
-      [editable]="true"
-      [removable]="true"
-      rowKey="id"
-      [sortKey]="sortKey()"
-      [sortDirection]="sortDirection()"
-      (sortChange)="setSort($event)"
-      (editFields)="openEdit($event)"
-      (remove)="openRemove($event)"
-    />
-  </div>
-</app-container>
+<div class="card flex flex-col gap-4 p-3 md:p-6">
+  <app-filters [filters]="filtersConfig()" (selectionChange)="setSelection($event)" />
+  <app-table-pager
+    [columns]="columns()"
+    [rows]="displayRows()"
+    [size]="10"
+    rowKey="id"
+    [highlightRows]="highlightRows()"
+    [sortKey]="sortKey()"
+    [sortDirection]="sortDirection()"
+    (sortChange)="setSort($event)"
+  />
+</div>

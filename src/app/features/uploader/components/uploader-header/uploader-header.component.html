@@ -1,0 +1,37 @@
+<div class="flex flex-col gap-2">
+  <div class="flex flex-row flex-wrap items-center justify-between gap-2">
+    <button type="button" class="btn btn-secondary" (click)="cancel.emit()">Cancelar</button>
+    <div class="flex flex-row items-center gap-2">
+      @if (pendingRows()) {
+        <span class="text-sm text-text-muted">{{ pendingRows() }} filas</span>
+      }
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!pendingRows() || saving()"
+        (click)="save.emit()"
+      >
+        {{ saving() ? 'Guardando…' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3 text-sm">
+    <p class="card flex flex-col gap-2 p-4">
+      <span class="text-text-muted">Procesados</span>
+      <span class="font-semibold">{{ pendingRows() }}</span>
+    </p>
+    <p class="card flex flex-col gap-2 p-4" [class.text-danger]="duplicates() > 0">
+      <span class="text-text-muted">Duplicados</span>
+      <span class="font-semibold">{{ duplicates() }}</span>
+    </p>
+    <p class="card flex flex-col gap-2 p-4" [class.text-danger]="possibleErrors() > 0">
+      <span class="text-text-muted">Posibles errores</span>
+      <span class="font-semibold">{{ possibleErrors() }}</span>
+    </p>
+    @if (staged()) {
+      <p class="text-text-muted md:col-span-3">
+        Revisá las filas y presioná Guardar de nuevo para confirmar.
+      </p>
+    }
+  </div>
+</div>

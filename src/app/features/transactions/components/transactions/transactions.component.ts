@@ -20,7 +20,7 @@ import { dateInput, dateTime } from '../../../../core/utils/date.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
-import { transactionFilters } from '../../filters/transactions.filter';
+import { TRANSACTION_FILTERS } from '../../filters/transactions.filter';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
@@ -50,7 +50,7 @@ export class Transactions {
       categoryName: this.categories.name(transaction.category),
     })),
   );
-  filters = transactionFilters();
+  filters = TRANSACTION_FILTERS();
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     {

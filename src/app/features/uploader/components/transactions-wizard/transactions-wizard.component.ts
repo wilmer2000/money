@@ -1,28 +1,13 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
-import { TransactionsService } from '../../../transactions/services/transactions.service';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
-import { ModalService } from '../../../../core/services/modal.service';
-import { Filters } from '../../../../core/components/filters/filters.component';
 import type { Filter } from '../../../../core/components/filters/filters.component';
-import { BatchEdit } from '../../../transactions/components/batch-edit/batch-edit.component';
+import { Filters } from '../../../../core/components/filters/filters.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
 import { Transaction } from '../../../transactions/interfaces/transaction.interface';
 import { SearchColumn } from '../../../transactions/types/search-column.type';
-import { duplicateKey } from '../../../transactions/utils/transaction-duplicates.util';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
-import { Container } from '../../../../shared/components/container/container.component';
 import { CategoriesService } from '../../../categories/services/categories.service';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
@@ -51,18 +36,14 @@ const FILTER_CONFIG: Filter[] = [
       width: 100%;
     }
   `,
-  imports: [Container, Filters, TablePager],
+  imports: [Filters, TablePager],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransactionsWizard {
-  private readonly transactionsService = inject(TransactionsService);
   private readonly categories = inject(CategoriesService);
-  private readonly modal = inject(ModalService);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly tablePager = viewChild(TablePager);
-  private readonly duplicateGroups = this.transactionsService.duplicates;
 
-  transactions = this.transactionsService.transactions;
+  rows = input<Transaction[]>([]);
+  highlightRows = input<ReadonlySet<unknown> | null>(null);
   searchColumn = signal<SearchColumn>('concept');
   searchText = signal('');
   dateRange = signal({ from: '', to: '' });
@@ -75,7 +56,7 @@ export class TransactionsWizard {
     const key = this.sortKey();
     const direction = this.sortDirection() === 'asc' ? 1 : -1;
     const { from, to } = this.dateRange();
-    const rows = this.transactions()
+    const rows = this.rows()
       .filter((transaction) => {
         const day = dateOnly(transaction.date);
 
@@ -88,27 +69,11 @@ export class TransactionsWizard {
       : rows.filter((transaction) => this.searchValue(transaction, column).includes(term));
   });
 
-  // Every duplicate row carries its group position ("2/3") so the table shows
-  // which rows match each other.
-  rows = computed(() => {
-    const groups = new Map(
-      this.duplicateGroups().map((group, index) => [
-        group.key,
-        `${index + 1}/${group.rows.length}`,
-      ]),
-    );
-
-    return this.filtered()
-      .filter((transaction) => groups.has(duplicateKey(transaction)))
-      .map((transaction) => ({
-        ...transaction,
-        categoryName: this.categories.name(transaction.category),
-        group: groups.get(duplicateKey(transaction)) ?? '',
-      }));
-  });
-
-  duplicateRows = computed(() =>
-    this.duplicateGroups().reduce((total, group) => total + group.rows.length, 0),
+  displayRows = computed(() =>
+    this.filtered().map((transaction) => ({
+      ...transaction,
+      categoryName: this.categories.name(transaction.category),
+    })),
   );
 
   setSelection(selections: Record<string, string[]>): void {
@@ -120,10 +85,6 @@ export class TransactionsWizard {
 
     const [from, to] = selections['date'] ?? [];
     this.dateRange.set({ from: from ?? '', to: to ?? '' });
-
-    if ((term ?? '') === '') {
-      this.tablePager()?.clearSelection();
-    }
   }
 
   setSort(event: { key: string; direction: 'asc' | 'desc' }): void {
@@ -131,47 +92,9 @@ export class TransactionsWizard {
     this.sortDirection.set(event.direction);
   }
 
-  openEdit({ ids }: { ids: string[] }): void {
-    const modalId = this.modal.open({
-      title: 'Editar transacciones',
-      subtitle: `${ids.length} transacciones seleccionadas`,
-      type: 'info',
-      buttons: { okButton: true, closeButton: true },
-      component: BatchEdit,
-      data: { ids },
-    });
-
-    this.modal.action$
-      .pipe(
-        filter((event) => event.id === modalId && event.action === 'ok'),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => this.tablePager()?.clearSelection());
-  }
-
-  openRemove({ ids }: { ids: string[] }): void {
-    const modalId = this.modal.open({
-      title: 'Eliminar transacciones',
-      subtitle: `${ids.length} transacciones se eliminarán de forma permanente.`,
-      type: 'warning',
-      buttons: { okButton: true, closeButton: true },
-    });
-
-    this.modal.action$
-      .pipe(
-        filter((event) => event.id === modalId && event.action === 'ok'),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        this.transactionsService.removeSelected(ids);
-        this.tablePager()?.clearSelection();
-      });
-  }
-
   columns = computed<TableColumn[]>(() => {
     return [
       { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-      { key: 'group', label: 'Grupo', class: 'whitespace-nowrap text-text-muted' },
       { key: 'reference', label: 'Referencia' },
       { key: 'concept', label: 'Concepto' },
       { key: 'categoryName', label: 'Categoría' },

@@ -33,6 +33,7 @@ export class TablePager {
   scrollable = input(false);
   removable = input(false);
   rowKey = input('');
+  highlightRows = input<ReadonlySet<unknown> | null>(null);
   sortKey = input('');
   sortDirection = input<'asc' | 'desc'>('asc');
   actionsTemplate = input<TemplateRef<RowContext>>();

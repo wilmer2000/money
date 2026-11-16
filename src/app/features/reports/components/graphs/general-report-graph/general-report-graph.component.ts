@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Chart } from '../../../../../core/components/chart/chart.component';
 import { GeneralReportService } from '../../../services/general-report.service';
 import { Filters } from '../../../../../core/components/filters/filters.component';
-import { transactionFilters } from '../../../../transactions/filters/transactions.filter';
+import { TRANSACTION_FILTERS } from '../../../../transactions/filters/transactions.filter';
 
 @Component({
   selector: 'app-general-report-graph',
@@ -18,7 +18,7 @@ import { transactionFilters } from '../../../../transactions/filters/transaction
 })
 export class GeneralReportGraph {
   private readonly generalReportService = inject(GeneralReportService);
-  filters = transactionFilters();
+  filters = TRANSACTION_FILTERS();
 
   data = this.generalReportService.chartData;
 

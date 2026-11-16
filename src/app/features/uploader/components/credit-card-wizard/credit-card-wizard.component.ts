@@ -1,27 +1,13 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
-import { CreditCardService } from '../../../credit-card/services/credit-card.service';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { CreditCard } from '../../../credit-card/interfaces/credit-card.interface';
-import { creditCardDuplicateKey } from '../../../credit-card/utils/credit-card-duplicates.util';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
-import { ModalService } from '../../../../core/services/modal.service';
 import { Filters } from '../../../../core/components/filters/filters.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
-import { Container } from '../../../../shared/components/container/container.component';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
-import { creditCardFilters } from '../../../credit-card/filters/credit-card.filter';
+import { CREDIT_CARD_FILTERS } from '../../../credit-card/filters/credit-card.filter';
 
 type SearchColumn = 'cardNumber' | 'authorizationNumber' | 'description' | 'category' | 'type';
 
@@ -36,24 +22,20 @@ const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.labe
       width: 100%;
     }
   `,
-  imports: [Container, Filters, TablePager],
+  imports: [Filters, TablePager],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreditCardWizard {
-  private readonly creditCardService = inject(CreditCardService);
   private readonly categories = inject(CategoriesService);
-  private readonly modal = inject(ModalService);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly tablePager = viewChild(TablePager);
-  private readonly duplicateGroups = this.creditCardService.duplicates;
 
-  creditCards = this.creditCardService.creditCards;
+  rows = input<CreditCard[]>([]);
+  highlightRows = input<ReadonlySet<unknown> | null>(null);
   searchColumn = signal<SearchColumn>('cardNumber');
   searchText = signal('');
   typeFilter = signal('all');
   categoryFilter = signal('all');
   dateRange = signal({ from: '', to: '' });
-  filters = creditCardFilters();
+  filters = CREDIT_CARD_FILTERS();
 
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
@@ -63,7 +45,7 @@ export class CreditCardWizard {
     const key = this.sortKey();
     const direction = this.sortDirection() === 'asc' ? 1 : -1;
     const { from, to } = this.dateRange();
-    const rows = this.creditCards()
+    const rows = this.rows()
       .filter((creditCard) => {
         const day = dateOnly(creditCard.date);
         const type = this.typeFilter();
@@ -84,25 +66,11 @@ export class CreditCardWizard {
       : rows.filter((creditCard) => this.searchValue(creditCard, column).includes(term));
   });
 
-  rows = computed(() => {
-    const groups = new Map(
-      this.duplicateGroups().map((group, index) => [
-        group.key,
-        `${index + 1}/${group.rows.length}`,
-      ]),
-    );
-
-    return this.filtered()
-      .filter((creditCard) => groups.has(creditCardDuplicateKey(creditCard)))
-      .map((creditCard) => ({
-        ...creditCard,
-        categoryName: this.categories.name(creditCard.category),
-        group: groups.get(creditCardDuplicateKey(creditCard)) ?? '',
-      }));
-  });
-
-  duplicateRows = computed(() =>
-    this.duplicateGroups().reduce((total, group) => total + group.rows.length, 0),
+  displayRows = computed(() =>
+    this.filtered().map((creditCard) => ({
+      ...creditCard,
+      categoryName: this.categories.name(creditCard.category),
+    })),
   );
 
   setSelection(selections: Record<string, string[]>): void {
@@ -120,10 +88,6 @@ export class CreditCardWizard {
 
     const [from, to] = selections['date'] ?? [];
     this.dateRange.set({ from: from ?? '', to: to ?? '' });
-
-    if ((term ?? '') === '') {
-      this.tablePager()?.clearSelection();
-    }
   }
 
   setSort(event: { key: string; direction: 'asc' | 'desc' }): void {
@@ -131,28 +95,8 @@ export class CreditCardWizard {
     this.sortDirection.set(event.direction);
   }
 
-  openRemove({ ids }: { ids: string[] }): void {
-    const modalId = this.modal.open({
-      title: 'Eliminar consumos',
-      subtitle: `${ids.length} consumos se eliminarán de forma permanente.`,
-      type: 'warning',
-      buttons: { okButton: true, closeButton: true },
-    });
-
-    this.modal.action$
-      .pipe(
-        filter((event) => event.id === modalId && event.action === 'ok'),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        this.creditCardService.removeSelected(ids);
-        this.tablePager()?.clearSelection();
-      });
-  }
-
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-    { key: 'group', label: 'Grupo', class: 'whitespace-nowrap text-text-muted' },
     { key: 'cardNumber', label: 'Tarjeta', class: 'whitespace-nowrap' },
     { key: 'authorizationNumber', label: 'Autorización' },
     { key: 'description', label: 'Descripción' },

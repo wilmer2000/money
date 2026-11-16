@@ -3,7 +3,7 @@ import type { Filter } from '../../../core/components/filters/filters.component'
 import { TYPE_OPTIONS } from '../../../shared/constants/type.constants';
 import { CategoriesService } from '../../categories/services/categories.service';
 
-export const creditCardFilters = (): Signal<Filter[]> => {
+export const CREDIT_CARD_FILTERS = (): Signal<Filter[]> => {
   const categories = inject(CategoriesService);
 
   return computed<Filter[]>(() => [

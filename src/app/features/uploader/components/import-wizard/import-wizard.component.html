@@ -1,0 +1,22 @@
+<div class="card p-3 md:p-6">
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <app-uploader-item
+      icon="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-9L21 3m0 0l-4.5 4.5M21 3H7.5"
+      caption="Presioná para subir el CSV de transacciones"
+      download="/assets/transactions-csv-template.csv"
+      (file)="onFile($event, 'transactions')"
+    />
+    <app-uploader-item
+      icon="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"
+      caption="Presioná para subir el CSV de tarjeta de crédito"
+      download="/assets/credit-card-csv-template.csv"
+      (file)="onFile($event, 'credit-card')"
+    />
+    <app-uploader-item
+      icon="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+      caption="Presioná para subir el CSV de pagos"
+      download="/assets/payments-csv-template.csv"
+      (file)="onFile($event, 'payments')"
+    />
+  </div>
+</div>

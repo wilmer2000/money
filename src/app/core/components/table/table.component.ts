@@ -16,6 +16,7 @@ export type CellFormat = 'text' | 'date' | 'currency';
 
 const ROW_DEFAULT = 'hover:bg-surface-muted transition';
 const ROW_SELECTED = 'bg-accent-100 text-primary transition';
+const ROW_HIGHLIGHT = 'bg-danger-soft text-danger transition';
 
 export interface TableColumn {
   key: string;
@@ -73,6 +74,7 @@ export class Table {
   selectable = input(false);
   scrollable = input(false);
   rowKey = input('');
+  highlightRows = input<ReadonlySet<unknown> | null>(null);
   sortKey = input('');
   sortDirection = input<'asc' | 'desc'>('asc');
   total = input<number>(0);
@@ -89,17 +91,19 @@ export class Table {
   view = computed<RowView[]>(() => {
     const columns = this.columns();
     const selected = this.selected();
+    const highlighted = this.highlightRows();
 
     return this.rows().map((row) => {
       const key = this.keyOf(row);
       const isSelected = selected.has(key);
+      const isHighlighted = highlighted?.has(key) ?? false;
 
       return {
         key,
         id: String(key),
         entity: row,
         selected: isSelected,
-        class: isSelected ? ROW_SELECTED : ROW_DEFAULT,
+        class: isHighlighted ? ROW_HIGHLIGHT : isSelected ? ROW_SELECTED : ROW_DEFAULT,
         cells: columns.map((column) => this.cell(row, column)),
       };
     });

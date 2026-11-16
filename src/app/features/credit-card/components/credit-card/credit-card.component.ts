@@ -20,7 +20,7 @@ import { CreditCard } from '../../interfaces/credit-card.interface';
 import { CreditCardFormData } from '../../interfaces/credit-card-form-data.interface';
 import { CreditCardForm } from '../credit-card-form/credit-card-form.component';
 import { CreditCardBatchEdit } from '../batch-edit/batch-edit.component';
-import { creditCardFilters } from '../../filters/credit-card.filter';
+import { CREDIT_CARD_FILTERS } from '../../filters/credit-card.filter';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 
@@ -50,7 +50,7 @@ export class CreditCards {
       categoryName: this.categories.name(creditCard.category),
     })),
   );
-  filters = creditCardFilters();
+  filters = CREDIT_CARD_FILTERS();
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
     { key: 'cardNumber', label: 'Tarjeta', class: 'whitespace-nowrap' },

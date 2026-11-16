@@ -1,55 +1,14 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
-import { PaymentService } from '../../../payments/services/payments.service';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { Payment } from '../../../payments/interfaces/payment.interface';
-import { paymentDuplicateKey } from '../../../payments/utils/duplicates.util';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
-import { ModalService } from '../../../../core/services/modal.service';
-import { Filters } from '../../../../core/components/filters/filters.component';
 import type { Filter } from '../../../../core/components/filters/filters.component';
+import { Filters } from '../../../../core/components/filters/filters.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
-import { Container } from '../../../../shared/components/container/container.component';
+import { PAYMENT_FILTERS } from '../../filters/payments.filter';
 
 type SearchColumn =
   'concept' | 'referenceNumber' | 'transactionType' | 'origin' | 'destination' | 'status';
-
-const FILTER_CONFIG: Filter[] = [
-  {
-    id: 'status',
-    title: 'Estado',
-    options: [
-      { id: 'all', label: 'Todos' },
-      { id: 'none', label: 'Vacío' },
-      { id: 'procesado', label: 'Procesado' },
-      { id: 'error', label: 'Error' },
-    ],
-    type: 'single',
-  },
-  { id: 'date', title: '', options: [], type: 'date-range' },
-  {
-    id: 'search-column',
-    options: [
-      { id: 'concept', label: 'Concepto' },
-      { id: 'referenceNumber', label: 'Referencia' },
-      { id: 'transactionType', label: 'Tipo' },
-      { id: 'origin', label: 'Origen' },
-      { id: 'destination', label: 'Destino' },
-      { id: 'status', label: 'Estado' },
-    ],
-    type: 'search-selection',
-  },
-  { id: 'search-text', options: [], type: 'search' },
-];
 
 @Component({
   selector: 'app-payments-wizard',
@@ -60,22 +19,17 @@ const FILTER_CONFIG: Filter[] = [
       width: 100%;
     }
   `,
-  imports: [Container, Filters, TablePager],
+  imports: [Filters, TablePager],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentsWizard {
-  private readonly paymentService = inject(PaymentService);
-  private readonly modal = inject(ModalService);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly tablePager = viewChild(TablePager);
-  private readonly duplicateGroups = this.paymentService.duplicates;
-
-  payments = this.paymentService.payments;
+  rows = input<Payment[]>([]);
+  highlightRows = input<ReadonlySet<unknown> | null>(null);
   searchColumn = signal<SearchColumn>('concept');
   searchText = signal('');
   statusFilter = signal('all');
   dateRange = signal({ from: '', to: '' });
-  filtersConfig = signal<Filter[]>(FILTER_CONFIG);
+  filters = signal<Filter[]>(PAYMENT_FILTERS());
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
   filtered = computed(() => {
@@ -85,7 +39,7 @@ export class PaymentsWizard {
     const key = this.sortKey();
     const direction = this.sortDirection() === 'asc' ? 1 : -1;
     const { from, to } = this.dateRange();
-    const rows = this.payments()
+    const rows = this.rows()
       .filter((payment) => {
         const day = dateOnly(payment.date);
         const matchesStatus =
@@ -100,28 +54,6 @@ export class PaymentsWizard {
       : rows.filter((payment) => this.searchValue(payment, column).includes(term));
   });
 
-  // Every duplicate row carries its group position ("2/3") so the table shows
-  // which rows match each other.
-  rows = computed(() => {
-    const groups = new Map(
-      this.duplicateGroups().map((group, index) => [
-        group.key,
-        `${index + 1}/${group.rows.length}`,
-      ]),
-    );
-
-    return this.filtered()
-      .filter((payment) => groups.has(paymentDuplicateKey(payment)))
-      .map((payment) => ({
-        ...payment,
-        group: groups.get(paymentDuplicateKey(payment)) ?? '',
-      }));
-  });
-
-  duplicateRows = computed(() =>
-    this.duplicateGroups().reduce((total, group) => total + group.rows.length, 0),
-  );
-
   setSelection(selections: Record<string, string[]>): void {
     const [column] = selections['search-column'] ?? [];
     this.searchColumn.set((column ?? 'concept') as SearchColumn);
@@ -134,10 +66,6 @@ export class PaymentsWizard {
 
     const [from, to] = selections['date'] ?? [];
     this.dateRange.set({ from: from ?? '', to: to ?? '' });
-
-    if ((term ?? '') === '') {
-      this.tablePager()?.clearSelection();
-    }
   }
 
   setSort(event: { key: string; direction: 'asc' | 'desc' }): void {
@@ -145,28 +73,8 @@ export class PaymentsWizard {
     this.sortDirection.set(event.direction);
   }
 
-  openRemove({ ids }: { ids: string[] }): void {
-    const modalId = this.modal.open({
-      title: 'Eliminar pagos',
-      subtitle: `${ids.length} pagos se eliminarán de forma permanente.`,
-      type: 'warning',
-      buttons: { okButton: true, closeButton: true },
-    });
-
-    this.modal.action$
-      .pipe(
-        filter((event) => event.id === modalId && event.action === 'ok'),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe(() => {
-        this.paymentService.removeSelected(ids);
-        this.tablePager()?.clearSelection();
-      });
-  }
-
   columns = computed<TableColumn[]>(() => [
     { key: 'date', label: 'Fecha', format: 'date', class: 'whitespace-nowrap' },
-    { key: 'group', label: 'Grupo', class: 'whitespace-nowrap text-text-muted' },
     { key: 'transactionType', label: 'Tipo' },
     { key: 'referenceNumber', label: 'Referencia' },
     { key: 'concept', label: 'Concepto' },
