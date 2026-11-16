@@ -1,14 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
 import type { Filter } from '../../../../core/components/filters/filters.component';
 import { Filters } from '../../../../core/components/filters/filters.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
+import { ModalService } from '../../../../core/services/modal.service';
 import { Transaction } from '../../../transactions/interfaces/transaction.interface';
 import { SearchColumn } from '../../../transactions/types/search-column.type';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
+import { BatchEdit } from '../../../transactions/components/batch-edit/batch-edit.component';
+import { duplicateKey } from '../../../transactions/utils/transaction-duplicates.util';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 const FILTER_CONFIG: Filter[] = [
@@ -25,6 +40,7 @@ const FILTER_CONFIG: Filter[] = [
     type: 'search-selection',
   },
   { id: 'search-text', options: [], type: 'search' },
+  { id: 'duplicates', title: 'Solo duplicados', options: [], type: 'toggle' },
 ];
 
 @Component({
@@ -41,13 +57,39 @@ const FILTER_CONFIG: Filter[] = [
 })
 export class TransactionsWizard {
   private readonly categories = inject(CategoriesService);
+  private readonly modal = inject(ModalService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly table = viewChild(TablePager);
 
   rows = input<Transaction[]>([]);
-  highlightRows = input<ReadonlySet<unknown> | null>(null);
+  duplicateIds = input<ReadonlySet<unknown>>(new Set<unknown>());
+  duplicateKeys = computed(
+    () =>
+      new Set(
+        this.rows()
+          .filter((row) => this.duplicateIds().has(row.id))
+          .map(duplicateKey),
+      ),
+  );
+  changed = output<Transaction[]>();
   searchColumn = signal<SearchColumn>('concept');
   searchText = signal('');
+  categoryFilter = signal('all');
+  duplicatesOnly = signal(false);
   dateRange = signal({ from: '', to: '' });
-  filtersConfig = signal<Filter[]>(FILTER_CONFIG);
+  filtersConfig = computed<Filter[]>(() => [
+    {
+      id: 'category',
+      title: 'Categoría',
+      options: [
+        { id: 'all', label: 'Todas' },
+        { id: 'none', label: 'Vacío' },
+        ...this.categories.options(),
+      ],
+      type: 'single',
+    },
+    ...FILTER_CONFIG,
+  ]);
   sortKey = signal('date');
   sortDirection = signal<'asc' | 'desc'>('desc');
   filtered = computed(() => {
@@ -56,11 +98,19 @@ export class TransactionsWizard {
     const key = this.sortKey();
     const direction = this.sortDirection() === 'asc' ? 1 : -1;
     const { from, to } = this.dateRange();
+    const category = this.categoryFilter();
+    const duplicatesOnly = this.duplicatesOnly();
     const rows = this.rows()
       .filter((transaction) => {
         const day = dateOnly(transaction.date);
 
-        return (from === '' || day >= from) && (to === '' || day <= to);
+        return (
+          (from === '' || day >= from) &&
+          (to === '' || day <= to) &&
+          (!duplicatesOnly || this.duplicateKeys().has(duplicateKey(transaction))) &&
+          (category === 'all' ||
+            String(transaction.category) === (category === 'none' ? '' : category))
+        );
       })
       .sort((a, b) => direction * this.compare(a, b, key));
 
@@ -69,14 +119,106 @@ export class TransactionsWizard {
       : rows.filter((transaction) => this.searchValue(transaction, column).includes(term));
   });
 
-  displayRows = computed(() =>
-    this.filtered().map((transaction) => ({
+  displayRows = computed(() => {
+    const rows = this.filtered();
+    const keys = this.duplicateKeys();
+    const groups = new Map<string, Transaction[]>();
+
+    for (const row of rows) {
+      const key = duplicateKey(row);
+
+      if (keys.has(key)) {
+        groups.set(key, [...(groups.get(key) ?? []), row]);
+      }
+    }
+
+    const shown = new Set<string>();
+    const ordered: Transaction[] = [];
+
+    for (const row of rows) {
+      const key = duplicateKey(row);
+
+      if (!keys.has(key)) {
+        ordered.push(row);
+        continue;
+      }
+
+      if (shown.has(key)) {
+        continue;
+      }
+
+      shown.add(key);
+      ordered.push(...(groups.get(key) ?? [row]));
+    }
+
+    return ordered.map((transaction) => ({
       ...transaction,
       categoryName: this.categories.name(transaction.category),
-    })),
+    }));
+  });
+
+  // Duplicates stay right below their original, so both are easy to compare.
+  highlightRows = computed(
+    () =>
+      new Set(
+        this.rows()
+          .filter((row) => this.duplicateKeys().has(duplicateKey(row)))
+          .map((row) => row.id),
+      ),
   );
 
+  openEdit({ ids }: { ids: string[] }): void {
+    const modalId = this.modal.open({
+      title: ids.length === 1 ? 'Editar transacción' : 'Editar transacciones',
+      subtitle: ids.length === 1 ? undefined : `${ids.length} transacciones seleccionadas`,
+      type: 'info',
+      buttons: { okButton: true, closeButton: true },
+      component: BatchEdit,
+      data: {
+        ids,
+        apply: (targetIds: string[], patch: Partial<Transaction>) => this.patch(targetIds, patch),
+      },
+    });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.table()?.clearSelection());
+  }
+
+  openRemove({ ids }: { ids: string[] }): void {
+    const modalId = this.modal.open({
+      title: 'Quitar transacciones',
+      subtitle: `${ids.length} transacciones no se guardarán.`,
+      type: 'warning',
+      buttons: { okButton: true, closeButton: true },
+    });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.changed.emit(this.rows().filter((row) => !ids.includes(row.id)));
+        this.table()?.clearSelection();
+      });
+  }
+
+  private patch(ids: string[], patch: Partial<Transaction>): void {
+    this.changed.emit(
+      this.rows().map((row) => (ids.includes(row.id) ? { ...row, ...patch } : row)),
+    );
+  }
+
   setSelection(selections: Record<string, string[]>): void {
+    const [category] = selections['category'] ?? ['all'];
+    this.categoryFilter.set(category ?? 'all');
+
+    this.duplicatesOnly.set(selections['duplicates']?.[0] === 'true');
+
     const [column] = selections['search-column'] ?? [];
     this.searchColumn.set((column ?? 'concept') as SearchColumn);
 

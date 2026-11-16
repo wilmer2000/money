@@ -6,6 +6,7 @@ import { RangeDate } from '../form/range-date/range-date.component';
 import { Input } from '../form/input/input.component';
 import { Selector } from '../form/selector/selector.component';
 import { SearchSelect, SearchValue } from '../form/search-select/search-select.component';
+import { Toggle } from '../form/toggle/toggle.component';
 
 export interface Filter {
   id: string;
@@ -24,7 +25,8 @@ export interface Filter {
     | 'tel'
     | 'time'
     | 'search'
-    | 'search-selection';
+    | 'search-selection'
+    | 'toggle';
 }
 
 export type Selections = Record<string, string[]>;
@@ -32,7 +34,7 @@ export type Selections = Record<string, string[]>;
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-filters',
-  imports: [FormsModule, RangeDate, Input, Selector, SearchSelect],
+  imports: [FormsModule, RangeDate, Input, Selector, SearchSelect, Toggle],
   templateUrl: './filters.component.html',
   styles: `
     :host {
@@ -76,6 +78,10 @@ export class Filters {
     const [from = '', to = ''] = this.currentSelection(filterId);
 
     return { from, to };
+  }
+
+  toggleValue(filterId: string): boolean {
+    return this.currentSelection(filterId)[0] === 'true';
   }
 
   label(filter: Filter): string {
@@ -128,6 +134,17 @@ export class Filters {
   setRange(filterId: string, range: DateRange): void {
     const current = this.currentSelection(filterId);
     const updated = range.from === '' && range.to === '' ? [] : [range.from, range.to];
+
+    if (this.key(updated) === this.key(current)) return;
+
+    this.selections.update((previous) => ({ ...previous, [filterId]: updated }));
+
+    this.emit();
+  }
+
+  setToggle(filterId: string, value: boolean): void {
+    const current = this.currentSelection(filterId);
+    const updated = value ? ['true'] : [];
 
     if (this.key(updated) === this.key(current)) return;
 

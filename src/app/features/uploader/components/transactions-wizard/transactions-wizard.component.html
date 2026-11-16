@@ -4,10 +4,15 @@
     [columns]="columns()"
     [rows]="displayRows()"
     [size]="10"
+    [selectable]="true"
+    [editable]="true"
+    [removable]="true"
     rowKey="id"
     [highlightRows]="highlightRows()"
     [sortKey]="sortKey()"
     [sortDirection]="sortDirection()"
     (sortChange)="setSort($event)"
+    (editFields)="openEdit($event)"
+    (remove)="openRemove($event)"
   />
 </div>

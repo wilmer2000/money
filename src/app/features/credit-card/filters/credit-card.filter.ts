@@ -36,5 +36,6 @@ export const CREDIT_CARD_FILTERS = (): Signal<Filter[]> => {
       type: 'search-selection',
     },
     { id: 'search-text', options: [], type: 'search' },
+    { id: 'duplicates', title: 'Solo duplicados', options: [], type: 'toggle' },
   ]);
 };

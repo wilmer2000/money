@@ -8,13 +8,16 @@
       <button
         type="button"
         class="btn btn-primary"
-        [disabled]="!pendingRows() || saving()"
+        [disabled]="!pendingRows() || saving() || duplicates() > 0"
         (click)="save.emit()"
       >
         {{ saving() ? 'Guardando…' : 'Guardar' }}
       </button>
     </div>
   </div>
+  @if (duplicates() > 0) {
+    <p class="text-sm text-danger">Quitá los duplicados para poder guardar.</p>
+  }
   <div class="grid grid-cols-1 gap-4 md:grid-cols-3 text-sm">
     <p class="card flex flex-col gap-2 p-4">
       <span class="text-text-muted">Procesados</span>
@@ -28,10 +31,5 @@
       <span class="text-text-muted">Registros sin reglas aplicadas</span>
       <span class="font-semibold">{{ possibleErrors() }}</span>
     </p>
-    @if (staged()) {
-      <p class="text-text-muted md:col-span-3">
-        Revisá las filas y presioná Guardar de nuevo para confirmar.
-      </p>
-    }
   </div>
 </div>

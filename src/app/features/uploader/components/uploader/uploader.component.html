@@ -5,13 +5,25 @@
       <app-import-wizard (selected)="selectFile($event)" />
     }
     @case ('transactions') {
-      <app-transactions-wizard [rows]="previewTransactions" [highlightRows]="duplicateIds()" />
+      <app-transactions-wizard
+        [rows]="pendingTransactions()"
+        [duplicateIds]="duplicateIds()"
+        (changed)="pendingTransactions.set($event)"
+      />
     }
     @case ('credit-card') {
-      <app-credit-card-wizard [rows]="previewCreditCards" [highlightRows]="duplicateIds()" />
+      <app-credit-card-wizard
+        [rows]="pendingCreditCards()"
+        [duplicateIds]="duplicateIds()"
+        (changed)="pendingCreditCards.set($event)"
+      />
     }
     @case ('payments') {
-      <app-payments-wizard [rows]="previewPayments" [highlightRows]="duplicateIds()" />
+      <app-payments-wizard
+        [rows]="pendingPayments()"
+        [duplicateIds]="duplicateIds()"
+        (changed)="pendingPayments.set($event)"
+      />
     }
   }
 </app-container>
@@ -23,7 +35,6 @@
       [duplicates]="duplicates()"
       [possibleErrors]="possibleErrors()"
       [saving]="saving()"
-      [staged]="staged()"
       (cancel)="back()"
       (save)="save()"
     />

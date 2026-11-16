@@ -56,10 +56,8 @@ export class TransactionsService {
     this._transactions.set(this.repository.findAll());
   }
 
-  // Parses the file without writing it; save() persists the fresh rows.
-  preview(
-    file: File,
-  ): Observable<{ rows: Transaction[]; fresh: Transaction[]; duplicates: Transaction[] }> {
+  // Parses the file without writing it; save() persists whatever preview returns.
+  preview(file: File): Observable<{ rows: Transaction[]; duplicates: Transaction[] }> {
     const existing = this._transactions();
 
     return this.csvService
@@ -93,7 +91,6 @@ export class TransactionsService {
 
           return {
             rows: normalized,
-            fresh: split.fresh,
             duplicates: split.duplicates.map((match) => match.transaction),
           };
         }),

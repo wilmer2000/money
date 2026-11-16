@@ -65,7 +65,7 @@ export class PaymentBatchEdit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly modalId = this.modalService.modal()?.id;
 
-  data = input<{ ids: string[] }>();
+  data = input<{ ids: string[]; apply?: (ids: string[], patch: Partial<Payment>) => void }>();
 
   readonly types = TYPE_OPTIONS;
   readonly categories = this.categoriesService.options;
@@ -108,6 +108,13 @@ export class PaymentBatchEdit {
     ) as Partial<Payment>;
 
     if (Object.keys(patch).length === 0) {
+      return;
+    }
+
+    const apply = this.data()?.apply;
+
+    if (apply) {
+      apply(ids, patch);
       return;
     }
 

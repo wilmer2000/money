@@ -16,7 +16,7 @@ export type CellFormat = 'text' | 'date' | 'currency';
 
 const ROW_DEFAULT = 'hover:bg-surface-muted transition';
 const ROW_SELECTED = 'bg-accent-100 text-primary transition';
-const ROW_HIGHLIGHT = 'bg-danger-soft text-danger transition';
+const ROW_HIGHLIGHT = 'bg-red-100 transition';
 
 export interface TableColumn {
   key: string;

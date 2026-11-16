@@ -10,7 +10,6 @@ export class UploaderHeader {
   duplicates = input.required<number>();
   possibleErrors = input.required<number>();
   saving = input.required<boolean>();
-  staged = input.required<boolean>();
   cancel = output<void>();
   save = output<void>();
 }

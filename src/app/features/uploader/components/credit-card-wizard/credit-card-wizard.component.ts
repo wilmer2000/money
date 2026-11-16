@@ -1,13 +1,28 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
 import { CreditCard } from '../../../credit-card/interfaces/credit-card.interface';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
 import { Filters } from '../../../../core/components/filters/filters.component';
 import { dateOnly, dateTime } from '../../../../core/utils/date.util';
+import { ModalService } from '../../../../core/services/modal.service';
 import { TYPE_OPTIONS } from '../../../../shared/constants/type.constants';
 import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { CREDIT_CARD_FILTERS } from '../../../credit-card/filters/credit-card.filter';
+import { CreditCardBatchEdit } from '../../../credit-card/components/batch-edit/batch-edit.component';
+import { creditCardDuplicateKey } from '../../../credit-card/utils/credit-card-duplicates.util';
 
 type SearchColumn = 'cardNumber' | 'authorizationNumber' | 'description' | 'category' | 'type';
 
@@ -27,13 +42,26 @@ const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.labe
 })
 export class CreditCardWizard {
   private readonly categories = inject(CategoriesService);
+  private readonly modal = inject(ModalService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly table = viewChild(TablePager);
 
   rows = input<CreditCard[]>([]);
-  highlightRows = input<ReadonlySet<unknown> | null>(null);
+  duplicateIds = input<ReadonlySet<unknown>>(new Set<unknown>());
+  duplicateKeys = computed(
+    () =>
+      new Set(
+        this.rows()
+          .filter((row) => this.duplicateIds().has(row.id))
+          .map(creditCardDuplicateKey),
+      ),
+  );
+  changed = output<CreditCard[]>();
   searchColumn = signal<SearchColumn>('cardNumber');
   searchText = signal('');
   typeFilter = signal('all');
   categoryFilter = signal('all');
+  duplicatesOnly = signal(false);
   dateRange = signal({ from: '', to: '' });
   filters = CREDIT_CARD_FILTERS();
 
@@ -45,6 +73,7 @@ export class CreditCardWizard {
     const key = this.sortKey();
     const direction = this.sortDirection() === 'asc' ? 1 : -1;
     const { from, to } = this.dateRange();
+    const duplicatesOnly = this.duplicatesOnly();
     const rows = this.rows()
       .filter((creditCard) => {
         const day = dateOnly(creditCard.date);
@@ -54,6 +83,7 @@ export class CreditCardWizard {
         return (
           (from === '' || day >= from) &&
           (to === '' || day <= to) &&
+          (!duplicatesOnly || this.duplicateKeys().has(creditCardDuplicateKey(creditCard))) &&
           (type === 'all' || String(creditCard.type) === (type === 'none' ? '' : type)) &&
           (category === 'all' ||
             String(creditCard.category) === (category === 'none' ? '' : category))
@@ -66,12 +96,99 @@ export class CreditCardWizard {
       : rows.filter((creditCard) => this.searchValue(creditCard, column).includes(term));
   });
 
-  displayRows = computed(() =>
-    this.filtered().map((creditCard) => ({
+  displayRows = computed(() => {
+    const rows = this.filtered();
+    const keys = this.duplicateKeys();
+    const groups = new Map<string, CreditCard[]>();
+
+    for (const row of rows) {
+      const key = creditCardDuplicateKey(row);
+
+      if (keys.has(key)) {
+        groups.set(key, [...(groups.get(key) ?? []), row]);
+      }
+    }
+
+    const shown = new Set<string>();
+    const ordered: CreditCard[] = [];
+
+    for (const row of rows) {
+      const key = creditCardDuplicateKey(row);
+
+      if (!keys.has(key)) {
+        ordered.push(row);
+        continue;
+      }
+
+      if (shown.has(key)) {
+        continue;
+      }
+
+      shown.add(key);
+      ordered.push(...(groups.get(key) ?? [row]));
+    }
+
+    return ordered.map((creditCard) => ({
       ...creditCard,
       categoryName: this.categories.name(creditCard.category),
-    })),
+    }));
+  });
+
+  // Duplicates stay right below their original, so both are easy to compare.
+  highlightRows = computed(
+    () =>
+      new Set(
+        this.rows()
+          .filter((row) => this.duplicateKeys().has(creditCardDuplicateKey(row)))
+          .map((row) => row.id),
+      ),
   );
+
+  openEdit({ ids }: { ids: string[] }): void {
+    const modalId = this.modal.open({
+      title: ids.length === 1 ? 'Editar resumen' : 'Editar resúmenes',
+      subtitle: ids.length === 1 ? undefined : `${ids.length} resúmenes seleccionados`,
+      type: 'info',
+      buttons: { okButton: true, closeButton: true },
+      component: CreditCardBatchEdit,
+      data: {
+        ids,
+        apply: (targetIds: string[], patch: Partial<CreditCard>) => this.patch(targetIds, patch),
+      },
+    });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.table()?.clearSelection());
+  }
+
+  openRemove({ ids }: { ids: string[] }): void {
+    const modalId = this.modal.open({
+      title: 'Quitar resúmenes',
+      subtitle: `${ids.length} resúmenes no se guardarán.`,
+      type: 'warning',
+      buttons: { okButton: true, closeButton: true },
+    });
+
+    this.modal.action$
+      .pipe(
+        filter((event) => event.id === modalId && event.action === 'ok'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => {
+        this.changed.emit(this.rows().filter((row) => !ids.includes(row.id)));
+        this.table()?.clearSelection();
+      });
+  }
+
+  private patch(ids: string[], patch: Partial<CreditCard>): void {
+    this.changed.emit(
+      this.rows().map((row) => (ids.includes(row.id) ? { ...row, ...patch } : row)),
+    );
+  }
 
   setSelection(selections: Record<string, string[]>): void {
     const [type] = selections['type'] ?? ['all'];
@@ -79,6 +196,8 @@ export class CreditCardWizard {
 
     const [category] = selections['category'] ?? ['all'];
     this.categoryFilter.set(category ?? 'all');
+
+    this.duplicatesOnly.set(selections['duplicates']?.[0] === 'true');
 
     const [column] = selections['search-column'] ?? [];
     this.searchColumn.set((column ?? 'cardNumber') as SearchColumn);

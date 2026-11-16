@@ -69,6 +69,13 @@ export class BatchEdit {
       return;
     }
 
+    const apply = this.data()?.apply;
+
+    if (apply) {
+      apply(ids, patch);
+      return;
+    }
+
     this.transactionsService.editSelected(ids, patch);
   }
 }

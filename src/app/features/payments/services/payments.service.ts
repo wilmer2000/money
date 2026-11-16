@@ -57,8 +57,8 @@ export class PaymentService {
     this._payments.set(this.repository.findAll());
   }
 
-  // Parses the file without writing it; save() persists the fresh rows.
-  preview(file: File): Observable<{ rows: Payment[]; fresh: Payment[]; duplicates: Payment[] }> {
+  // Parses the file without writing it; save() persists whatever preview returns.
+  preview(file: File): Observable<{ rows: Payment[]; duplicates: Payment[] }> {
     const existing = this._payments();
 
     return this.csvService
@@ -99,8 +99,9 @@ export class PaymentService {
           }));
           const fresh = freshPaymentRows(all, existing);
           const freshRows = new Set(fresh);
+          const duplicates = all.filter((row) => !freshRows.has(row));
 
-          return { rows: all, fresh, duplicates: all.filter((row) => !freshRows.has(row)) };
+          return { rows: all, duplicates };
         }),
       );
   }
