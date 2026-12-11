@@ -12,7 +12,6 @@ export function duplicateKey(transaction: Transaction): string {
     day,
     amountKey(transaction.debit),
     amountKey(transaction.credit),
-    amountKey(transaction.balance),
   ].join('|');
 }
 
