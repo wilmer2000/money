@@ -85,6 +85,7 @@ export class Table {
   sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();
 
   selected = signal<ReadonlySet<unknown>>(new Set());
+  private lastKey: unknown = null;
   headers = computed<HeaderView[]>(() =>
     this.columns().map((column) => ({ column, class: this.headClass(column) })),
   );
@@ -117,10 +118,12 @@ export class Table {
   );
 
   clearSelection(): void {
+    this.lastKey = null;
     this.selected.set(new Set());
   }
 
   toggle(key: unknown): void {
+    this.lastKey = key;
     this.selected.update((current) => {
       const next = new Set(current);
 
@@ -128,6 +131,33 @@ export class Table {
         next.delete(key);
       } else {
         next.add(key);
+      }
+
+      return next;
+    });
+    this.emitSelection();
+  }
+
+  onCheckboxClick(event: MouseEvent, key: unknown): void {
+    if (!event.shiftKey || this.lastKey === null) {
+      return;
+    }
+
+    const rows = this.view();
+    const from = rows.findIndex((row) => row.key === this.lastKey);
+    const to = rows.findIndex((row) => row.key === key);
+
+    // Anchor out of view (sort/filter/page): let the change event do a normal toggle.
+    if (from === -1 || to === -1) {
+      return;
+    }
+
+    event.preventDefault();
+    this.selected.update((current) => {
+      const next = new Set(current);
+
+      for (const row of rows.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+        next.add(row.key);
       }
 
       return next;

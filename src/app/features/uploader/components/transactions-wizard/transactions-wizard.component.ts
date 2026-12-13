@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
 import { TableColumn } from '../../../../core/components/table/table.component';
 import { TablePager } from '../../../../core/components/table-pager/table-pager.component';
@@ -24,6 +25,7 @@ import { TypeLabelPipe } from '../../../../shared/pipes/type-label.pipe';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { BatchEdit } from '../../../transactions/components/batch-edit/batch-edit.component';
 import { duplicateKey } from '../../../transactions/utils/transaction-duplicates.util';
+import { Toggle } from '../../../../core/components/form/toggle/toggle.component';
 
 const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.label]));
 const FILTER_CONFIG: Filter[] = [
@@ -52,7 +54,7 @@ const FILTER_CONFIG: Filter[] = [
       width: 100%;
     }
   `,
-  imports: [Filters, TablePager],
+  imports: [Filters, TablePager, FormsModule, Toggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TransactionsWizard {
@@ -63,6 +65,7 @@ export class TransactionsWizard {
 
   rows = input<Transaction[]>([]);
   duplicateIds = input<ReadonlySet<unknown>>(new Set<unknown>());
+  reviewedIds = input<ReadonlySet<string>>(new Set<string>());
   showDuplicates = input(true);
   duplicateKeys = computed(
     () =>
@@ -73,6 +76,7 @@ export class TransactionsWizard {
       ),
   );
   changed = output<Transaction[]>();
+  toggleReviewed = output<string>();
   searchColumn = signal<SearchColumn>('concept');
   searchText = signal('');
   categoryFilter = signal('all');
@@ -263,6 +267,9 @@ export class TransactionsWizard {
         headClass: 'text-right',
         class: 'whitespace-nowrap text-right text-gray-600 font-semibold',
       },
+      ...(this.showDuplicates()
+        ? [{ key: 'reviewed', label: 'Revisada', class: 'text-center' }]
+        : []),
     ];
   });
 

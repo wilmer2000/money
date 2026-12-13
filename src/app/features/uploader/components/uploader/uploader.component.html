@@ -8,21 +8,27 @@
       <app-transactions-wizard
         [rows]="pendingTransactions()"
         [duplicateIds]="duplicateIds()"
+        [reviewedIds]="reviewedIds()"
         (changed)="pendingTransactions.set($event)"
+        (toggleReviewed)="toggleReviewed($event)"
       />
     }
     @case ('credit-card') {
       <app-credit-card-wizard
         [rows]="pendingCreditCards()"
         [duplicateIds]="duplicateIds()"
+        [reviewedIds]="reviewedIds()"
         (changed)="pendingCreditCards.set($event)"
+        (toggleReviewed)="toggleReviewed($event)"
       />
     }
     @case ('payments') {
       <app-payments-wizard
         [rows]="pendingPayments()"
         [duplicateIds]="duplicateIds()"
+        [reviewedIds]="reviewedIds()"
         (changed)="pendingPayments.set($event)"
+        (toggleReviewed)="toggleReviewed($event)"
       />
     }
   }
@@ -33,8 +39,10 @@
     <app-review-header
       [cards]="cards()"
       [rowsLabel]="pendingRows() + ' filas'"
-      [hint]="duplicates() > 0 ? 'Quitá los duplicados para poder guardar.' : ''"
-      [saveDisabled]="!pendingRows() || duplicates() > 0"
+      [hint]="
+        unreviewed() > 0 ? 'Marcá los duplicados como revisados o quitalos para poder guardar.' : ''
+      "
+      [saveDisabled]="!pendingRows() || unreviewed() > 0"
       [saving]="saving()"
       (cancel)="back()"
       (save)="save()"

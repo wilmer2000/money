@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
 import { Payment } from '../../../payments/interfaces/payment.interface';
 import { TableColumn } from '../../../../core/components/table/table.component';
@@ -20,6 +21,7 @@ import { ModalService } from '../../../../core/services/modal.service';
 import { PAYMENT_FILTERS } from '../../filters/payments.filter';
 import { PaymentBatchEdit } from '../../../payments/components/batch-edit/batch-edit.component';
 import { paymentDuplicateKey } from '../../../payments/utils/duplicates.util';
+import { Toggle } from '../../../../core/components/form/toggle/toggle.component';
 
 type SearchColumn =
   'concept' | 'referenceNumber' | 'transactionType' | 'origin' | 'destination' | 'status';
@@ -33,7 +35,7 @@ type SearchColumn =
       width: 100%;
     }
   `,
-  imports: [Filters, TablePager],
+  imports: [Filters, TablePager, FormsModule, Toggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentsWizard {
@@ -43,6 +45,7 @@ export class PaymentsWizard {
 
   rows = input<Payment[]>([]);
   duplicateIds = input<ReadonlySet<unknown>>(new Set<unknown>());
+  reviewedIds = input<ReadonlySet<string>>(new Set<string>());
   showDuplicates = input(true);
   duplicateKeys = computed(
     () =>
@@ -53,6 +56,7 @@ export class PaymentsWizard {
       ),
   );
   changed = output<Payment[]>();
+  toggleReviewed = output<string>();
   searchColumn = signal<SearchColumn>('concept');
   searchText = signal('');
   statusFilter = signal('all');
@@ -227,6 +231,9 @@ export class PaymentsWizard {
       headClass: 'text-right',
       class: 'whitespace-nowrap text-right font-medium',
     },
+    ...(this.showDuplicates()
+      ? [{ key: 'reviewed', label: 'Revisada', class: 'text-center' }]
+      : []),
   ]);
 
   private compare(a: Payment, b: Payment, key: string): number {

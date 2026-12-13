@@ -3,6 +3,7 @@
   <app-table-pager
     [columns]="columns()"
     [rows]="displayRows()"
+    [cellTemplates]="{ reviewed: reviewedCell }"
     [size]="10"
     [selectable]="true"
     [editable]="true"
@@ -15,4 +16,13 @@
     (editFields)="openEdit($event)"
     (remove)="openRemove($event)"
   />
+  <ng-template #reviewedCell let-row>
+    @if (duplicateIds().has(row.id)) {
+      <app-toggle
+        [id]="'reviewed-' + row.id"
+        [ngModel]="reviewedIds().has(row.id)"
+        (ngModelChange)="toggleReviewed.emit(row.id)"
+      />
+    }
+  </ng-template>
 </div>

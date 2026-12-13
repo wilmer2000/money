@@ -50,6 +50,7 @@ export class Uploader {
   step = signal<UploadStep>('select');
   saving = signal(false);
   duplicateIds = signal<ReadonlySet<unknown>>(new Set());
+  reviewedIds = signal<ReadonlySet<string>>(new Set());
   pendingRows = computed(
     () =>
       this.pendingTransactions().length +
@@ -68,11 +69,25 @@ export class Uploader {
         return [];
     }
   });
-  duplicates = computed(() => {
+  // Only unreviewed duplicates block saving: repeated amounts can be legitimate.
+  unreviewed = computed(() => {
     const ids = this.duplicateIds();
+    const reviewed = this.reviewedIds();
 
-    return this.currentRows().filter((row) => ids.has(row.id)).length;
+    return this.currentRows().filter((row) => ids.has(row.id) && !reviewed.has(row.id)).length;
   });
+
+  toggleReviewed(id: string): void {
+    const reviewed = new Set(this.reviewedIds());
+
+    if (reviewed.has(id)) {
+      reviewed.delete(id);
+    } else {
+      reviewed.add(id);
+    }
+
+    this.reviewedIds.set(reviewed);
+  }
   title = computed(() => {
     const step = this.step();
 
@@ -92,7 +107,11 @@ export class Uploader {
 
   cards = computed(() => [
     { label: 'Procesados', value: this.pendingRows() },
-    { label: 'Duplicados', value: this.duplicates(), danger: this.duplicates() > 0 },
+    {
+      label: 'Duplicados sin revisar',
+      value: this.unreviewed(),
+      danger: this.unreviewed() > 0,
+    },
     {
       label: 'Registros sin reglas aplicadas',
       value: this.possibleErrors(),
@@ -141,6 +160,7 @@ export class Uploader {
 
   private showRows(duplicates: { id: string }[], step: ImportStep): void {
     this.duplicateIds.set(new Set(duplicates.map((row) => row.id)));
+    this.reviewedIds.set(new Set());
     this.step.set(step);
   }
 
@@ -156,7 +176,7 @@ export class Uploader {
 
   // Saves exactly what the table shows, including the edits made while reviewing.
   async save(): Promise<void> {
-    if (this.pendingRows() === 0 || this.duplicates() > 0 || this.saving()) {
+    if (this.pendingRows() === 0 || this.unreviewed() > 0 || this.saving()) {
       return;
     }
 
@@ -182,6 +202,7 @@ export class Uploader {
     this.pendingCreditCards.set([]);
     this.pendingPayments.set([]);
     this.duplicateIds.set(new Set());
+    this.reviewedIds.set(new Set());
     this.step.set('select');
   }
 

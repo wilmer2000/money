@@ -10,6 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
 import { filter } from 'rxjs';
 import { CreditCard } from '../../../credit-card/interfaces/credit-card.interface';
 import { TableColumn } from '../../../../core/components/table/table.component';
@@ -23,6 +24,7 @@ import { CategoriesService } from '../../../categories/services/categories.servi
 import { CREDIT_CARD_FILTERS } from '../../../credit-card/filters/credit-card.filter';
 import { CreditCardBatchEdit } from '../../../credit-card/components/batch-edit/batch-edit.component';
 import { creditCardDuplicateKey } from '../../../credit-card/utils/credit-card-duplicates.util';
+import { Toggle } from '../../../../core/components/form/toggle/toggle.component';
 
 type SearchColumn = 'cardNumber' | 'authorizationNumber' | 'description' | 'category' | 'type';
 
@@ -37,7 +39,7 @@ const TYPE_LABELS = new Map(TYPE_OPTIONS.map((option) => [option.id, option.labe
       width: 100%;
     }
   `,
-  imports: [Filters, TablePager],
+  imports: [Filters, TablePager, FormsModule, Toggle],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CreditCardWizard {
@@ -48,6 +50,7 @@ export class CreditCardWizard {
 
   rows = input<CreditCard[]>([]);
   duplicateIds = input<ReadonlySet<unknown>>(new Set<unknown>());
+  reviewedIds = input<ReadonlySet<string>>(new Set<string>());
   showDuplicates = input(true);
   duplicateKeys = computed(
     () =>
@@ -58,6 +61,7 @@ export class CreditCardWizard {
       ),
   );
   changed = output<CreditCard[]>();
+  toggleReviewed = output<string>();
   searchColumn = signal<SearchColumn>('cardNumber');
   searchText = signal('');
   typeFilter = signal('all');
@@ -246,6 +250,9 @@ export class CreditCardWizard {
       headClass: 'text-right',
       class: 'whitespace-nowrap text-right text-text-muted font-medium',
     },
+    ...(this.showDuplicates()
+      ? [{ key: 'reviewed', label: 'Revisada', class: 'text-center' }]
+      : []),
   ]);
 
   private compare(a: CreditCard, b: CreditCard, key: string): number {

@@ -33,7 +33,9 @@ import { WidgetBase } from './widget-base.component';
               <p class="text-sm text-text-muted truncate">
                 {{ service.name }}
               </p>
-              <span class="text-sm font-semibold">{{ service.amount | currency }}</span>
+              <span class="text-sm font-semibold"
+                >{{ service.amount | currency }} · {{ service.percent }}%</span
+              >
             </div>
           </div>
         } @empty {
@@ -58,22 +60,25 @@ export class ServicesWidget extends WidgetBase {
   private readonly servicesWidget = inject(ServicesWidgetService);
 
   protected readonly services = computed(() => {
+    const totalExpenses = this.dashboard.expenses();
     const servicesList = this.servicesWidget.categoryIds().flatMap((id) => {
       const category = this.categories.categories().find((current) => current.id === id);
       if (!category) {
         return [];
       }
+      const amount = this.dashboard
+        .inRangeTransactions()
+        .reduce(
+          (total, transaction) => total + (transaction.category === id ? transaction.debit : 0),
+          0,
+        );
       return [
         {
           id,
           name: category.name,
           icon: category.icon,
-          amount: this.dashboard
-            .inRangeTransactions()
-            .reduce(
-              (total, transaction) => total + (transaction.category === id ? transaction.debit : 0),
-              0,
-            ),
+          amount,
+          percent: totalExpenses ? Math.round((amount / totalExpenses) * 100) : 0,
         },
       ];
     });

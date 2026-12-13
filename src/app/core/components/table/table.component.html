@@ -51,6 +51,7 @@
                   type="checkbox"
                   class="cursor-pointer"
                   [checked]="row.selected"
+                  (click)="onCheckboxClick($event, row.key)"
                   (change)="toggle(row.key)"
                 />
               </td>
