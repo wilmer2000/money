@@ -9,10 +9,11 @@ import { Payment, PaymentStatus } from '../../interfaces/payment.interface';
 import { PaymentService } from '../../services/payments.service';
 import { Input } from '../../../../core/components/form/input/input.component';
 import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { GridSelect } from '../../../../core/components/form/grid-select/grid-select.component';
 
 @Component({
   selector: 'app-payment-batch-edit',
-  imports: [ReactiveFormsModule, Input, Selector],
+  imports: [ReactiveFormsModule, Input, Selector, GridSelect],
   template: `
     <form class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="form">
       <app-input
@@ -21,14 +22,14 @@ import { Selector } from '../../../../core/components/form/selector/selector.com
         formControlName="transactionType"
       />
       <app-input id="payment-batch-concept" label="Concepto" formControlName="concept" />
-      <app-selector
+      <app-grid-select
         id="payment-batch-category"
         label="Categoría"
         placeholder="Conservar"
         [options]="categories()"
         formControlName="category"
       />
-      <app-selector
+      <app-grid-select
         id="payment-batch-type"
         label="Tipo"
         placeholder="Conservar"

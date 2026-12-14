@@ -83,6 +83,7 @@ export class Table {
 
   selectionChange = output<unknown[]>();
   sortChange = output<{ key: string; direction: 'asc' | 'desc' }>();
+  rowDblClick = output<string>();
 
   selected = signal<ReadonlySet<unknown>>(new Set());
   private lastKey: unknown = null;

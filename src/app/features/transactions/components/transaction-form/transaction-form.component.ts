@@ -18,11 +18,11 @@ import { TransactionsService } from '../../services/transactions.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
 import { Input } from '../../../../core/components/form/input/input.component';
-import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { GridSelect } from '../../../../core/components/form/grid-select/grid-select.component';
 
 @Component({
   selector: 'app-transaction-form',
-  imports: [ReactiveFormsModule, Input, Selector],
+  imports: [ReactiveFormsModule, Input, GridSelect],
   templateUrl: './transaction-form.component.html',
   styles: `
     :host {

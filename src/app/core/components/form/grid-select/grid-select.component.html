@@ -1,0 +1,84 @@
+<div class="flex flex-col gap-1" (focusout)="focusOut($event)">
+  @if (label()) {
+    <label [for]="id()" class="label mb-0">{{ label() }}</label>
+  }
+
+  <div class="relative">
+    <button
+      #trigger
+      type="button"
+      [id]="id()"
+      role="combobox"
+      aria-haspopup="listbox"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="panelId()"
+      class="select flex items-center gap-2 text-left"
+      [disabled]="disabled()"
+      (click)="toggle()"
+      (keydown.arrowdown)="openPanel($event)"
+    >
+      @if (selected(); as option) {
+        <span class="text-xl leading-none">{{ option.icon }}</span>
+        <span class="min-w-0 truncate">{{ option.label }}</span>
+      } @else {
+        <span class="min-w-0 truncate" [class.text-text-muted]="!value()">{{ placeholder() }}</span>
+      }
+    </button>
+
+    @if (open()) {
+      <div
+        class="absolute z-30 mt-1 w-full min-w-64 rounded-md border border-border bg-surface p-2 shadow-lg"
+        (keydown)="keydown($event)"
+      >
+        <input
+          #searchInput
+          type="search"
+          class="input mb-2"
+          placeholder="Buscar..."
+          aria-label="Buscar"
+          [attr.aria-controls]="panelId()"
+          [attr.aria-activedescendant]="activeId()"
+          [value]="query()"
+          (input)="search($event)"
+        />
+
+        <div
+          [id]="panelId()"
+          class="max-h-64 overflow-y-auto py-2 px-1"
+          role="listbox"
+          (mousedown)="$event.preventDefault()"
+        >
+          <div class="grid grid-cols-5 gap-1" role="presentation">
+            @for (option of cells(); track option.id; let index = $index) {
+              <button
+                type="button"
+                role="option"
+                [id]="optionId(index)"
+                [attr.aria-selected]="option.id === value()"
+                class="relative flex min-h-18 cursor-pointer flex-col items-center justify-center gap-2 rounded-md px-1 py-2 text-center hover:bg-surface-muted"
+                [class.bg-accent-100]="option.id === value()"
+                [class.ring-1]="option.id === value()"
+                [class.ring-accent-500]="option.id === value()"
+                [class.bg-surface-muted]="index === active() && option.id !== value()"
+                tabindex="-1"
+                (click)="choose(option)"
+                (mouseenter)="active.set(index)"
+              >
+                @if (option.icon) {
+                  <span class="text-xl leading-none">{{ option.icon }}</span>
+                }
+                <span class="w-full truncate text-xs" [class.text-sm]="!option.icon">
+                  {{ option.label }}
+                </span>
+              </button>
+            } @empty {
+              <p class="col-span-4 py-4 text-center text-sm text-text-muted">Sin resultados</p>
+            }
+          </div>
+        </div>
+
+        <p class="sr-only" aria-live="polite">{{ cells().length }} resultados</p>
+      </div>
+    }
+  </div>
+</div>

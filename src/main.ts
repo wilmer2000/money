@@ -2,6 +2,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { App } from './app/app.component';
 import {
+  ArcElement,
   BarController,
   BarElement,
   CategoryScale,
@@ -10,6 +11,7 @@ import {
   LinearScale,
   LineController,
   LineElement,
+  PieController,
   PointElement,
   Tooltip,
 } from 'chart.js';
@@ -22,6 +24,8 @@ Chart.register(
   BarElement,
   LineController,
   LineElement,
+  PieController,
+  ArcElement,
   PointElement,
   Tooltip,
   Legend,

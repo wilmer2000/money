@@ -20,10 +20,11 @@ import { PaymentStatus } from '../../interfaces/payment.interface';
 import { PaymentService } from '../../services/payments.service';
 import { Input } from '../../../../core/components/form/input/input.component';
 import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { GridSelect } from '../../../../core/components/form/grid-select/grid-select.component';
 
 @Component({
   selector: 'app-payment-form',
-  imports: [ReactiveFormsModule, Input, Selector],
+  imports: [ReactiveFormsModule, Input, Selector, GridSelect],
   template: `
     <form class="grid grid-cols-1 sm:grid-cols-2 gap-4" [formGroup]="form">
       <app-input id="payment-date" label="Fecha" placeholder="dd/mm/yyyy" formControlName="date" />
@@ -34,13 +35,13 @@ import { Selector } from '../../../../core/components/form/selector/selector.com
       />
       <app-input id="payment-reference" label="Referencia" formControlName="referenceNumber" />
       <app-input id="payment-concept" label="Concepto" formControlName="concept" />
-      <app-selector
+      <app-grid-select
         id="payment-category"
         label="Categoría"
         [options]="categories()"
         formControlName="category"
       />
-      <app-selector id="payment-type" label="Tipo" [options]="types" formControlName="type" />
+      <app-grid-select id="payment-type" label="Tipo" [options]="types" formControlName="type" />
       <app-input id="payment-origin" label="Origen" formControlName="origin" />
       <app-input id="payment-destination" label="Destino" formControlName="destination" />
       <app-selector

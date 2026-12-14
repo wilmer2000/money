@@ -9,11 +9,11 @@ import { BatchEditData } from '../../interfaces/batch-edit-data.interface';
 import { TransactionsService } from '../../services/transactions.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { Input } from '../../../../core/components/form/input/input.component';
-import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { GridSelect } from '../../../../core/components/form/grid-select/grid-select.component';
 
 @Component({
   selector: 'app-batch-edit',
-  imports: [ReactiveFormsModule, Input, Selector],
+  imports: [ReactiveFormsModule, Input, GridSelect],
   templateUrl: './batch-edit.component.html',
   styles: `
     :host {

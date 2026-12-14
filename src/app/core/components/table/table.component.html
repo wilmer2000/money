@@ -44,7 +44,7 @@
       </thead>
       <tbody class="divide-y divide-border bg-surface text-text-secondary">
         @for (row of view(); track row.key) {
-          <tr [class]="row.class">
+          <tr [class]="row.class" (dblclick)="rowDblClick.emit(row.id)">
             @if (selectable()) {
               <td class="w-6 px-2 py-2 md:w-10 md:px-4 md:py-4">
                 <input

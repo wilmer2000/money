@@ -1,5 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Chart } from '../../../../core/components/chart/chart.component';
+import { ChartData } from '../../../../core/components/chart/chart-data.interface';
 import { ModalService } from '../../../../core/services/modal.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { DashboardService } from '../../services/dashboard.service';
@@ -9,41 +11,8 @@ import { WidgetBase } from './widget-base.component';
 
 @Component({
   selector: 'app-services-widget',
-  imports: [CurrencyPipe],
-  template: `
-    <div class="card flex flex-col gap-2 p-3 md:p-6 w-full">
-      <div class="flex items-center justify-between">
-        <span class="text-sm font-medium text-text-muted uppercase tracking-wider">{{
-          title
-        }}</span>
-        <button
-          type="button"
-          aria-label="Editar servicios"
-          class="cursor-pointer rounded px-2 text-lg text-accent-600 hover:bg-surface-muted"
-          (click)="openForm()"
-        >
-          ✏️
-        </button>
-      </div>
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        @for (service of services(); track service.id) {
-          <div class="flex items-center gap-3 h-full">
-            <span aria-hidden="true" class="text-xl">{{ service.icon }}</span>
-            <div class="flex flex-col">
-              <p class="text-sm text-text-muted truncate">
-                {{ service.name }}
-              </p>
-              <span class="text-sm font-semibold"
-                >{{ service.amount | currency }} · {{ service.percent }}%</span
-              >
-            </div>
-          </div>
-        } @empty {
-          <p class="text-sm text-text-muted">Sin servicios.</p>
-        }
-      </div>
-    </div>
-  `,
+  imports: [CurrencyPipe, Chart],
+  templateUrl: './services-widget.component.html',
   styles: `
     :host {
       display: flex;
@@ -54,22 +23,26 @@ import { WidgetBase } from './widget-base.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ServicesWidget extends WidgetBase {
-  private readonly dashboard = inject(DashboardService);
-  private readonly categories = inject(CategoriesService);
-  private readonly modal = inject(ModalService);
-  private readonly servicesWidget = inject(ServicesWidgetService);
+  private readonly dashboardService = inject(DashboardService);
+  private readonly categoriesService = inject(CategoriesService);
+  private readonly modalService = inject(ModalService);
+  private readonly servicesWidgetService = inject(ServicesWidgetService);
+
+  readonly title = 'Servicios';
+  readonly description = '';
 
   protected readonly services = computed(() => {
-    const totalExpenses = this.dashboard.expenses();
-    const servicesList = this.servicesWidget.categoryIds().flatMap((id) => {
-      const category = this.categories.categories().find((current) => current.id === id);
+    const totalIncome = this.dashboardService.income();
+    const servicesList = this.servicesWidgetService.categoryIds().flatMap((id) => {
+      const category = this.categoriesService.categories().find((current) => current.id === id);
       if (!category) {
         return [];
       }
-      const amount = this.dashboard
+      const amount = this.dashboardService
         .inRangeTransactions()
         .reduce(
-          (total, transaction) => total + (transaction.category === id ? transaction.debit : 0),
+          (total, transaction) =>
+            total + (transaction.category === id ? Math.abs(transaction.debit) : 0),
           0,
         );
       return [
@@ -78,7 +51,7 @@ export class ServicesWidget extends WidgetBase {
           name: category.name,
           icon: category.icon,
           amount,
-          percent: totalExpenses ? Math.round((amount / totalExpenses) * 100) : 0,
+          percent: totalIncome ? Math.round((amount / totalIncome) * 100) : 0,
         },
       ];
     });
@@ -86,11 +59,29 @@ export class ServicesWidget extends WidgetBase {
     return servicesList.sort((a, b) => a.amount - b.amount);
   });
 
-  readonly title = 'Servicios';
-  readonly description = '';
+  // Mismo orden que el listado: el color del punto coincide con la porción de la torta
+  protected readonly chartData = computed<ChartData[]>(() => {
+    const services = this.services();
+    const listed = services.reduce((total, service) => total + service.amount, 0);
+    const expenses = this.dashboardService.expenses();
+
+    return [
+      ...services.map((service, index) => ({
+        label: service.name,
+        value: service.amount,
+        color: `hsl(${(index * 360) / services.length} 65% 55%)`,
+      })),
+      { label: 'Otros', value: Math.max(expenses - listed, 0), color: 'hsl(0 0% 60%)' },
+      {
+        label: 'Restante',
+        value: Math.max(this.dashboardService.income() - expenses, 0),
+        color: 'hsl(145 65% 45%)',
+      },
+    ];
+  });
 
   openForm(): void {
-    this.modal.open({
+    this.modalService.open({
       title: 'Editar servicios',
       subtitle: 'Elegí las categorías a mostrar.',
       type: 'info',

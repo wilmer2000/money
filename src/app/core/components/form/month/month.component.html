@@ -1,0 +1,18 @@
+<div class="flex gap-3">
+  <app-selector
+    id="month-selector-month"
+    class="w-40"
+    label="Mes"
+    [options]="monthOptions()"
+    [ngModel]="month() + ''"
+    (ngModelChange)="setMonth($event)"
+  />
+  <app-selector
+    id="month-selector-year"
+    class="w-28"
+    label="Año"
+    [options]="yearOptions()"
+    [ngModel]="year() + ''"
+    (ngModelChange)="setYear($event)"
+  />
+</div>

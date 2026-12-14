@@ -18,11 +18,11 @@ import { CreditCardService } from '../../services/credit-card.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interface';
 import { Input } from '../../../../core/components/form/input/input.component';
-import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { GridSelect } from '../../../../core/components/form/grid-select/grid-select.component';
 
 @Component({
   selector: 'app-credit-card-form',
-  imports: [ReactiveFormsModule, Input, Selector],
+  imports: [ReactiveFormsModule, Input, GridSelect],
   template: `
     <form class="flex flex-col gap-4" [formGroup]="form">
       <app-input
@@ -45,13 +45,18 @@ import { Selector } from '../../../../core/components/form/selector/selector.com
       />
       <app-input id="credit-card-amount-uyu" label="Pesos" formControlName="amountUyu" />
       <app-input id="credit-card-amount-usd" label="Dólares" formControlName="amountUsd" />
-      <app-selector
+      <app-grid-select
         id="credit-card-category"
         label="Categoría"
         [options]="categories()"
         formControlName="category"
       />
-      <app-selector id="credit-card-type" label="Tipo" [options]="types" formControlName="type" />
+      <app-grid-select
+        id="credit-card-type"
+        label="Tipo"
+        [options]="types"
+        formControlName="type"
+      />
       @if (submitted() && form.invalid) {
         <p class="text-sm sm:col-span-2 text-center text-red-600">
           Completa los datos obligatorios.

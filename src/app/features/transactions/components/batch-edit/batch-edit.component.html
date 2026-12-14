@@ -1,13 +1,13 @@
 <form class="flex flex-col gap-4" [formGroup]="form">
   <app-input id="batch-edit-concept" label="Concepto" formControlName="concept" />
-  <app-selector
+  <app-grid-select
     id="batch-edit-category"
     label="Categoría"
     placeholder="Conservar"
     [options]="categories()"
     formControlName="category"
   />
-  <app-selector
+  <app-grid-select
     id="batch-edit-type"
     label="Tipo"
     placeholder="Conservar"

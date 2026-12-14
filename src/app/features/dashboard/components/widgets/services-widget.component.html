@@ -1,0 +1,45 @@
+<div class="card flex flex-col gap-2 p-3 md:p-6 w-full">
+  <div class="flex items-center justify-between">
+    <span class="text-sm font-medium text-text-muted uppercase tracking-wider">{{
+      title
+    }}</span>
+    <button
+      type="button"
+      aria-label="Editar servicios"
+      class="cursor-pointer rounded px-2 text-lg text-accent-600 hover:bg-surface-muted"
+      (click)="openForm()"
+    >
+      ✏️
+    </button>
+  </div>
+  <div class="flex flex-col md:flex-row items-center gap-6">
+    @if (chartData().length) {
+      <!-- Wrapper: el :host del chart usa width:100% y gana sobre las utilities -->
+      <div class="w-full md:w-64 shrink-0 p-4">
+        <app-chart type="pie" [data]="chartData()" legend="hide" />
+      </div>
+    }
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-6 flex-1 w-full">
+      @for (service of services(); track service.id) {
+        <div class="flex items-center gap-3 h-full">
+          <span aria-hidden="true" class="text-xl">{{ service.icon }}</span>
+          <span
+            aria-hidden="true"
+            class="size-2.5 rounded-full shrink-0"
+            [style.background-color]="chartData()[$index].color"
+          ></span>
+          <div class="flex flex-col">
+            <p class="text-sm text-text-muted truncate">
+              {{ service.name }}
+            </p>
+            <span class="text-sm font-semibold"
+              >{{ service.amount | currency }} · {{ service.percent }}%</span
+            >
+          </div>
+        </div>
+      } @empty {
+        <p class="text-sm text-text-muted">Sin servicios.</p>
+      }
+    </div>
+  </div>
+</div>

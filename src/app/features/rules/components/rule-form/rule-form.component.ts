@@ -11,6 +11,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { filter } from 'rxjs';
 import { ModalService } from '../../../../core/services/modal.service';
 import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { GridSelect } from '../../../../core/components/form/grid-select/grid-select.component';
 import { TextArea } from '../../../../core/components/form/text-area/text-area.component';
 import { Toggle } from '../../../../core/components/form/toggle/toggle.component';
 import { CategoriesService } from '../../../categories/services/categories.service';
@@ -19,7 +20,7 @@ import { RulesService } from '../../services/rules.service';
 
 @Component({
   selector: 'app-rule-form',
-  imports: [ReactiveFormsModule, Selector, TextArea, Toggle],
+  imports: [ReactiveFormsModule, Selector, GridSelect, TextArea, Toggle],
   template: `
     <form class="grid grid-cols-1 gap-4" [formGroup]="form">
       <app-text-area
@@ -28,7 +29,7 @@ import { RulesService } from '../../services/rules.service';
         placeholder="Si el concepto contiene..."
         formControlName="content"
       />
-      <app-selector
+      <app-grid-select
         id="rule-category"
         label="Categoría"
         placeholder="Sin categoría"

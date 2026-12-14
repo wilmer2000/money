@@ -34,6 +34,15 @@ Lógica en `features/transactions/utils/duplicates.util.ts`:
 - `findDuplicateGroups(rows)` agrupa la BD y devuelve los grupos con 2+ filas.
 - `splitUploadRows(rows, existing)` separa las filas nuevas de las que chocan con la BD o con el propio CSV (la primera aparición gana).
 
+## Componentes
+
+Al declarar un computed si es extenso la función, definirla fuera y de modo prívate, computed es readonly por defecto:
+```
+nameVar = computed<T>(() => privateFn())
+
+private privateFn(): T { ... }
+```
+
 ## Estructura
 
 ```

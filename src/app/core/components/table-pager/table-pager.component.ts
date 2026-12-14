@@ -74,6 +74,12 @@ export class TablePager {
     }
   }
 
+  onRowDblClick(id: string): void {
+    if (this.editable()) {
+      this.editFields.emit({ ids: [id] });
+    }
+  }
+
   openRemove(): void {
     if (this.canEdit()) {
       this.remove.emit({ ids: this.selectedKeys() });

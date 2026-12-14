@@ -253,20 +253,24 @@ export class Chart implements OnDestroy {
             },
           },
         },
-        scales: {
-          x: {
-            stacked: isStacked,
-          },
-          y: {
-            stacked: isStacked,
-            title: {
-              text: this.axis()?.title ?? '',
-            },
-            ticks: {
-              callback: (value) => formatTick(Number(value)),
-            },
-          },
-        },
+        // En pie/doughnut Chart.js dibuja cualquier escala declarada: omitirlas
+        scales:
+          type === 'pie' || type === 'doughnut'
+            ? undefined
+            : {
+                x: {
+                  stacked: isStacked,
+                },
+                y: {
+                  stacked: isStacked,
+                  title: {
+                    text: this.axis()?.title ?? '',
+                  },
+                  ticks: {
+                    callback: (value) => formatTick(Number(value)),
+                  },
+                },
+              },
       },
     };
 

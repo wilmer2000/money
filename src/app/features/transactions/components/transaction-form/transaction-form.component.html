@@ -18,13 +18,13 @@
     placeholder="Pago de visa"
     formControlName="description"
   />
-  <app-selector
+  <app-grid-select
     id="transaction-category"
     label="Categoría"
     [options]="categories()"
     formControlName="category"
   />
-  <app-selector id="transaction-type" label="Tipo" [options]="types" formControlName="type" />
+  <app-grid-select id="transaction-type" label="Tipo" [options]="types" formControlName="type" />
   <app-input id="transaction-debit" label="Débito" placeholder="0" formControlName="debit" />
   <app-input id="transaction-credit" label="Crédito" placeholder="0" formControlName="credit" />
   <app-input id="transaction-balance" label="Saldo" placeholder="0" formControlName="balance" />

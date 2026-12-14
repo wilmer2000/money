@@ -11,7 +11,7 @@ import { UNCATEGORIZED_ID } from '../../../categories/interfaces/category.interf
 import { TransactionFormData } from '../../interfaces/transaction-form-data.interface';
 import { TransactionsService } from '../../services/transactions.service';
 import { Input } from '../../../../core/components/form/input/input.component';
-import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { GridSelect } from '../../../../core/components/form/grid-select/grid-select.component';
 import { TextArea } from '../../../../core/components/form/text-area/text-area.component';
 
 const TYPES = TYPE_OPTIONS.filter(({ id }) => id === Type.Income || id === Type.Expense);
@@ -19,7 +19,7 @@ const AMOUNT = /^\d+(\.\d{1,2})?$/;
 
 @Component({
   selector: 'app-create-transaction-form',
-  imports: [ReactiveFormsModule, Input, Selector, TextArea],
+  imports: [ReactiveFormsModule, Input, GridSelect, TextArea],
   template: `
     <form class="flex flex-col gap-4" [formGroup]="form">
       <app-input
@@ -28,7 +28,7 @@ const AMOUNT = /^\d+(\.\d{1,2})?$/;
         placeholder="dd/mm/yyyy"
         formControlName="date"
       />
-      <app-selector
+      <app-grid-select
         id="create-transaction-type"
         label="Tipo"
         [options]="types"

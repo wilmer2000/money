@@ -38,6 +38,7 @@
     [cellTemplates]="cellTemplates()"
     (sortChange)="sortChange.emit($event)"
     (selectionChange)="onSelectionChange($event)"
+    (rowDblClick)="onRowDblClick($event)"
   />
   <app-pager
     [page]="current()"

@@ -8,11 +8,11 @@ import { CreditCard } from '../../interfaces/credit-card.interface';
 import { CreditCardService } from '../../services/credit-card.service';
 import { CategoriesService } from '../../../categories/services/categories.service';
 import { Input } from '../../../../core/components/form/input/input.component';
-import { Selector } from '../../../../core/components/form/selector/selector.component';
+import { GridSelect } from '../../../../core/components/form/grid-select/grid-select.component';
 
 @Component({
   selector: 'app-credit-card-batch-edit',
-  imports: [ReactiveFormsModule, Input, Selector],
+  imports: [ReactiveFormsModule, Input, GridSelect],
   template: `
     <form class="flex flex-col gap-4" [formGroup]="form">
       <app-input
@@ -20,14 +20,14 @@ import { Selector } from '../../../../core/components/form/selector/selector.com
         label="Descripción"
         formControlName="description"
       />
-      <app-selector
+      <app-grid-select
         id="credit-card-batch-category"
         label="Categoría"
         placeholder="Conservar"
         [options]="categories()"
         formControlName="category"
       />
-      <app-selector
+      <app-grid-select
         id="credit-card-batch-type"
         label="Tipo"
         placeholder="Conservar"
